@@ -17,6 +17,8 @@ The current version is in the `VERSION` file.
 - Server: the file check no longer accepts folders next to `public/` whose names start with `public`.
 
 ### Added
+- Privacy page (`/privacy.html`), linked from both pages' footers.
+- `CONTRIBUTING.md`, `SECURITY.md`, `CODE_OF_CONDUCT.md`, a pull request template, `CODEOWNERS` and Dependabot for GitHub Actions and npm.
 - Paladin blessings are written out explicitly in both the calculator and the log checker (`BUFFS` and `PALADINS`), and `scripts/check-buffs.js` checks that the two tables match.
 - Security headers (`X-Content-Type-Options`, `Referrer-Policy`, `X-Frame-Options`) and a report-only Content Security Policy.
 - Setting `CACHE_MB`.

@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="What Class net worth collects, and why.">
+<link rel="canonical" href="https://forevernetworth.grizmin.org/privacy.html">
+<meta name="theme-color" content="#0a1110">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Ccircle cx=%2716%27 cy=%2716%27 r=%2714%27 fill=%27%230a1110%27 stroke=%27%23e9d8a6%27 stroke-width=%273%27/%3E%3Cpath d=%27M10 22V10l12 12V10%27 fill=%27none%27 stroke=%27%236fe0c8%27 stroke-width=%273%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27/%3E%3C/svg%3E">
+<title>Privacy · Class net worth</title>
+<style>
+:root{color-scheme:dark;--bg:#0a1110;--card2:#182824;--ink:#e8efea;--mute:#98aca3;--line:#24352f;--acc:#6fe0c8;--gold:#e9d8a6}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,sans-serif}
+main{max-width:720px;margin:0 auto;padding:32px 20px}
+h1,h2{font-family:Cinzel,Georgia,serif;color:var(--gold);line-height:1.15}
+h1{font-size:32px;margin:0 0 8px}h2{font-size:20px;margin:28px 0 8px}
+a{color:var(--acc)}.note{color:var(--mute);font-size:14px}
+</style>
+</head>
+<body>
+<main>
+<h1>Privacy</h1>
+<p class="note"><a href="/">Calculator</a> · <a href="/log.html">Check your own log</a> · Last updated 19 December 2026</p>
+
+<p>Class net worth is a fan-made calculator. There are no accounts, and nothing you do here is tied to your name.</p>
+
+<h2>Analytics</h2>
+<p>The calculator and the log checker load Google Analytics through Google Tag Manager. It counts page views and clicks on the page's controls (raid, percentile, seats, the example log). Google sets its own cookies (<code>_ga</code> and similar) and processes this data under <a href="https://policies.google.com/privacy">its privacy policy</a>. You can block it with any content blocker; the pages work the same without it.</p>
+
+<h2>Check your own log</h2>
+<p>When you check a log, the report code and the fight you pick are sent to this site's server, which asks the Warcraft Logs API for that fight and sends the result back. Results are kept in the server's memory for up to an hour, so the next person checking the same fight gets them faster. Warcraft Logs reports are public; nothing else about you is sent.</p>
+
+<h2>Server</h2>
+<p>To stop one visitor from using up the Warcraft Logs API limit, the server counts requests per IP address. The count is kept in memory and forgotten after a minute. The server itself writes no logs of visitors. The hosting provider in front of it may keep standard access logs (IP address, time, page).</p>
+
+<h2>Fonts</h2>
+<p>The pages load their fonts from Google Fonts, so your browser connects to Google's servers, which see your IP address. See <a href="https://developers.google.com/fonts/faq/privacy">Google Fonts privacy</a>.</p>
+
+<h2>Questions</h2>
+<p>Open an issue on <a href="https://github.com/grizmin/forever-net-worth/issues">GitHub</a>. The source code is public, so you can check all of the above.</p>
+</main>
+</body>
+</html>
