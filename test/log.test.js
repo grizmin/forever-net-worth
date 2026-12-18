@@ -115,7 +115,7 @@ for (const f of fs.existsSync(FIGHTS) ? fs.readdirSync(FIGHTS).filter(f => f.end
   test(`real fight ${f}: Σ meter = Σ net, matches snapshot`, () => {
     const res = L.analyze(JSON.parse(zlib.gunzipSync(fs.readFileSync(path.join(FIGHTS, f)))));
     assert.ok(close(sum(res.rows, 'meter'), sum(res.rows, 'net'), 1e-9));
-    const got = Object.fromEntries(res.rows.map(x => [x.name, +x.net.toFixed(1)]));
+    const got = { bossArmor: res.armorBase?.armor ?? null, net: Object.fromEntries(res.rows.map(x => [x.name, +x.net.toFixed(1)])) };
     assert.deepEqual(got, snapshot('fight-' + f.replace('.json.gz', ''), got));
   });
 }

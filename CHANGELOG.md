@@ -19,7 +19,7 @@ The current version is in the `VERSION` file.
 - Paladin blessings are written out explicitly in both the calculator and the log checker (`BUFFS` and `PALADINS`), and `scripts/check-buffs.js` checks that the two tables match.
 - Security headers (`X-Content-Type-Options`, `Referrer-Policy`, `X-Frame-Options`) and a report-only Content Security Policy.
 - Setting `CACHE_MB`.
-- Automated tests (`npm test`, Node's built-in runner, jsdom for the calculator page) and a GitHub check that runs them on every pull request. They check that the raid total never changes, that nobody is credited for their own buff, the provider rules in `docs/model.md`, and snapshots of the totals. `scripts/save-fight.js` saves real fights as test fixtures.
+- Automated tests (`npm test`, Node's built-in runner, jsdom for the calculator page) and a GitHub check that runs them on every pull request. They check that the raid total never changes, that nobody is credited for their own buff, the provider rules in `docs/model.md`, and snapshots of the totals. `scripts/save-fight.js` saves real fights as test fixtures; the three test reports are saved, with their boss armor and every player's net worth.
 - `window.NetWorthCalc` in the calculator: a read-only handle for the tests.
 - `docs/model.md`: the reasoning behind every number.
 
