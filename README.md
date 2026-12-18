@@ -63,4 +63,4 @@ The idea, the model and the checking against real logs are mine. Claude helped w
 
 ## License
 
-MIT
+[PolyForm Noncommercial License 1.0.0](LICENSE). Commercial use is not permitted.
