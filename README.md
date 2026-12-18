@@ -22,7 +22,7 @@ Everything is either **measured** from public Warcraft Logs data or **calculated
 | Curses, blessings, shouts, totems, Trueshot, Arcane Brilliance | Calculated from spell values (logs don't record most of these on hits) |
 | Default tanks/healers per raid | Most common setup in boss kills from reports on the Warcraft Logs rankings |
 
-The full list, with every value, is on the page under "How it's calculated".
+The full list, with every value, is on the page under "How it's calculated". The reasoning behind every number is in [`docs/model.md`](docs/model.md).
 
 ## How the math works
 

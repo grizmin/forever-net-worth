@@ -2,6 +2,8 @@
 
 Fan-made WoW Forever (2026 Blizzard version of classic WoW) tool. Live at https://forevernetworth.grizmin.org (Docker, container port 8080). Shared on r/wowforever; commenters report errors, so every number must be defensible.
 
+Read `docs/model.md` first. It has the full reasoning behind every number (values, derivations, provider rules, decisions, common questions). Answer number questions from it; if code and that file disagree, it's a bug.
+
 ## What it does
 
 "Net worth" = a player's own DPS − the part of it caused by other players' buffs + the part of others' damage caused by their buffs. It's a decomposition of the damage meter: raid total never changes, damage only moves to whoever caused it.
@@ -64,6 +66,6 @@ Fan-made WoW Forever (2026 Blizzard version of classic WoW) tool. Live at https:
 
 ## Testing
 
-No test suite yet. What was used: jsdom/Playwright scripts that load `public/index.html`, click raid cards / percentile / steppers / Best raid and read `#hTot`, `#rank`, `#supCnt`; node checks that Σ meter = Σ net in `analysis.js`; headless Chrome screenshots for layout. Always check: no console errors, totals add up, all three raids load, `node scripts/check-buffs.js` passes.
+No test suite yet. What was used: jsdom/Playwright scripts that load `public/index.html`, click raid cards / percentile / steppers / Best raid and read `#hTot`, `#rank`, `#supCnt`; node checks that Σ meter = Σ net in `analysis.js`; headless Chrome screenshots for layout. Always check: no console errors, totals add up, all three raids load, `node scripts/check-buffs.js` passes. Reference totals (bosses only, 75th, default setup): Barrow Deeps 2,852, Hyjal 8,996, Onyxia 11,397; a change that moves them must say why.
 
 When changing calculator math without meaning to change numbers: inject `window.__t={K,SUPD,state,raidTotal,full,set:(z,s,sp)=>{size=z;seats=s;sup=sp}}` before the script's closing `}` in an old and a new copy, run the same random raids through both, and compare `state()` output.
