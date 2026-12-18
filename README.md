@@ -49,6 +49,8 @@ Without `.env` the calculator still works; only the log checker is off.
 
 Without Docker: `node server.js` (reads `WCL_CLIENT_ID`, `WCL_CLIENT_SECRET`, `PORT` from the environment).
 
+Optional settings: `TRUST_PROXY` (how many reverse proxies are in front of the server, used to find the visitor's IP for the rate limit; 1 in the Docker image, 0 otherwise) and `CACHE_MB` (memory for cached Warcraft Logs results, default 100).
+
 The Docker build inserts the site's Google tag (`GA_ID` build arg in `docker-compose.yml`). Change or remove it for your own copy.
 
 ## Versions
@@ -60,6 +62,8 @@ The current version is in `VERSION` and is shown in the page footer. Every chang
 - **Bug?** Open an issue with the *Bug* template.
 - **Wrong number?** Use the *Data fix* template and include a Warcraft Logs report that shows it. Logs beat opinions.
 - Pull requests are welcome. Keep the page a single file, and keep every value labelled measured or calculated.
+- The buff table is written in both `public/index.html` and `public/analysis.js` (the calculator stays one self-contained file). If you change a buff value, change both and run `node scripts/check-buffs.js`.
+- Add a line to `CHANGELOG.md` under *Unreleased* for every change.
 
 ## AI disclosure
 

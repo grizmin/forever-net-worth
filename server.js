@@ -10,6 +10,12 @@ const clean = v => (v || '').trim().replace(/^["']|["']$/g, '').trim();
 const TOKEN_URLS = [...new Set([clean(process.env.WCL_TOKEN_URL), 'https://forever.warcraftlogs.com/oauth/token', 'https://www.warcraftlogs.com/oauth/token'].filter(Boolean))];
 const ID = clean(process.env.WCL_CLIENT_ID), SECRET = clean(process.env.WCL_CLIENT_SECRET);
 const PUBLIC = path.join(__dirname, 'public');
+// How many reverse proxies sit in front of this server. The visitor's IP is taken from X-Forwarded-For,
+// counting that many entries from the right (each proxy appends one), so a visitor can't fake it.
+// 0 = no proxy: use the connection's address.
+const TRUST_PROXY = Math.max(0, parseInt(process.env.TRUST_PROXY ?? '0', 10) || 0);
+const CACHE_MAX = (+process.env.CACHE_MB || 100) * 1048576; // bytes of API results kept in memory
+const API_TIMEOUT = 20e3; // ms for one Warcraft Logs request
 const VERSION = (() => { try { return fs.readFileSync(path.join(__dirname, 'VERSION'), 'utf8').trim(); } catch { return 'dev'; } })();
 console.log('WCL key: id ' + (ID ? ID.length + ' chars' : 'MISSING') + ', secret ' + (SECRET ? SECRET.length + ' chars' : 'MISSING'));
 
@@ -24,6 +30,7 @@ async function getToken() {
       method: 'POST',
       headers: { 'Content-Type': 'application/x-www-form-urlencoded', Authorization: 'Basic ' + Buffer.from(ID + ':' + SECRET).toString('base64') },
       body: 'grant_type=client_credentials',
+      signal: AbortSignal.timeout(API_TIMEOUT),
     });
     if (r.ok) {
       const j = await r.json();
@@ -41,6 +48,7 @@ async function gql(query, variables) {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + await getToken() },
     body: JSON.stringify({ query, variables }),
+    signal: AbortSignal.timeout(API_TIMEOUT),
   });
   const j = await r.json().catch(() => ({}));
   if (!r.ok || j.errors) throw new Error('Warcraft Logs API: ' + (j.errors?.[0]?.message || r.status));
@@ -60,14 +68,26 @@ async function allEvents(code, fid, start, end, dataType, hostilityType) {
 }
 
 // ---- endpoints ----
-const cache = new Map(); // results for an hour
+// API results as JSON text, kept for an hour, at most CACHE_MAX bytes in all (oldest dropped first).
+// Requests for the same key while one is running share it.
+const cache = new Map(), pending = new Map();
+let cacheBytes = 0;
+const uncache = key => { const c = cache.get(key); if (c) { cacheBytes -= c.v.length; cache.delete(key); } };
 const cached = async (key, fn) => {
   const c = cache.get(key);
   if (c && Date.now() - c.t < 3600e3) return c.v;
-  const v = await fn();
-  cache.set(key, { t: Date.now(), v });
-  if (cache.size > 500) cache.delete(cache.keys().next().value);
-  return v;
+  uncache(key);
+  if (pending.has(key)) return pending.get(key);
+  const p = (async () => {
+    const v = JSON.stringify(await fn());
+    if (v.length <= CACHE_MAX) {
+      cache.set(key, { t: Date.now(), v }); cacheBytes += v.length;
+      while (cacheBytes > CACHE_MAX) uncache(cache.keys().next().value);
+    }
+    return v;
+  })();
+  pending.set(key, p);
+  try { return await p; } finally { pending.delete(key); }
 };
 const CODE = /^[A-Za-z0-9]{16}$/;
 
@@ -118,30 +138,51 @@ const limited = ip => {
   h.push(now); hits.set(ip, h);
   return h.length > 20;
 };
+setInterval(() => { // forget visitors with no request in the last minute
+  const now = Date.now();
+  for (const [ip, h] of hits) if (!h.some(t => now - t < 60e3)) hits.delete(ip);
+}, 60e3).unref();
+const clientIp = req => {
+  const xff = TRUST_PROXY && String(req.headers['x-forwarded-for'] || '').split(',').map(s => s.trim()).filter(Boolean);
+  return (xff && xff[Math.max(0, xff.length - TRUST_PROXY)]) || req.socket.remoteAddress;
+};
+
+const SECURITY_HEADERS = {
+  'X-Content-Type-Options': 'nosniff',
+  'Referrer-Policy': 'strict-origin-when-cross-origin',
+  'X-Frame-Options': 'SAMEORIGIN',
+  // Report-only for now: the browser console lists what it would block, nothing is blocked.
+  'Content-Security-Policy-Report-Only': "default-src 'self'; script-src 'self' 'unsafe-inline' https://www.googletagmanager.com; " +
+    "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; " +
+    "img-src 'self' data: https://*.google-analytics.com https://www.googletagmanager.com; " +
+    "connect-src 'self' https://*.google-analytics.com https://*.analytics.google.com https://www.googletagmanager.com; " +
+    "frame-ancestors 'self'; base-uri 'self'; form-action 'self'",
+};
 
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css', '.json': 'application/json', '.png': 'image/png', '.txt': 'text/plain; charset=utf-8', '.xml': 'application/xml; charset=utf-8', '.ico': 'image/x-icon', '.svg': 'image/svg+xml' };
 http.createServer(async (req, res) => {
-  const u = new URL(req.url, 'http://x');
-  const send = (code, body, type = 'application/json') => { res.writeHead(code, { 'Content-Type': type, 'Cache-Control': 'no-cache' }); res.end(body); };
+  const send = (code, body, type = 'application/json') => { res.writeHead(code, { ...SECURITY_HEADERS, 'Content-Type': type, 'Cache-Control': 'no-cache' }); res.end(body); };
+  let u;
+  try { u = new URL(req.url, 'http://x'); } catch { return send(400, 'Bad request', 'text/plain'); }
   try {
     if (u.pathname.startsWith('/api/')) {
-      const ip = req.headers['x-forwarded-for']?.split(',')[0] || req.socket.remoteAddress;
-      if (limited(ip)) return send(429, JSON.stringify({ error: 'Too many requests, wait a minute.' }));
+      if (limited(clientIp(req))) return send(429, JSON.stringify({ error: 'Too many requests, wait a minute.' }));
       const code = u.searchParams.get('report') || '';
       if (!CODE.test(code)) return send(400, JSON.stringify({ error: 'That is not a Warcraft Logs report code.' }));
-      if (u.pathname === '/api/fights') return send(200, JSON.stringify(await cached('f:' + code, () => fights(code))));
+      if (u.pathname === '/api/fights') return send(200, await cached('f:' + code, () => fights(code)));
       if (u.pathname === '/api/fight') {
         const fid = parseInt(u.searchParams.get('fight'), 10);
         if (!(fid > 0)) return send(400, JSON.stringify({ error: 'Pick a fight.' }));
-        return send(200, JSON.stringify(await cached('d:' + code + ':' + fid, () => fight(code, fid))));
+        return send(200, await cached('d:' + code + ':' + fid, () => fight(code, fid)));
       }
       return send(404, JSON.stringify({ error: 'Unknown endpoint' }));
     }
     let file = path.normalize(path.join(PUBLIC, u.pathname === '/' ? 'index.html' : u.pathname));
-    if (!file.startsWith(PUBLIC) || !fs.existsSync(file) || fs.statSync(file).isDirectory()) return send(404, 'Not found', 'text/plain');
+    if (!file.startsWith(PUBLIC + path.sep) || !fs.existsSync(file) || fs.statSync(file).isDirectory()) return send(404, 'Not found', 'text/plain');
     const ext = path.extname(file);
     send(200, ext === '.html' ? fs.readFileSync(file, 'utf8').replaceAll('APP_VERSION', VERSION) : fs.readFileSync(file), TYPES[ext] || 'application/octet-stream');
   } catch (e) {
-    send(502, JSON.stringify({ error: e.message }));
+    const timeout = e.name === 'TimeoutError' || e.name === 'AbortError';
+    send(timeout ? 504 : 502, JSON.stringify({ error: timeout ? 'Warcraft Logs did not answer in time. Try again in a minute.' : e.message }));
   }
 }).listen(PORT, () => console.log('Class net worth on :' + PORT + (ID ? '' : ' (no Warcraft Logs API key set: log checks are off)')));

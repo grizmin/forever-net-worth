@@ -12,13 +12,14 @@
     'Grace of Air': 'assumed up all fight for the whole raid when there is a Shaman free for it: with Windfury in the log, that takes a 2nd Shaman (not in the log)',
     'Strength of Earth': 'assumed up all fight for the whole raid when the raid has a Shaman (not in the log)',
     'Battle Shout': 'assumed up all fight when the raid has a Warrior (not in the log)',
-    'Blessing of Might': 'assumed up all fight when the raid has a Paladin (not in the log)',
-    'Blessing of Kings': 'assumed up all fight when the raid has a 2nd Paladin (not in the log)',
+    'Blessing of Might': 'assumed up all fight on melee and tanks when the raid has a Paladin (not in the log)',
+    'Blessing of Kings': 'assumed up all fight: from the 1st Paladin on Hunters and casters, from a 2nd Paladin on melee and tanks (not in the log)',
     'Trueshot Aura': 'assumed up all fight when the raid has a Hunter (not in the log)',
     'Arcane Brilliance': 'assumed up all fight when the raid has a Mage (not in the log)',
   };
-  // gain per role: M melee, H hunter, C caster, T tank, X healer
-  const CO = {
+  // gain per role (M melee, H hunter, C caster, T tank, X healer) of the buffs that logs don't record.
+  // The same table is in index.html; scripts/check-buffs.js checks that the two match.
+  const BUFFS = {
     'Grace of Air': { M: .097, H: .128, T: .097 },
     'Strength of Earth': { M: .035, T: .035 },
     'Leader of the Pack': { M: .025, H: .025, C: .012, T: .025 },
@@ -29,6 +30,12 @@
     'Trueshot Aura': { H: .05 },
     'Arcane Brilliance': { C: .003 },
   };
+  // Paladins use Greater Blessings per class, one blessing per player from each Paladin: the 1st gives Might to melee and tanks
+  // and Kings to Hunters and casters, the 2nd adds Kings to melee and tanks. A 3rd adds no damage. Also in index.html.
+  const PALADINS = [
+    { M: 'Blessing of Might', T: 'Blessing of Might', H: 'Blessing of Kings', C: 'Blessing of Kings' },
+    { M: 'Blessing of Kings', T: 'Blessing of Kings' },
+  ];
   const DEBUFF = {
     'Sunder Armor': { phys: .15, stacks: 5 },
     'Faerie Fire': { phys: .06 }, // doesn't stack with Curse of Recklessness (logs show no gain from FF while CoR is up)
@@ -90,8 +97,7 @@
       if (sham.length > wfParties) assumed['Grace of Air'] = sham[wfParties].id;
     }
     if (war.length) assumed['Battle Shout'] = war[0].id;
-    if (pal.length) assumed['Blessing of Might'] = pal[0].id;
-    if (pal.length > 1) assumed['Blessing of Kings'] = pal[1].id;
+    const palUsed = pal.slice(0, PALADINS.length);
     if (hun.length) assumed['Trueshot Aura'] = hun[0].id;
     if (mag.length) assumed['Arcane Brilliance'] = mag[0].id;
     const deb = debuffTimeline(d.debuffs, d.fight);
@@ -153,15 +159,16 @@
       const parts = []; // [providers[], name, g]
       for (const name in assumed) {
         if (partyOnly.has(name) && !wfRecv.has(src)) continue;
-        const g = CO[name][p.r]; if (!g) continue;
+        const g = BUFFS[name][p.r]; if (!g) continue;
         if (name === 'Strength of Earth' && wfParties > 1) { if (p.cls !== 'Shaman') parts.push([wfSham.map(x => x.id), name, g]); }
         else parts.push([[assumed[name]], name, g]);
       }
+      palUsed.forEach((pp, i) => { const name = PALADINS[i][p.r], g = name && BUFFS[name][p.r]; if (g) parts.push([[pp.id], name, g]); });
       const ids = (e.buffs || '').split('.');
       // Leader of the Pack and Moonkin aura give the same 3% crit and don't stack: count one per hit
       for (const id of ['24932', '24907'].filter(x => ids.includes(x)).slice(0, 1)) {
         const name = AURA_ID[id], prov = auraProv[name];
-        const g = CO[name][p.r]; if (g && prov) parts.push([[prov.id], name, g]);
+        const g = BUFFS[name][p.r]; if (g && prov) parts.push([[prov.id], name, g]);
       }
       const phys = ab.school == 1;
       for (const name in DEBUFF) {
@@ -197,7 +204,7 @@
       recvBy: Object.fromEntries(Object.entries(p.recvBy).map(([k, o]) => [k, Object.keys(o).sort((a, b) => o[b] - o[a])])),
     })).sort((a, b) => b.net - a.net);
     return { fight: d.fight.name, seconds: dur, raidDps: rows.reduce((a, r) => a + r.meter, 0), windfuryDps: wfTotal / dur,
-      armorShare: physHits ? physMit / physHits : null, armorBase, assumed: Object.keys(assumed), rows };
+      armorShare: physHits ? physMit / physHits : null, armorBase, assumed: [...Object.keys(assumed), ...new Set(palUsed.flatMap((_, i) => Object.values(PALADINS[i])))], rows };
   }
-  root.NetWorthLog = { analyze, CO, DEBUFF, SOURCES };
+  root.NetWorthLog = { analyze, BUFFS, PALADINS, DEBUFF, SOURCES };
 })(typeof window !== 'undefined' ? window : globalThis);
