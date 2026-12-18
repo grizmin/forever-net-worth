@@ -6,9 +6,6 @@ The current version is in the `VERSION` file.
 
 ## [Unreleased]
 
-### Added
-- GitHub link with the GitHub icon in the top right of both pages (icon only on phones).
-
 ### Fixed
 - Tests: `npm run test:update` no longer empties the totals snapshot.
 - Log checker: when the log can't tell which Druid had Leader of the Pack, the tank Druid gets the credit before a Feral, as in the calculator.
@@ -20,6 +17,7 @@ The current version is in the `VERSION` file.
 - Server: the file check no longer accepts folders next to `public/` whose names start with `public`.
 
 ### Added
+- GitHub link with the GitHub icon in the top right of both pages (icon only on phones).
 - Privacy page (`/privacy.html`), linked from both pages' footers.
 - `CONTRIBUTING.md`, `SECURITY.md`, `CODE_OF_CONDUCT.md`, a pull request template, `CODEOWNERS` and Dependabot for GitHub Actions and npm.
 - Paladin blessings are written out explicitly in both the calculator and the log checker (`BUFFS` and `PALADINS`), and `scripts/check-buffs.js` checks that the two tables match.
