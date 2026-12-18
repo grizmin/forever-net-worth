@@ -346,7 +346,15 @@ const OC=k=>(K[k].cl||k)==='sha'?'#4da6ff':K[k].c;
 const opts=Object.entries(K).map(([k,v])=>`<option value="${k}" style="color:${OC(k)};background:#0f1917">${v.n} · ${v.sp}</option>`).join('');
 // Each buff's gain per role. Parses (own DPS) come from raids that have every buff,
 // so a player's unbuffed DPS = own ÷ all buffs, and in this raid = unbuffed × buffs present.
-const CO={'Windfury Totem':{M:.079,H:.021},'Grace of Air':{M:.097,H:.128},'Strength of Earth':{M:.035},'Leader of the Pack':{M:.025,H:.025,C:.012},'Moonkin aura':{M:.025,H:.025,C:.012},'Faerie Fire':{M:.07,H:.07},'Curse of the Elements':{C:.10},'Curse of Recklessness':{M:.095,H:.095},'Battle Shout':{M:.09},'Sunder Armor':{M:.30,H:.30},'Blessing of Might':{M:.087,H:.04,C:.01},'Blessing of Kings':{M:.04},'Trueshot Aura':{H:.05},'Arcane Brilliance':{C:.003}};
+// BUFFS: gain per role (M melee, H hunter, C caster, T tank) of the buffs that logs don't record.
+// The same table is in analysis.js; scripts/check-buffs.js checks that the two match.
+const BUFFS={'Grace of Air':{M:.097,H:.128,T:.097},'Strength of Earth':{M:.035,T:.035},'Leader of the Pack':{M:.025,H:.025,C:.012,T:.025},'Moonkin Aura':{M:.025,H:.025,C:.012,T:.025},'Battle Shout':{M:.09,T:.09},'Blessing of Might':{M:.087,T:.087},'Blessing of Kings':{M:.04,H:.04,C:.01,T:.04},'Trueshot Aura':{H:.05},'Arcane Brilliance':{C:.003}};
+// Paladins use Greater Blessings per class, one blessing per player from each Paladin: the 1st gives Might to melee and tanks
+// and Kings to Hunters and casters, the 2nd adds Kings to melee and tanks. A 3rd adds no damage. Also in analysis.js.
+const PALADINS=[{M:'Blessing of Might',T:'Blessing of Might',H:'Blessing of Kings',C:'Blessing of Kings'},{M:'Blessing of Kings',T:'Blessing of Kings'}];
+const palCO=i=>Object.fromEntries(Object.entries(PALADINS[i]).map(([r,b])=>[r,BUFFS[b][r]]));
+// CO: what the calculator multiplies. Here "Blessing of Might" stands for the whole 1st Paladin and "Blessing of Kings" for the 2nd.
+const CO={'Windfury Totem':{M:.079,H:.021},'Grace of Air':BUFFS['Grace of Air'],'Strength of Earth':BUFFS['Strength of Earth'],'Leader of the Pack':BUFFS['Leader of the Pack'],'Moonkin aura':BUFFS['Moonkin Aura'],'Faerie Fire':{M:.07,H:.07},'Curse of the Elements':{C:.10},'Curse of Recklessness':{M:.095,H:.095},'Battle Shout':BUFFS['Battle Shout'],'Sunder Armor':{M:.30,H:.30},'Blessing of Might':palCO(0),'Blessing of Kings':palCO(1),'Trueshot Aura':BUFFS['Trueshot Aura'],'Arcane Brilliance':BUFFS['Arcane Brilliance']};
 const ARM=['Sunder Armor','Curse of Recklessness','Faerie Fire'];
 const cf=(b,r)=>CO[b][r]||0;
 // a fully buffed player: every buff once. Moonkin aura and Faerie Fire are left out because they don't stack with Leader of the Pack and Curse of Recklessness
