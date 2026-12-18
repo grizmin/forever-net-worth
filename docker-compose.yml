@@ -1,0 +1,12 @@
+services:
+  class-net-worth:
+    build:
+      context: .
+      args:
+        GA_ID: GTM-W2M7S6ZK   # your Google tag ID
+    image: class-net-worth:latest
+    container_name: class-net-worth
+    ports:
+      - "8085:8080"
+    env_file: .env          # WCL_CLIENT_ID and WCL_CLIENT_SECRET
+    restart: unless-stopped

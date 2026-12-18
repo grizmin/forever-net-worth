@@ -1,0 +1,39 @@
+name: Build and push image
+
+on:
+  push:
+    branches: [master, main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-and-push:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Log in to registry.grizmin.org
+        uses: docker/login-action@v3
+        with:
+          registry: registry.grizmin.org
+          username: ${{ vars.DOCKER_USERNAME }}
+          password: ${{ secrets.DOCKER_SECRET }}
+
+      - name: Build and push
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          push: true
+          tags: |
+            registry.grizmin.org/class-net-worth:latest
+            registry.grizmin.org/class-net-worth:${{ github.sha }}
+          build-args: |
+            GA_ID=GTM-W2M7S6ZK
+          cache-from: type=gha
+          cache-to: type=gha,mode=max

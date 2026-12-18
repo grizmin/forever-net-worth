@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<!-- Google tag -->
+<script async src="https://www.googletagmanager.com/gtm.js?id=GA_TAG_ID"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());</script>
+<meta charset="utf-8">
+<meta name="description" content="See what each WoW Forever class is really worth in a raid: its own damage plus what its buffs add to everyone else. Data from Warcraft Logs.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Class net worth">
+<meta property="og:title" content="Class net worth: what's your DPS worth?">
+<meta property="og:description" content="See what each WoW Forever class is really worth in a raid: its own damage plus what its buffs add to everyone else. Data from Warcraft Logs.">
+<meta property="og:url" content="https://forevernetworth.grizmin.org/">
+<meta property="og:image" content="https://forevernetworth.grizmin.org/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://forevernetworth.grizmin.org/og.png">
+
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Class net worth</title>
+<meta name="claude:search" content="A dark, Hyjal-night styled WoW Forever calculator with class emblems. A WoW Forever calculator of each class's net worth in a raid. Pick a 10, 20 or 40-player raid, fill the DPS seats with classes, and see what each player is worth: own DPS plus the raid buffs they add, with a ranking of what the next player of each class would bring. Buffs don't stack, so a second Shaman, Warlock or Paladin is worth less. A hybrid tax or raid buff value calculator.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0a1110;--bg2:#0f1917;--card:#131f1c;--card2:#182824;--ink:#e8efea;--mute:#98aca3;--line:#24352f;--acc:#6fe0c8;--gold:#e9d8a6}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Cinzel,Georgia,serif;line-height:1.08;margin:0;letter-spacing:.01em}
+h2{font-size:clamp(22px,3vw,28px);margin-bottom:14px}
+.wrap{max-width:1680px;margin:0 auto;padding:0 clamp(16px,2vw,32px)}
+select option{background:#0f1917;color:var(--ink)}
+button,select{font:inherit;font-size:16px;min-height:44px;padding:0 14px;border-radius:8px;border:1px solid var(--line);background:var(--card2);color:var(--ink);cursor:pointer;transition:background .15s,border-color .15s}
+button:hover,select:hover{border-color:#3a5249}
+input:focus-visible,button:focus-visible,select:focus-visible,summary:focus-visible,a:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.note{font-size:14px;color:var(--mute)}
+a{color:var(--acc)}
+.em{flex:none;display:inline-grid;place-items:center;width:var(--s,40px);height:var(--s,40px);border-radius:50%;background:radial-gradient(circle at 35% 30%,color-mix(in srgb,var(--c) 85%,#fff),var(--c) 55%,color-mix(in srgb,var(--c) 55%,#000));box-shadow:0 0 0 2px color-mix(in srgb,var(--c) 40%,#000),0 0 16px color-mix(in srgb,var(--c) 45%,transparent)}
+.em svg{width:58%;height:58%;fill:none;stroke:#0b1210;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{position:relative;overflow:hidden;color:#fff;padding:34px 0 26px;background:radial-gradient(900px 420px at 85% -10%,rgba(111,224,200,.22),transparent 60%),radial-gradient(700px 380px at 0% 110%,rgba(135,136,238,.18),transparent 60%),linear-gradient(180deg,#0d1a17,#0a1110)}
+.top .wrap{position:relative}
+.top h1{font-size:clamp(34px,6vw,58px);color:var(--gold)}
+.top p{margin:10px 0 0;color:#cfdcd5;max-width:74ch}
+.hero{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 18px;margin-top:20px}
+.hero span{font-size:15px;font-weight:600;width:100%;color:var(--mute);text-transform:none}
+.hero b{font-family:Cinzel,Georgia,serif;font-size:clamp(68px,13vw,132px);line-height:.95;color:var(--acc);text-shadow:0 0 40px rgba(111,224,200,.35)}
+.hero em{font-style:normal;font-size:17px;color:#cfdcd5}
+.bar{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap;align-items:center}
+.bar button{background:rgba(255,255,255,.06);color:#fff;border-color:rgba(255,255,255,.18)}
+.bar button[aria-pressed=true],.pq button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#06201a;font-weight:700}
+.tg{display:flex;align-items:center;gap:8px;min-height:44px;font-size:15px;margin-right:14px;cursor:pointer;color:#dfe8e3}
+.tg input{flex:none;width:20px;height:20px;accent-color:var(--acc)}
+.top{padding:16px 0 12px}
+.hd{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:8px 32px}
+.ti{flex:1 1 420px}.top h1{font-size:clamp(28px,3.6vw,40px)}.top p{margin:4px 0 0;font-size:14px}
+.hero{flex:0 1 auto;display:block;margin:0;text-align:right}
+.hero span{display:block;width:auto;font-size:13px}
+.hero b{font-size:clamp(48px,6vw,72px);line-height:1;display:block}
+.hero em{display:block;font-size:13px;color:var(--mute)}
+.ctl{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center;margin-top:6px}
+.raids{display:flex;flex-wrap:wrap;gap:8px;flex-basis:100%}
+.rc{display:flex;flex-direction:column;gap:6px;background:linear-gradient(160deg,var(--card2),var(--card));border:1px solid var(--line);border-radius:12px;padding:6px;min-width:200px;flex:0 1 auto}
+.rc.on{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc),0 0 22px rgba(111,224,200,.18)}
+.rc .rcm{all:unset;cursor:pointer;display:flex;flex-direction:column;padding:4px 8px;border-radius:8px}.rc .rcm:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.rc .rcm b{font-size:16px}.rc .rcm small{font-size:12px;color:var(--mute)}.rc{cursor:pointer}.rc.on{cursor:default}.rc:not(.on):hover{border-color:color-mix(in srgb,var(--acc) 50%,var(--line))}
+.pq{display:flex;align-items:center;gap:4px;flex-wrap:wrap;padding:0 4px 2px}.pq span{font-size:12px;color:var(--mute);margin-right:4px}.pq button{min-height:34px;padding:0 10px;font-size:14px}
+.ctl .bar{margin-top:6px}
+.bar button{min-height:40px;padding:0 12px;font-size:15px}
+.cta{display:inline-flex;align-items:center;gap:10px;margin-top:10px;min-height:52px;padding:0 24px;border-radius:10px;background:var(--acc);color:#06201a;font-weight:700;font-size:18px;text-decoration:none;box-shadow:0 0 28px rgba(111,224,200,.35)}
+.cta:hover{filter:brightness(1.08)}.cta:focus-visible{outline:3px solid #fff;outline-offset:3px}
+@media(max-width:700px){.hero{text-align:left}}
+</style>
+<header class="top"><div class="wrap">
+<div class="hd">
+<div class="ti"><h1>Class net worth</h1>
+<p><b>Score: 100 = an average DPS player</b> (read it like a percent). Net worth = own DPS + what a player's buffs add to everyone else. <a href="#how">How it's calculated</a></p>
+<a class="cta" href="/log.html">Parse your own log <span aria-hidden="true">→</span></a></div>
+<div class="hero"><span id="hLbl">Total raid damage</span><b id="hTot"></b><em id="hSub"></em></div>
+</div>
+<div class="ctl">
+<div class="bar" role="group" aria-label="Show numbers as"><button type="button" data-u="score" aria-pressed="false">Score</button><button type="button" data-u="dps" aria-pressed="true">Real DPS</button></div>
+<div class="raids" id="raids" role="group" aria-label="Raid"></div>
+</div>
+</div></header>
+
+<style>
+.dash{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:28px;align-items:start;padding-top:18px}
+.dash>section{min-width:0}
+.dash h2{font-size:20px;margin-bottom:10px}
+@media(max-width:1000px){.dash{grid-template-columns:minmax(0,1fr)}}
+.rank{padding:0}
+.rk{display:grid;grid-template-columns:34px minmax(0,230px) minmax(0,1fr) auto;gap:10px;align-items:center;padding:4px 8px;margin-bottom:4px;border-radius:10px;background:linear-gradient(90deg,color-mix(in srgb,var(--c) 10%,transparent),transparent 40%);font-size:15px}
+.rk:first-child{background:linear-gradient(90deg,color-mix(in srgb,var(--c) 22%,transparent),transparent 55%)}
+.rk .nm{font-weight:600}
+.rk .t{display:flex;height:14px;border-radius:7px;overflow:hidden;background:rgba(255,255,255,.05)}
+.rk .o{background:rgba(232,239,234,.28)}.rk .b{background:var(--c);box-shadow:0 0 14px color-mix(in srgb,var(--c) 60%,transparent)}
+.rk b{text-align:right;font-size:16px;white-space:nowrap;min-width:64px}
+.rk small{display:block;color:var(--mute);font-size:12px;font-weight:400;line-height:1.3}
+.rk .nm{font-size:14px;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.rk .nm small{white-space:normal}
+@media(max-width:640px){.rk{grid-template-columns:36px minmax(0,1fr) 90px}.rk .t{grid-column:1/-1;grid-row:2}.rk{--s:36px}}
+</style>
+<main class="wrap">
+<div class="dash">
+<section class="rank">
+<h2>What each DPS spec is worth here</h2>
+<div id="rank"></div>
+<p class="note">Grey = own DPS, color = buffs only that spec brings. "Next" = adding one more of that spec.</p>
+</section>
+
+<style>
+.seats{padding:0}
+.sg{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,190px),1fr));gap:8px}
+.st{display:grid;grid-template-columns:32px minmax(0,1fr);gap:4px 8px;align-items:center;background:linear-gradient(160deg,var(--card2),var(--card));border:1px solid var(--line);border-left:4px solid var(--c);border-radius:10px;padding:6px 8px;transition:border-color .2s}
+.st:hover{border-color:color-mix(in srgb,var(--c) 60%,var(--line))}
+.st select{width:100%;text-overflow:ellipsis;background:#0f1917;color-scheme:dark;font-weight:600;min-height:40px;font-size:15px;padding:0 8px}
+.st div.v{grid-column:1/-1;font-size:13px;color:var(--mute)}
+.st div.v b{color:var(--ink);font-size:15px}
+.sp{display:grid;grid-template-columns:32px minmax(0,1fr) auto;gap:0 8px;align-items:center;background:linear-gradient(160deg,var(--card2),var(--card));border:1px solid var(--line);border-left:4px solid var(--c);border-radius:10px;padding:6px 8px}
+.sg2{grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr))}
+.sp .nm{font-weight:600;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.sp .ds{grid-column:1/-1;font-size:12px;color:var(--mute);line-height:1.3;margin-top:2px}.sp.z{opacity:.7}.sp .xb{grid-column:1/-1;font-size:12px;color:var(--ink);opacity:.8;line-height:1.35;margin-top:3px;padding-top:3px;border-top:1px solid var(--line)}.sp .xb i{color:var(--mute);font-style:normal}
+.stp{display:flex;align-items:center;gap:6px}.stp button{min-width:36px;min-height:36px;padding:0;font-size:18px;line-height:1}.stp button:disabled{opacity:.35;cursor:default}.stp b{min-width:16px;text-align:center;font-size:16px}
+.best{border-color:var(--acc)!important;color:var(--acc)!important;font-weight:700}
+.tot{display:flex;gap:6px 22px;flex-wrap:wrap;align-items:baseline;margin:10px 0 0;font-size:16px;color:var(--mute)}
+.tot b{font-size:24px;color:var(--ink)}
+</style>
+<section class="seats">
+<h2>The raid's DPS seats</h2>
+<div class="bar" style="margin:0 0 8px"><button type="button" data-p="bal">Balanced</button><button type="button" data-p="mel">Melee-heavy</button><button type="button" data-p="cas">Caster-heavy</button><button type="button" id="bBest" class="best">Best raid</button></div>
+<p class="note" id="bestMsg" style="margin:0 0 6px" aria-live="polite"></p>
+<p class="note" style="margin:0 0 8px">Open a seat to see the raid total for each class, best first.</p>
+<div class="sg" id="seats"></div>
+<div class="tot"><span hidden><b id="tAll"></b></span><span>Without any buffs <b id="tOwn"></b></span><span>Melee <b id="nM"></b> · Casters <b id="nC"></b> · Hunters <b id="nH"></b></span></div>
+<h2 style="margin-top:20px">Tanks &amp; healers <span class="note" id="supCnt" style="font-family:inherit;font-size:15px;letter-spacing:0"></span></h2>
+<p class="note" style="margin:0 0 8px">Not in the DPS seats, but their buffs count. Set how many of each your raid brings: at least 1 tank and 2 healers. Each one you add takes a DPS seat, each one you remove adds one.</p>
+<div class="sg sg2" id="sup"></div>
+</section>
+</div>
+
+<style>
+.cards{margin-top:28px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px;padding:28px 0;border-top:1px solid var(--line)}
+.cd{position:relative;overflow:hidden;background:linear-gradient(170deg,color-mix(in srgb,var(--c) 14%,var(--card2)),var(--card) 45%);border:1px solid var(--line);border-radius:14px;padding:18px}
+.cd header{display:flex;align-items:center;gap:12px;margin-bottom:10px}
+.cd h3{font-size:21px;color:var(--ink)}
+.cd ul{margin:0;padding-left:18px;font-size:14px}
+.cd li{margin-bottom:5px}
+.cd .off{text-decoration:line-through;color:var(--mute)}
+</style>
+<section>
+<div class="cards" id="cards"></div>
+</section>
+
+<style>
+.how{border-top:1px solid var(--line);padding:32px 0 56px;max-width:920px}
+.how h3{font-size:19px;margin:26px 0 8px;color:var(--gold)}
+.how p,.how li{font-size:16px;color:#d7e2dc}
+.how ol,.how ul{padding-left:20px}
+.how li{margin-bottom:6px}
+.how table{border-collapse:collapse;width:100%;font-size:14px;background:var(--card);border-radius:10px;overflow:hidden}
+.how th,.how td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+.how th{font-size:13px;color:var(--mute);font-weight:600;background:var(--card2)}
+.tag{display:inline-block;font-size:12px;font-weight:700;padding:1px 8px;border-radius:10px;white-space:nowrap}
+.tag.m{background:rgba(111,224,200,.16);color:#8ff0db}.tag.c{background:rgba(233,216,166,.14);color:#efdfae}
+.scroll{overflow-x:auto}
+.bv{white-space:nowrap;padding-bottom:12px;background-image:linear-gradient(90deg,rgba(111,224,200,.45) var(--w),rgba(255,255,255,.06) var(--w));background-repeat:no-repeat;background-size:calc(100% - 24px) 3px;background-position:10px calc(100% - 6px)}
+</style>
+<section class="how" id="how">
+<h2>Where the numbers come from</h2>
+<p>Every number on this page is either <span class="tag m">measured</span> from public Warcraft Logs data or <span class="tag c">calculated</span> from the spell's own values in WoW Forever. Nothing comes from simulations, opinions or tier lists.</p>
+
+<h3>1. How much damage each class does</h3>
+<p><span class="tag m">measured</span> The DPS of each spec at the median, 75th and 95th percentile across all boss kills of the chosen raid in the last 2 weeks, from Warcraft Logs Forever statistics: <a href="https://forever.warcraftlogs.com/zone/statistics/3003?aggregate=amount&dataset=75">Barrow Deeps</a> for 10-man, <a href="https://forever.warcraftlogs.com/zone/statistics/3002?aggregate=amount&dataset=75">Hyjal Summit</a> for 20-man and <a href="https://forever.warcraftlogs.com/zone/statistics/3001?aggregate=amount&dataset=75">Onyxia's Lair</a> for 40-man, read on 18 December 2026. That is tens of thousands of parses per spec. The median is the middle player; the 75th percentile beats 75% of players of their spec. The page opens at the 75th percentile and counts damage to bosses only; each raid card has switches for both.</p>
+<p>To make the numbers easy to compare, they're divided by the raid's average DPS player at the median, all DPS specs weighted by how often each is played: 507.3 in Barrow Deeps, 616.8 in Hyjal Summit, 430.5 in Onyxia's Lair. That gives each spec a score where 100 = an average DPS player. Read it like a percent: 126 = 26% more than average.</p>
+<div class="scroll"><table><thead><tr><th>Spec used</th><th>Barrow Deeps (10-man)<br><small>median / 75th / 95th</small></th><th>Hyjal Summit (20-man)<br><small>median / 75th / 95th</small></th><th>Onyxia's Lair (40-man)<br><small>median / 75th / 95th</small></th></tr></thead><tbody>
+<tr><td>Rogue · Subtlety</td><td class="bv" style="--w:100.0%">661 / 746 / 876</td><td class="bv" style="--w:100.0%">773 / 865 / 989</td><td class="bv" style="--w:100.0%">534 / 641 / 760</td></tr>
+<tr><td>Shaman · Enhancement</td><td class="bv" style="--w:77.6%">495 / 579 / 714</td><td class="bv" style="--w:86.1%">640 / 745 / 899</td><td class="bv" style="--w:79.7%">421 / 511 / 649</td></tr>
+<tr><td>Warlock · Affliction</td><td class="bv" style="--w:86.3%">558 / 644 / 758</td><td class="bv" style="--w:83.7%">636 / 724 / 840</td><td class="bv" style="--w:89.1%">463 / 571 / 720</td></tr>
+<tr><td>Warrior · Arms</td><td class="bv" style="--w:79.6%">494 / 594 / 738</td><td class="bv" style="--w:84.3%">621 / 729 / 877</td><td class="bv" style="--w:78.5%">396 / 503 / 668</td></tr>
+<tr><td>Paladin · Retribution</td><td class="bv" style="--w:73.2%">464 / 546 / 670</td><td class="bv" style="--w:81.8%">608 / 708 / 845</td><td class="bv" style="--w:80.3%">414 / 515 / 662</td></tr>
+<tr><td>Priest · Shadow</td><td class="bv" style="--w:79.1%">514 / 590 / 688</td><td class="bv" style="--w:77.7%">592 / 672 / 771</td><td class="bv" style="--w:81.9%">428 / 525 / 656</td></tr>
+<tr><td>Hunter · Marksmanship</td><td class="bv" style="--w:75.5%">486 / 563 / 682</td><td class="bv" style="--w:80.1%">600 / 693 / 818</td><td class="bv" style="--w:83.9%">449 / 538 / 671</td></tr>
+<tr><td>Druid · Feral</td><td class="bv" style="--w:77.5%">478 / 578 / 721</td><td class="bv" style="--w:79.5%">570 / 688 / 821</td><td class="bv" style="--w:75.0%">362 / 481 / 624</td></tr>
+<tr><td>Druid · Balance</td><td class="bv" style="--w:74.4%">472 / 555 / 669</td><td class="bv" style="--w:76.5%">573 / 662 / 781</td><td class="bv" style="--w:92.8%">471 / 595 / 774</td></tr>
+<tr><td>Mage · Arcane</td><td class="bv" style="--w:73.1%">465 / 545 / 655</td><td class="bv" style="--w:76.6%">561 / 663 / 803</td><td class="bv" style="--w:80.3%">399 / 515 / 706</td></tr>
+<tr><td>Rogue · Assassination</td><td class="bv" style="--w:94.5%">616 / 705 / 831</td><td class="bv" style="--w:91.9%">711 / 795 / 912</td><td class="bv" style="--w:92.2%">496 / 591 / 700</td></tr>
+<tr><td>Rogue · Combat</td><td class="bv" style="--w:82.6%">538 / 616 / 737</td><td class="bv" style="--w:84.2%">641 / 728 / 845</td><td class="bv" style="--w:83.0%">432 / 532 / 643</td></tr>
+<tr><td>Shaman · Elemental</td><td class="bv" style="--w:74.3%">472 / 554 / 674</td><td class="bv" style="--w:79.7%">593 / 689 / 815</td><td class="bv" style="--w:83.8%">440 / 537 / 669</td></tr>
+<tr><td>Warlock · Demonology</td><td class="bv" style="--w:77.7%">508 / 580 / 690</td><td class="bv" style="--w:75.7%">556 / 655 / 794</td><td class="bv" style="--w:83.0%">422 / 532 / 677</td></tr>
+<tr><td>Warlock · Destruction</td><td class="bv" style="--w:75.5%">479 / 563 / 664</td><td class="bv" style="--w:75.4%">552 / 652 / 774</td><td class="bv" style="--w:78.3%">385 / 502 / 649</td></tr>
+<tr><td>Warrior · Fury</td><td class="bv" style="--w:76.9%">485 / 574 / 710</td><td class="bv" style="--w:83.5%">622 / 722 / 862</td><td class="bv" style="--w:84.6%">424 / 542 / 689</td></tr>
+<tr><td>Hunter · Survival</td><td class="bv" style="--w:76.1%">492 / 568 / 679</td><td class="bv" style="--w:81.7%">613 / 707 / 841</td><td class="bv" style="--w:80.0%">413 / 513 / 651</td></tr>
+<tr><td>Hunter · Beast Mastery</td><td class="bv" style="--w:75.6%">495 / 564 / 666</td><td class="bv" style="--w:78.3%">593 / 677 / 789</td><td class="bv" style="--w:75.0%">410 / 481 / 588</td></tr>
+<tr><td>Mage · Fire</td><td class="bv" style="--w:73.3%">465 / 547 / 663</td><td class="bv" style="--w:74.7%">551 / 646 / 777</td><td class="bv" style="--w:77.1%">376 / 494 / 665</td></tr>
+<tr><td>Mage · Frost</td><td class="bv" style="--w:56.7%">358 / 423 / 518</td><td class="bv" style="--w:60.7%">436 / 525 / 655</td><td class="bv" style="--w:71.0%">360 / 455 / 601</td></tr>
+</tbody></table></div>
+<h3>Damage to bosses only</h3>
+<p><span class="tag m">measured</span> The same statistics, but counting only damage to the bosses (<a href="https://forever.warcraftlogs.com/zone/statistics/3002?aggregate=amount&dataset=75&metric=bossdps">Damage To Bosses</a> on Warcraft Logs), so AoE on adds doesn't count. This is the default; each raid card has a switch to count all damage instead. Scores then use the raid's average boss DPS player: 419.0 in Barrow Deeps, 504.0 in Hyjal Summit, 300.5 in Onyxia's Lair.</p>
+<div class="scroll"><table><thead><tr><th>Spec</th><th>Barrow Deeps (10-man)<br><small>median / 75th / 95th</small></th><th>Hyjal Summit (20-man)<br><small>median / 75th / 95th</small></th><th>Onyxia's Lair (40-man)<br><small>median / 75th / 95th</small></th></tr></thead><tbody>
+<tr><td>Rogue · Subtlety</td><td class="bv" style="--w:100.0%">562 / 672 / 822</td><td class="bv" style="--w:100.0%">708 / 804 / 928</td><td class="bv" style="--w:96.1%">379 / 473 / 577</td></tr>
+<tr><td>Rogue · Assassination</td><td class="bv" style="--w:92.3%">521 / 620 / 754</td><td class="bv" style="--w:90.0%">634 / 724 / 849</td><td class="bv" style="--w:83.9%">332 / 413 / 511</td></tr>
+<tr><td>Rogue · Combat</td><td class="bv" style="--w:79.2%">446 / 532 / 654</td><td class="bv" style="--w:80.1%">554 / 644 / 766</td><td class="bv" style="--w:68.9%">261 / 339 / 431</td></tr>
+<tr><td>Shaman · Enhancement</td><td class="bv" style="--w:69.6%">392 / 468 / 593</td><td class="bv" style="--w:76.6%">522 / 616 / 749</td><td class="bv" style="--w:66.7%">265 / 328 / 419</td></tr>
+<tr><td>Shaman · Elemental</td><td class="bv" style="--w:67.4%">379 / 453 / 563</td><td class="bv" style="--w:64.7%">438 / 520 / 632</td><td class="bv" style="--w:82.3%">329 / 405 / 523</td></tr>
+<tr><td>Warlock · Affliction</td><td class="bv" style="--w:84.7%">482 / 569 / 687</td><td class="bv" style="--w:74.6%">512 / 600 / 718</td><td class="bv" style="--w:100.0%">390 / 492 / 638</td></tr>
+<tr><td>Warlock · Demonology</td><td class="bv" style="--w:74.6%">423 / 501 / 620</td><td class="bv" style="--w:64.8%">436 / 521 / 638</td><td class="bv" style="--w:86.4%">327 / 425 / 551</td></tr>
+<tr><td>Warlock · Destruction</td><td class="bv" style="--w:71.9%">400 / 483 / 604</td><td class="bv" style="--w:61.9%">412 / 498 / 612</td><td class="bv" style="--w:79.9%">287 / 393 / 531</td></tr>
+<tr><td>Warrior · Arms</td><td class="bv" style="--w:74.7%">408 / 502 / 644</td><td class="bv" style="--w:77.5%">511 / 623 / 762</td><td class="bv" style="--w:60.4%">222 / 297 / 408</td></tr>
+<tr><td>Warrior · Fury</td><td class="bv" style="--w:70.8%">391 / 476 / 609</td><td class="bv" style="--w:75.0%">505 / 603 / 736</td><td class="bv" style="--w:62.8%">230 / 309 / 410</td></tr>
+<tr><td>Paladin · Retribution</td><td class="bv" style="--w:65.2%">363 / 438 / 553</td><td class="bv" style="--w:74.3%">502 / 597 / 724</td><td class="bv" style="--w:61.6%">232 / 303 / 400</td></tr>
+<tr><td>Hunter · Marksmanship</td><td class="bv" style="--w:70.5%">401 / 474 / 586</td><td class="bv" style="--w:70.1%">476 / 564 / 684</td><td class="bv" style="--w:88.8%">362 / 437 / 547</td></tr>
+<tr><td>Hunter · Survival</td><td class="bv" style="--w:71.7%">405 / 482 / 589</td><td class="bv" style="--w:72.6%">492 / 584 / 704</td><td class="bv" style="--w:68.7%">266 / 338 / 433</td></tr>
+<tr><td>Hunter · Beast Mastery</td><td class="bv" style="--w:71.6%">413 / 481 / 584</td><td class="bv" style="--w:71.0%">488 / 571 / 677</td><td class="bv" style="--w:79.9%">329 / 393 / 480</td></tr>
+<tr><td>Druid · Feral</td><td class="bv" style="--w:73.2%">390 / 492 / 635</td><td class="bv" style="--w:76.5%">493 / 615 / 756</td><td class="bv" style="--w:64.6%">210 / 318 / 434</td></tr>
+<tr><td>Druid · Balance</td><td class="bv" style="--w:69.6%">389 / 468 / 582</td><td class="bv" style="--w:63.3%">430 / 509 / 617</td><td class="bv" style="--w:84.6%">322 / 416 / 546</td></tr>
+<tr><td>Mage · Arcane</td><td class="bv" style="--w:69.2%">381 / 465 / 583</td><td class="bv" style="--w:62.8%">418 / 505 / 624</td><td class="bv" style="--w:76.2%">287 / 375 / 503</td></tr>
+<tr><td>Mage · Fire</td><td class="bv" style="--w:70.5%">387 / 474 / 606</td><td class="bv" style="--w:65.4%">434 / 526 / 648</td><td class="bv" style="--w:80.3%">296 / 395 / 540</td></tr>
+<tr><td>Mage · Frost</td><td class="bv" style="--w:54.9%">306 / 369 / 467</td><td class="bv" style="--w:46.1%">295 / 371 / 490</td><td class="bv" style="--w:62.8%">236 / 309 / 417</td></tr>
+<tr><td>Priest · Shadow</td><td class="bv" style="--w:77.4%">442 / 520 / 624</td><td class="bv" style="--w:70.1%">486 / 564 / 665</td><td class="bv" style="--w:96.7%">379 / 476 / 600</td></tr>
+</tbody></table></div>
+
+
+<h3>2. Why buffs are taken out first</h3>
+<p>Those parses come from real raids, which almost always have a Shaman, Warlocks and Paladins. So a Rogue's 773 DPS already includes the Windfury, curses and blessings he got. To avoid counting buffs twice, the page first divides every player's DPS by all the buffs that reach them, then multiplies back in only the buffs <em>your</em> raid has. Remove the Shaman, and every melee's DPS drops by what the totems gave them.</p>
+
+<h3>3. What each buff is worth</h3>
+<div class="scroll"><table><thead><tr><th>Buff</th><th>Who brings it</th><th>Melee</th><th>Hunters</th><th>Casters</th><th>Source</th></tr></thead><tbody>
+<tr><td>Windfury Totem</td><td>Shaman</td><td>+7.9%</td><td>+2.1%</td><td></td><td><span class="tag m">measured</span> Its extra attacks show up in logs as their own damage line. Taken from the 12 fastest Hyjal Summit full clears (865 player-fights): Windfury damage ÷ the rest of each player's damage.</td></tr>
+<tr><td>Grace of Air</td><td>Shaman</td><td>+9.7%</td><td>+12.8%</td><td></td><td><span class="tag c">calculated</span> +89 Agility = more crit and attack power (Hunters get 2 ranged attack power per Agility)</td></tr>
+<tr><td>Strength of Earth</td><td>Shaman</td><td>+3.5%</td><td></td><td></td><td><span class="tag c">calculated</span> +53 Strength = more attack power</td></tr>
+<tr><td>Curse of the Elements</td><td>Warlock</td><td></td><td></td><td>+10%</td><td><span class="tag c">calculated</span> the spell says +10% magic damage taken</td></tr>
+<tr><td>Curse of Recklessness</td><td>Warlock</td><td>+9.5%</td><td>+9.5%</td><td></td><td><span class="tag m">measured</span> 640 armor, on top of Sunder. Doesn't stack with Faerie Fire</td></tr>
+<tr><td>Leader of the Pack</td><td>Feral or tank Druid</td><td>+2.5%</td><td>+2.5%</td><td>+1.2%</td><td><span class="tag c">calculated</span> +3% crit to all attacks and spells for the whole raid</td></tr>
+<tr><td>Moonkin aura</td><td>Balance Druid</td><td>+2.5%</td><td>+2.5%</td><td>+1.2%</td><td><span class="tag c">calculated</span> Same +3% crit for everyone on live Forever. Doesn't stack with Leader of the Pack, so it only counts when there's no Feral or tank Druid</td></tr>
+<tr><td>Faerie Fire</td><td>Druid</td><td>+7%</td><td>+7%</td><td></td><td><span class="tag m">measured</span> 505 armor, on top of Sunder. Counts only without Curse of Recklessness</td></tr>
+<tr><td>Battle Shout</td><td>Warrior</td><td>+9%</td><td></td><td></td><td><span class="tag c">calculated</span> +140 attack power</td></tr>
+<tr><td>Sunder Armor</td><td>Warrior</td><td>+30%</td><td>+30%</td><td></td><td><span class="tag m">measured</span> 5 stacks × 450 armor</td></tr>
+<tr><td>Blessing of Might</td><td>Paladin</td><td>+8.7%</td><td></td><td></td><td><span class="tag c">calculated</span> +133 attack power</td></tr>
+<tr><td>Trueshot Aura</td><td>Hunter</td><td></td><td>+5%</td><td></td><td><span class="tag c">calculated</span> +100 ranged attack power, which only Hunters use. The Hunter's own gain is already in his DPS, so it only counts for other Hunters.</td></tr>
+<tr><td>Arcane Brilliance</td><td>Mage</td><td></td><td></td><td>+0.3%</td><td><span class="tag c">calculated</span> +31 Intellect = about 0.55% spell crit (about 57 Intellect per 1% in Forever). Its mana isn't counted. A Scroll of Intellect gives a similar buff and doesn't stack with it.</td></tr>
+<tr><td>Blessing of Kings</td><td>Paladin</td><td>+4%</td><td>+4%</td><td>+1%</td><td><span class="tag c">calculated</span> +10% to all stats</td></tr>
+</tbody></table></div>
+<p><b>How the calculated ones are worked out.</b> Each spell's numbers are applied to a typical well-geared melee player in WoW Forever (765 attack power, 22% crit), assuming about half of a hit's damage comes from attack power and half from the weapon. 20 Agility = 1% crit. 1% more crit chance means about 0.8% more damage for melee (a crit does double damage) and 0.4% for casters (a spell crit does 1.5×). Hunters are counted with 1,000 ranged attack power and 25% crit. Armor uses the standard formula for a level 63 boss with 3,677 armor.</p>
+
+<h3>4. The rules the page follows</h3>
+<ul>
+<li>The same buff from two players doesn't stack. Only one counts.</li>
+<li>A Shaman has one Air totem: Windfury <em>or</em> Grace of Air. Both need two Shamans. The page gives each Shaman the totem worth more for your raid.</li>
+<li>A Warlock keeps one curse on the boss: Elements <em>or</em> Recklessness. The page picks the one worth more for your raid.</li>
+<li>A Paladin gives each player one blessing, but covers a whole class at once. One Paladin gives melee Might and everyone else Kings. A second gives melee Kings too.</li>
+<li>Tanks and healers aren't in the DPS seats, but their buffs count. Set them under "Tanks &amp; healers": a tank Warrior brings Battle Shout and Sunder, a tank Druid Leader of the Pack and Faerie Fire, Paladins blessings, and a healer Shaman totems. They get the credit first, before DPS players of the same class. The default setup per raid is the most common one in boss kills from reports on the Warcraft Logs rankings (18 December 2026): Barrow Deeps 1 tank, 2 healers, 7 DPS (Protection Paladin, Holy Priest, Restoration Shaman); Hyjal Summit 2 tanks, 4 healers, 14 DPS; Onyxia's Lair 3 tanks, 9 healers, 28 DPS. Those reports lean toward stronger guilds.</li>
+<li>A player's value = his own damage + the part of everyone else's damage his buffs cause.</li>
+</ul>
+
+<h3>5. What's not counted</h3>
+<ul>
+<li>Healing, mana and survival effects: Mana Spring, Blessing of Wisdom, the mana from Arcane Brilliance, Fortitude, Mark of the Wild.</li>
+<li>Utility: battle resurrection, crowd control, interrupts, dispels.</li>
+<li>Buffs that only help the player who casts them.</li>
+<li>Player skill and gear: every player is counted as the median, 75th or 95th percentile player of their spec, whichever you pick. All players in the raid get the same percentile.</li>
+</ul>
+<p><b>Armor debuffs are measured from logs.</b> Warcraft Logs records each hit before armor, so every normal hit shows how much armor the boss had at that moment. Across Bandalar, Chillhowl and Onyxia kills this fits the armor formula with a boss base armor of about 3,700–3,900 (39% of physical damage lost), Sunder Armor 450 per stack, Faerie Fire 505 and Curse of Recklessness 640. Faerie Fire adds almost nothing while Recklessness is up, so they don't stack. Against a 3,731-armor boss, 5 Sunders add 30% to physical damage, and Faerie Fire or Recklessness on top add another 7% or 9.5%. Bleeds and other attacks that ignore armor get nothing from these.</p>
+<p>Windfury and every class's DPS are measured. The other buff values are calculations and could be off by a few percent each. If you have logs that show a different number, it can be plugged in.</p>
+</section>
+</main>
+
+<script>
+{
+const $=i=>document.getElementById(i);
+const f1=x=>(Math.round(x*10)/10).toLocaleString('en-US');
+let REF=616.8;let unit='dps';
+const fv=x=>unit==='dps'?Math.round(x*REF/100).toLocaleString('en-US'):f1(x);
+const fs=x=>unit==='dps'?Math.round(x*REF/100).toLocaleString('en-US')+' DPS':f1(x);
+const DPS={10:7,20:14,40:28};
+const cyc=(a,n)=>Array.from({length:n},(_,i)=>a[i%a.length]);
+// spec DPS per raid at the 50th, 75th and 95th percentile (Warcraft Logs Forever zone statistics, last 2 weeks, read 18 Dec 2026)
+// 10-man = Barrow Deeps, 20-man = Hyjal Summit, 40-man = Onyxia's Lair
+const PDZ={10:{50:{rog:661.13,sha:495.13,wl:557.65,war:493.64,pal:463.82,pri:513.54,hun:485.75,fer:478.03,bal:471.97,mag:465.47,ass:615.93,com:538.24,ele:472.16,demo:507.67,dest:478.73,fury:484.66,surv:492.05,bm:495.05,fire:464.93,frost:357.96},75:{rog:745.7,sha:579.12,wl:643.97,war:593.56,pal:545.73,pri:589.75,hun:562.82,fer:578.48,bal:554.81,mag:544.67,ass:704.81,com:615.68,ele:553.99,demo:579.95,dest:562.62,fury:573.65,surv:568.11,bm:563.91,fire:546.63,frost:422.87},95:{rog:876.37,sha:713.71,wl:758.42,war:737.6,pal:669.5,pri:688.37,hun:681.51,fer:720.7,bal:669.28,mag:654.96,ass:830.96,com:737.42,ele:673.63,demo:689.71,dest:663.96,fury:709.74,surv:678.87,bm:665.88,fire:662.71,frost:517.66}},20:{50:{rog:773.13,sha:640.25,wl:636.23,war:621.12,pal:608.18,pri:592.31,hun:599.63,fer:569.51,bal:573.02,mag:560.55,ass:710.58,com:641.4,ele:593.28,demo:556.14,dest:552.48,fury:622.03,surv:613.28,bm:592.74,fire:551.25,frost:436.49},75:{rog:865.4,sha:744.62,wl:724.39,war:729.45,pal:708.17,pri:671.57,hun:692.74,fer:688.05,bal:661.82,mag:663.32,ass:795.07,com:728.02,ele:688.51,demo:655.26,dest:652.31,fury:722.01,surv:706.83,bm:677.48,fire:645.94,frost:525.32},95:{rog:988.53,sha:899.03,wl:840.06,war:877.29,pal:845.1,pri:771.11,hun:817.6,fer:820.69,bal:780.67,mag:802.9,ass:912.33,com:845.06,ele:814.97,demo:794.33,dest:774.16,fury:861.66,surv:840.56,bm:788.74,fire:777.3,frost:655.38}},40:{50:{rog:534.21,sha:420.83,wl:462.77,war:395.94,pal:414.4,pri:428.5,hun:449.41,fer:362.06,bal:470.68,mag:399.26,ass:495.96,com:431.59,ele:439.65,demo:421.57,dest:385.15,fury:423.57,surv:413.42,bm:409.74,fire:376.18,frost:360.24},75:{rog:641.21,sha:510.97,wl:570.59,war:503.47,pal:514.86,pri:525.28,hun:538.38,fer:480.52,bal:595.2,mag:515.17,ass:590.88,com:531.75,ele:536.64,demo:531.65,dest:502.46,fury:542.07,surv:513.22,bm:481.2,fire:493.92,frost:454.69},95:{rog:759.52,sha:649.09,wl:719.53,war:667.8,pal:661.89,pri:656.35,hun:671.27,fer:623.8,bal:773.68,mag:705.54,ass:700.47,com:643.24,ele:668.78,demo:677.1,dest:649.24,fury:688.91,surv:650.74,bm:587.84,fire:664.77,frost:601.02}}};
+const RAID={10:{n:"Barrow Deeps",ref:507.3},20:{n:"Hyjal Summit",ref:616.8},40:{n:"Onyxia's Lair",ref:430.5}};
+const PDZB={10:{50:{rog:561.85,ass:520.77,wl:481.6,com:445.7,pri:442.23,demo:423.2,bm:413.43,war:408.38,surv:404.51,hun:401.27,dest:399.52,sha:391.66,fury:390.58,fer:390.03,bal:389.41,fire:386.62,mag:381.3,ele:378.78,pal:363.2,frost:306.09},75:{rog:671.82,ass:620.16,wl:568.8,com:531.8,pri:519.83,war:501.81,demo:500.57,fer:492.21,dest:483.02,surv:481.65,bm:481.26,fury:475.69,hun:474.4,fire:474.39,sha:468.03,bal:467.59,mag:464.74,ele:452.59,pal:438.17,frost:369.21},95:{rog:822.16,ass:753.62,wl:686.61,com:653.62,war:643.8,fer:634.51,pri:623.71,demo:619.89,fury:609.34,fire:606.46,dest:604.27,sha:593.27,surv:588.52,hun:586.28,bm:584.42,mag:583.45,bal:581.86,ele:563.27,pal:552.86,frost:466.85}},20:{50:{rog:708.34,ass:633.87,com:554.25,sha:522.2,wl:511.52,war:511.43,fury:505.49,pal:502.16,fer:492.93,surv:492.5,bm:487.85,pri:486.24,hun:476.37,ele:437.97,demo:436.29,fire:433.68,bal:430.19,mag:418.32,dest:411.95,frost:295.32},75:{rog:804.01,ass:723.76,com:644.12,war:623.16,sha:616.05,fer:615.46,fury:603.4,wl:599.9,pal:597.23,surv:583.85,bm:570.54,hun:564.32,pri:563.73,fire:526.07,demo:521.32,ele:519.8,bal:509.43,mag:505.42,dest:497.77,frost:370.96},95:{rog:928.29,ass:848.58,com:765.53,war:762.27,fer:755.98,sha:749.08,fury:736.31,pal:723.98,wl:718.36,surv:704.37,hun:683.95,bm:677.47,pri:665.42,fire:648.2,demo:638.16,ele:632.44,mag:624.17,bal:616.72,dest:611.97,frost:490.39}},40:{50:{wl:390.5,rog:379.33,pri:378.89,hun:362.03,ass:331.5,bm:329.25,ele:328.7,demo:327.48,bal:321.87,fire:295.66,mag:287.49,dest:286.97,surv:266.41,sha:264.85,com:261.06,frost:236.44,pal:232.16,fury:230.42,war:222.07,fer:210.49},75:{wl:491.77,pri:475.54,rog:472.99,hun:437.43,demo:424.72,bal:415.56,ass:412.75,ele:404.85,fire:395.42,dest:392.59,bm:392.53,mag:375.44,com:338.55,surv:338.47,sha:328.14,fer:318.47,frost:309.23,fury:309.18,pal:302.79,war:296.69},95:{wl:638.32,pri:600.37,rog:577.4,demo:551.32,hun:547.12,bal:546.45,fire:540.29,dest:531.01,ele:522.72,ass:511.41,mag:503.49,bm:480.12,fer:434.17,surv:432.54,com:431.14,sha:418.99,frost:417.43,fury:409.82,war:407.97,pal:400.1}}};
+const REFB={10:419.0,20:504.0,40:300.5};
+let src="boss"; // "all" = all damage, "boss" = damage to bosses only
+let pct=75;const setPct=q=>{pct=q;const B=src==='boss';REF=B?REFB[size]:RAID[size].ref;for(const id in K)K[id].own=(B?PDZB:PDZ)[size][q][id]/REF*100};
+const K={
+sha:{n:'Shaman',sp:'Enhancement',c:'#0070DD',own:103.8,r:'M'},
+ele:{n:'Shaman',sp:'Elemental',c:'#0070DD',own:100,r:'C',cl:'sha'},
+wl:{n:'Warlock',sp:'Affliction',c:'#8788EE',own:103.2,r:'C'},
+demo:{n:'Warlock',sp:'Demonology',c:'#8788EE',own:100,r:'C',cl:'wl'},
+dest:{n:'Warlock',sp:'Destruction',c:'#8788EE',own:100,r:'C',cl:'wl'},
+fer:{n:'Druid',sp:'Feral',c:'#FF7C0A',own:92.3,r:'M'},
+bal:{n:'Druid',sp:'Balance',c:'#FF7C0A',own:92.9,r:'C'},
+war:{n:'Warrior',sp:'Arms',c:'#C69B6D',own:100.7,r:'M'},
+fury:{n:'Warrior',sp:'Fury',c:'#C69B6D',own:100,r:'M',cl:'war'},
+pal:{n:'Paladin',sp:'Retribution',c:'#F48CBA',own:98.6,r:'M'},
+rog:{n:'Rogue',sp:'Subtlety',c:'#E6D84A',own:125.3,r:'M'},
+ass:{n:'Rogue',sp:'Assassination',c:'#E6D84A',own:100,r:'M',cl:'rog'},
+com:{n:'Rogue',sp:'Combat',c:'#E6D84A',own:100,r:'M',cl:'rog'},
+hun:{n:'Hunter',sp:'Marksmanship',c:'#AAD372',own:97.2,r:'H'},
+surv:{n:'Hunter',sp:'Survival',c:'#AAD372',own:100,r:'H',cl:'hun'},
+bm:{n:'Hunter',sp:'Beast Mastery',c:'#AAD372',own:100,r:'H',cl:'hun'},
+mag:{n:'Mage',sp:'Arcane',c:'#3FC7EB',own:90.9,r:'C'},
+fire:{n:'Mage',sp:'Fire',c:'#3FC7EB',own:100,r:'C',cl:'mag'},
+frost:{n:'Mage',sp:'Frost',c:'#3FC7EB',own:100,r:'C',cl:'mag'},
+pri:{n:'Priest',sp:'Shadow',c:'#B8B8B8',own:96.0,r:'C'}};
+const RN={M:'melee',C:'caster',H:'Hunter'};
+// simple original emblems for each class (24x24 stroke drawings)
+const IC={
+sha:'<path d="M9 21V10h6v11"/><path d="M6.5 10h11L15.5 6h-7z"/><path d="M4 6.5 6.5 10M20 6.5 17.5 10"/><path d="M10.5 14h3M10.5 17.5h3"/><path d="M12 3v3"/>',
+wl:'<path d="M12 3c-4 0-7 3-7 7 0 2.4 1.2 4 3 5v3.5h8V15c1.8-1 3-2.6 3-5 0-4-3-7-7-7z"/><circle cx="9.5" cy="10.5" r="1.5"/><circle cx="14.5" cy="10.5" r="1.5"/><path d="M11 18.5V21M13 18.5V21"/>',
+fer:'<circle cx="6.5" cy="9.5" r="1.8"/><circle cx="10.5" cy="6" r="1.8"/><circle cx="15" cy="6" r="1.8"/><circle cx="18.5" cy="9.5" r="1.8"/><path d="M7.5 17c0-3 2.2-5.2 5-5.2s5 2.2 5 4.8c0 2-1.4 3.2-3 3.2-1.1 0-1.4-.6-2-.6s-1 .6-2.1.6C8.6 19.8 7.5 18.8 7.5 17z"/>',
+bal:'<path d="M19 14.5A7.5 7.5 0 1 1 10 5a6 6 0 0 0 9 9.5z"/><path d="M18 3v3M16.5 4.5h3"/>',
+war:'<path d="M4 4l11 11M20 4 9 15"/><path d="M13.5 16.5l4 4M10.5 16.5l-4 4M16.5 13.5l4 4M7.5 13.5l-4 4"/>',
+pal:'<path d="M12 3l7 3v5c0 5-3.5 8-7 10-3.5-2-7-5-7-10V6z"/><path d="M12 8v8M9 11h6"/>',
+rog:'<path d="M5 19 14 10"/><path d="M14 10l5-6-6 5"/><path d="M19 19 10 10"/><path d="M10 10 5 4l6 5"/><path d="M4 16l4 4M20 16l-4 4"/>',
+hun:'<path d="M7 3c6 3 9 6.5 9 9s-3 6-9 9"/><path d="M7 3v18"/><path d="M3 12h17M17 9l3 3-3 3"/>',
+mag:'<circle cx="15" cy="8" r="3.5"/><path d="M12.5 10.5 4 19l1.5 1.5L14 12"/><path d="M19.5 2.5v2M20.5 3.5h-2"/>',
+pri:'<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/><path d="M12 2v1.5M5 4l1 1.3M19 4l-1 1.3"/>'};
+const em=(id,sz)=>`<span class="em" style="--c:${K[id].c}${sz?';--s:'+sz+'px':''}" aria-hidden="true"><svg viewBox="0 0 24 24">${IC[K[id].cl||id]}</svg></span>`;
+
+const P={bal:['sha','rog','wl','rog','hun','pri','war','mag','fer','wl','pal','bal','rog','mag','rog','hun','pri','war','mag','wl','rog','sha','hun','pri','fer','mag','rog'],
+mel:['sha','rog','wl','rog','sha','fer','rog','war','rog','wl','war','rog','hun','war','rog','pal','rog','sha','war','fer','rog','war','mag','rog','hun','war','rog'],
+cas:['sha','wl','mag','pri','wl','rog','mag','bal','hun','pri','mag','wl','rog','mag','pri','bal','hun','mag','wl','rog','pri','mag','hun','wl','pri','mag','rog']};
+let size=10,seats=P.mel.slice(0,7);
+setPct(75);
+function renderRaids(){const Q={50:'Median',75:'75th',95:'95th'};$('raids').innerHTML=[10,20,40].map(z=>`<div class="rc${z===size?' on':''}" data-s="${z}"><button type="button" class="rcm" data-s="${z}" aria-pressed="${z===size}"><b>${RAID[z].n}</b><small>${z}-man · ${z===size?nD():DPS[z]} DPS seats</small></button>${z===size?`<div class="pq" role="group" aria-label="Damage percentile"><span>DPS percentile</span>${[50,75,95].map(q=>`<button type="button" data-q="${q}" aria-pressed="${q===pct}">${Q[q]}</button>`).join('')}</div><div class="pq" role="group" aria-label="Damage counted"><span>Damage</span>${[['all','All damage'],['boss','Bosses only']].map(([v,t])=>`<button type="button" data-src="${v}" aria-pressed="${v===src}">${t}</button>`).join('')}</div>`:''}</div>`).join('')}
+// tanks and healers: not in the DPS seats, but their buffs count. They fill the rest of the raid.
+const SUPS=[['wT','war','Warrior','tank','Battle Shout, Sunder Armor'],['dT','fer','Druid','tank','Leader of the Pack, Faerie Fire'],['pT','pal','Paladin','tank','Blessings'],['pH','pal','Paladin','healer','Blessings','Blessing of Wisdom, Blessing of Salvation, Blessing of Light, Concentration Aura'],['sH','sha','Shaman','healer','Strength of Earth, an Air totem','Mana Spring Totem, Healing Stream Totem, Tremor Totem, Mana Tide Totem'],['dH','bal','Druid','healer','Faerie Fire','Mark of the Wild, Innervate, Rebirth'],['prH','pri','Priest','healer','No damage buffs','Power Word: Fortitude, Divine Spirit, Shadow Protection, Power Infusion']];
+// most common tank/healer setup per raid, from boss kills in reports on the Warcraft Logs rankings (18 Dec 2026)
+const SUPD={10:{pT:1,prH:1,sH:1},20:{wT:1,pT:1,prH:2,dH:1,sH:1},40:{wT:2,pT:1,pH:2,sH:2,dH:2,prH:3}};
+let sup={...SUPD[10]};
+const supUsed=()=>Object.values(sup).reduce((a,b)=>a+(b||0),0),nD=()=>size-supUsed();
+// at least 1 tank and 2 healers; every tank or healer takes a DPS seat
+const TANKS=['wT','dT','pT'],HEALS=['pH','sH','dH','prH'],grp=g=>g.reduce((a,k)=>a+(sup[k]||0),0);
+const canDown=k=>(sup[k]||0)>0&&!(TANKS.includes(k)&&grp(TANKS)<=1)&&!(HEALS.includes(k)&&grp(HEALS)<=2);
+const fit=()=>{const n=nD();seats=seats.length>=n?seats.slice(0,n):seats.concat(Array.from({length:n-seats.length},(_,i)=>P.bal[(seats.length+i)%P.bal.length]))};
+function renderSup(){const tk=grp(TANKS),hl=grp(HEALS),full=nD()<=1;$('supCnt').textContent=`· ${tk} tank${tk>1?'s':''}, ${hl} healers · ${nD()} DPS seats`;
+ $('sup').innerHTML=SUPS.map(([k,id,n,role,d,x])=>`<div class="sp${sup[k]>0?'':' z'}" style="--c:${K[id].c}">${em(id,32)}<div class="nm">${n} · ${role}</div><div class="stp"><button type="button" data-sk="${k}" data-sd="-1" aria-label="One less ${n} ${role}"${canDown(k)?'':' disabled'}>−</button><b>${sup[k]||0}</b><button type="button" data-sk="${k}" data-sd="1" aria-label="One more ${n} ${role}"${full?' disabled':''}>+</button></div><div class="ds">${d}</div>${x&&sup[k]>0?`<div class="xb">Also: ${x} <i>(no damage counted)</i></div>`:''}</div>`).join('')}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-sk]');if(!b||b.disabled)return;const k=b.dataset.sk,d=+b.dataset.sd;
+ if(d>0?nD()<=1:!canDown(k))return;sup[k]=(sup[k]||0)+d;fit();build();
+ const nb=document.querySelector(`[data-sk="${k}"][data-sd="${d}"]`);(nb&&!nb.disabled?nb:document.querySelector(`[data-sk="${k}"][data-sd="${-d}"]`))?.focus()});
+const OC=k=>(K[k].cl||k)==='sha'?'#4da6ff':K[k].c;
+const opts=Object.entries(K).map(([k,v])=>`<option value="${k}" style="color:${OC(k)};background:#0f1917">${v.n} · ${v.sp}</option>`).join('');
+// Each buff's gain per role. Parses (own DPS) come from raids that have every buff,
+// so a player's unbuffed DPS = own ÷ all buffs, and in this raid = unbuffed × buffs present.
+const CO={'Windfury Totem':{M:.079,H:.021},'Grace of Air':{M:.097,H:.128},'Strength of Earth':{M:.035},'Leader of the Pack':{M:.025,H:.025,C:.012},'Moonkin aura':{M:.025,H:.025,C:.012},'Faerie Fire':{M:.07,H:.07},'Curse of the Elements':{C:.10},'Curse of Recklessness':{M:.095,H:.095},'Battle Shout':{M:.09},'Sunder Armor':{M:.30,H:.30},'Blessing of Might':{M:.087,H:.04,C:.01},'Blessing of Kings':{M:.04},'Trueshot Aura':{H:.05},'Arcane Brilliance':{C:.003}};
+const ARM=['Sunder Armor','Curse of Recklessness','Faerie Fire'];
+const cf=(b,r)=>CO[b][r]||0;
+// a fully buffed player: every buff once. Moonkin aura and Faerie Fire are left out because they don't stack with Leader of the Pack and Curse of Recklessness
+const full=r=>Object.keys(CO).filter(b=>b!=='Moonkin aura'&&b!=='Faerie Fire').reduce((a,b)=>a*(1+cf(b,r)),1); // Moonkin aura = the same +3% crit as Leader of the Pack, they don't stack
+const base=id=>K[id].own/full(K[id].r);
+// who provides which buff: index of the DPS seat, or -2 for tanks and healers
+function assign(list){
+ const tW=sup.wT>0,tD=sup.dT>0,dH=sup.dH>0,tP=(sup.pT||0)+(sup.pH||0),rS=sup.sH||0,pv={};
+ const g=(b,p)=>list.reduce((a,id,j)=>a+(j!==p?base(id)*cf(b,K[id].r):0),0);
+ const idx=id=>list.map((x,j)=>x===id?j:-1).filter(j=>j>=0),idc=c=>list.map((x,j)=>(K[x].cl||x)===c?j:-1).filter(j=>j>=0); // idc: any spec of the class
+ const S=[...idc('sha'),...Array(rS).fill(-2)];if(S.length){pv['Strength of Earth']=S[0];
+  if(S.length===1)pv[g('Grace of Air',S[0])>g('Windfury Totem',S[0])?'Grace of Air':'Windfury Totem']=S[0];
+  else{const[x,y]=S;if(g('Windfury Totem',x)+g('Grace of Air',y)>=g('Grace of Air',x)+g('Windfury Totem',y)){pv['Windfury Totem']=x;pv['Grace of Air']=y}else{pv['Grace of Air']=x;pv['Windfury Totem']=y}}}
+ // Faerie Fire and Recklessness don't stack: Recklessness is only worth what it adds over Faerie Fire
+ const ffOK=idx('fer').length+idx('bal').length>0||tD||dH,gc=(b,p)=>b==='Curse of Recklessness'&&ffOK?g(b,p)-g('Faerie Fire',p):g(b,p);
+ const L=idc('wl');if(L.length===1)pv[gc('Curse of Recklessness',L[0])>gc('Curse of the Elements',L[0])?'Curse of Recklessness':'Curse of the Elements']=L[0];
+ else if(L.length>1){const[x,y]=L;if(gc('Curse of the Elements',x)+gc('Curse of Recklessness',y)>=gc('Curse of Recklessness',x)+gc('Curse of the Elements',y)){pv['Curse of the Elements']=x;pv['Curse of Recklessness']=y}else{pv['Curse of Recklessness']=x;pv['Curse of the Elements']=y}}
+ const F=idx('fer'),B=idx('bal'),D=list.findIndex(id=>id==='fer'||id==='bal');
+ if(tD){pv['Leader of the Pack']=-2;pv['Faerie Fire']=-2}else{if(F.length)pv['Leader of the Pack']=F[0];else if(B.length)pv['Moonkin aura']=B[0];if(D>=0)pv['Faerie Fire']=D;else if(dH)pv['Faerie Fire']=-2}if(pv['Curse of Recklessness']!=null){if(pv['Faerie Fire']!=null)Object.defineProperty(pv,'ffBy',{value:pv['Faerie Fire']});delete pv['Faerie Fire']}
+ const Mg=idc('mag');if(Mg.length)pv['Arcane Brilliance']=Mg[0];
+ const Hn=idx('hun');if(Hn.length)pv['Trueshot Aura']=Hn[0];
+ const W=idc('war');if(tW){pv['Battle Shout']=-2;pv['Sunder Armor']=-2}else if(W.length){pv['Battle Shout']=W[0];pv['Sunder Armor']=W[0]}
+ const Pl=[...Array(Math.min(tP,2)).fill(-2),...idc('pal')];if(Pl.length>0)pv['Blessing of Might']=Pl[0];if(Pl.length>1)pv['Blessing of Kings']=Pl[1];
+ return pv;
+}
+// actual DPS of every seat in this raid, and the share of others' damage each provider's buffs cause
+function state(list,skip=-1){
+ const pv=assign(list);
+ const act=list.map(id=>{const r=K[id].r;return base(id)*Object.keys(pv).reduce((a,b)=>a*(1+cf(b,r)),1)});
+ const out=list.map(()=>[]);let sup=0;
+ // buffs multiply: the buff part of a seat is act*(1-1/prod(1+c)); split it between buffs by ln(1+c) so shares add up exactly
+ const Ls=list.map(id=>Object.keys(pv).reduce((a,b)=>a+Math.log1p(cf(b,K[id].r)),0)),bp=act.map((a,i)=>Ls[i]>0?a*(1-Math.exp(-Ls[i])):0);
+ for(const [b,p] of Object.entries(pv)){let v=list.reduce((a,id,i)=>{if(i===p||i===skip||!(Ls[i]>0))return a;return a+bp[i]*Math.log1p(cf(b,K[id].r))/Ls[i]},0);
+  // Recklessness replaces Faerie Fire (they don't stack): most of its armor would be there anyway, so that part stays with the Druid
+  if(b==='Curse of Recklessness'&&pv.ffBy!=null){const ff=v*Math.log1p(CO['Faerie Fire'].M)/Math.log1p(CO['Curse of Recklessness'].M);v-=ff;if(pv.ffBy>=0&&pv.ffBy!==skip)out[pv.ffBy].push(['Faerie Fire',ff]);else sup+=ff}
+  if(p>=0)out[p].push([b,v]);else sup+=v}
+ return {pv,act,out,sup};
+}
+const tot=b=>b.reduce((a,x)=>a+x[1],0);
+function calc(){
+ renderRaids();
+ document.querySelectorAll('[data-s]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.s===size));document.querySelectorAll('[data-u]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.u===unit));document.querySelectorAll('[data-q]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.q===pct));
+ const st=state(seats),b=st.out;
+ let all=0,unb=0,dps=0;const cnt={M:0,C:0,H:0};
+ seats.forEach((id,i)=>{const x=K[id],bv=tot(b[i]),a=st.act[i];all+=a;unb+=base(id);dps+=bv;cnt[x.r]++;
+  const el=$('st'+i);el.style.setProperty('--c',x.c);$('s'+i).value=id;$('s'+i).style.color=OC(id);$('e'+i).innerHTML=em(id,32);
+  $('d'+i).innerHTML=bv>0?`${fv(a)} + buffs ${fv(bv)} = <b>${fv(a+bv)}</b>`:`<b>${fv(a)}</b>`});
+ // dropdowns: total raid damage if this seat were each class
+ const RT=l=>state(l).act.reduce((a,x)=>a+x,0);
+ seats.forEach((cur,i)=>{const sel=$('s'+i);const rows=[...sel.options].map(op=>{const l=seats.slice();l[i]=op.value;const t=RT(l),dd=t-all;op.textContent=`${K[op.value].n} · ${K[op.value].sp} — raid ${fv(t)}${op.value===cur?' (now)':` (${dd>=0?'+':''}${fv(dd)})`}`;return [t,op]});rows.sort((a,b)=>b[0]-a[0]).forEach(r=>sel.appendChild(r[1]));sel.value=cur});
+ $('tOwn').textContent=fv(unb);$('tAll').textContent=fv(all);$('hTot').textContent=fv(all);$('hLbl').textContent=unit==='dps'?'Total raid DPS':'Total raid damage (score)';
+ $('hSub').textContent=`without any buffs ${fv(unb)} · buffs add ${fv(all-unb)} (+${Math.round((all-unb)/unb*100)}% in all) · ${fv(st.sup)} of it from tanks and healers`;
+ $('nM').textContent=cnt.M;$('nC').textContent=cnt.C;$('nH').textContent=cnt.H;
+ // each class: worth of its 1st player in this raid, and of the next one
+ const cls=(l,id,sk)=>{const s2=state(l,sk);return l.reduce((a,x,j)=>x===id?a.concat(s2.out[j]):a,[])};
+ const ev=(bs,id)=>{const l=[...bs,id],before=cls(bs,id,-1),after=cls(l,id,bs.length),nb=new Set(before.filter(z=>z[1]>0).map(z=>z[0]));return {own:state(l).act[bs.length],b:tot(after)-tot(before),why:after.filter(z=>z[1]>0&&!nb.has(z[0])).map(z=>z[0]).join(', ')}};
+ const nx=Object.entries(K).map(([id,x])=>{const f=ev(seats.filter(s=>s!==id),id),n=ev(seats,id);return {id,x,f,n,cnt:seats.filter(s=>s===id).length}}).sort((a,c)=>c.f.b+c.f.own-a.f.b-a.f.own);
+ const mx=Math.max(...nx.map(z=>z.f.own+z.f.b));
+ $('rank').innerHTML=nx.map(z=>`<div class="rk" style="--c:${z.x.c}">${em(z.id,34)}<span class="nm">${z.x.n} · ${z.x.sp}<small>${z.f.why||'own DPS only'}${z.cnt?` · ${z.cnt} in raid, next ${fs(z.n.own+z.n.b)}`:''}</small></span><div class="t"><i class="o" style="width:${z.f.own/mx*100}%"></i><i class="b" style="width:${z.f.b/mx*100}%"></i></div><b>${fs(z.f.own+z.f.b)}</b></div>`).join('');
+ // cards
+ const has=id=>seats.filter(s=>(K[s].cl||s)===id).length;
+ const line=(ok,t)=>`<li class="${ok?'':'off'}">${t}</li>`;
+ const val=name=>{for(const l of b)for(const [n,v] of l)if(n===name)return v;return null};
+ const vs=name=>{const v=val(name);return v==null?'not in raid':v>0?'+'+fv(v):'no effect'};
+ const tW=sup.wT>0,tD=sup.dT>0,tP=(sup.pT||0)+(sup.pH||0),arm=true;
+ const C=[
+ ['sha',`Shamans in DPS seats: ${has('sha')}${sup.sH?` · healers: ${sup.sH}`:''}`,[line(val('Windfury Totem')>0,`Windfury Totem (Air): ${val('Windfury Totem')==null?(has('sha')?'needs a 2nd Shaman':'not in raid'):vs('Windfury Totem')}`),line(val('Grace of Air')>0,`Grace of Air (Air): ${val('Grace of Air')==null?(has('sha')?'needs a 2nd Shaman':'not in raid'):vs('Grace of Air')}`),line(val('Strength of Earth')>0,`Strength of Earth: ${vs('Strength of Earth')}`),`<li>Each Shaman has one Air totem, so Windfury and Grace of Air need two Shamans. A 3rd Shaman adds own DPS only.</li>`]],
+ ['wl',`Warlocks in raid: ${has('wl')}`,[line(val('Curse of the Elements')>0,`Curse of the Elements (casters): ${val('Curse of the Elements')==null?(has('wl')?'not cast':'not in raid'):vs('Curse of the Elements')}`),line(val('Curse of Recklessness')>0,`Curse of Recklessness (physical): ${val('Curse of Recklessness')==null?(has('wl')?'not cast':'not in raid'):vs('Curse of Recklessness')}`),`<li>Each Warlock keeps one curse up. The page picks whichever curse adds more for this raid. A 3rd Warlock adds own DPS only.</li>`]],
+ ['fer',`DPS Druids in raid: ${has('fer')+has('bal')}`,[line(!tD&&val('Leader of the Pack')>0,`Leader of the Pack (+3% crit): ${tD?'already from the tank Druid':val('Leader of the Pack')!=null?vs('Leader of the Pack'):'not in raid'}`),line(!tD&&val('Moonkin aura')>0,`Moonkin aura (+3% crit, same as Leader of the Pack, doesn't stack): ${tD?'already covered by the tank Druid':val('Moonkin aura')!=null?vs('Moonkin aura'):has('fer')?'covered by Leader of the Pack':'not in raid'}`),line(!tD&&val('Faerie Fire')>0&&!(!(has('fer')||has('bal'))&&sup.dH),`Faerie Fire: ${tD?'already from the tank Druid':!(has('fer')||has('bal'))&&sup.dH?'already from the healer Druid':val('Faerie Fire')!=null?vs('Faerie Fire'):(has('fer')||has('bal'))?'replaced by Curse of Recklessness (they don\'t stack)':'not in raid'}`)]],
+ ['war',`Warriors in DPS seats: ${has('war')}`,[line(!tW&&has('war'),`Battle Shout: ${tW?'already from the tank':vs('Battle Shout')}`),line(!tW&&has('war')&&arm,`Sunder Armor: ${tW?'already from the tank':vs('Sunder Armor')}`)]],
+ ['pal',`Paladins in DPS seats: ${has('pal')}`,[line(val('Blessing of Might')>0,`1st Paladin: Might on melee, Kings on others: ${tP>=1?'already from a tank or healer Paladin':vs('Blessing of Might')}`),line(val('Blessing of Kings')>0,`2nd Paladin: Kings on melee: ${tP>=2?'already from tank or healer Paladins':vs('Blessing of Kings')}`),`<li>Each Paladin gives one blessing per player, but Greater Blessings cover a whole class, so two Paladins give every melee both Might and Kings. A 3rd adds nothing for damage.</li>`]]];
+ $('cards').innerHTML=C.map(([id,h,li])=>`<article class="cd" style="--c:${K[id].c}"><header>${em(id,48)}<h3>${K[id].n}</h3></header><div class="note" style="margin-bottom:8px">${h}</div><ul>${li.join('')}</ul></article>`).join('');
+}
+// best raid: hill-climb on single-seat swaps from several starting raids, keep the highest total
+const raidTotal=l=>state(l).act.reduce((a,x)=>a+x,0);
+function bestRaid(n){const ids=Object.keys(K);let bestL=null,bestT=-1;
+ const starts=[seats.slice(0,n),cyc(P.bal,n),cyc(P.mel,n),cyc(P.cas,n),Array(n).fill('rog')];
+ for(const st of starts){let l=st.slice(),t=raidTotal(l),imp=true;
+  while(imp){imp=false;for(let i=0;i<n;i++)for(const id of ids){if(id===l[i])continue;const c=l.slice();c[i]=id;const ct=raidTotal(c);if(ct>t+1e-9){l=c;t=ct;imp=true}}}
+  if(t>bestT){bestT=t;bestL=l}}
+ const order=ids;return bestL.sort((a,b)=>order.indexOf(a)-order.indexOf(b))}
+const T=(n,p)=>{try{window.gtag&&gtag('event',n,p||{})}catch(e){}};
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.s)T('raid_size',{size:b.dataset.s});else if(b.dataset.u)T('unit',{unit:b.dataset.u});else if(b.dataset.p)T('preset',{preset:b.dataset.p});else if(b.id==='bBest')T('best_raid',{size});});
+document.addEventListener('change',e=>{if(/^s\d+$/.test(e.target.id))T('seat_change',{class:e.target.value})});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-sk]');if(b)T('support_change',{role:b.dataset.sk,step:b.dataset.sd})});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-q]');if(b)T('percentile',{value:b.dataset.q})});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-src]');if(b)T('damage_source',{value:b.dataset.src})});
+function build(){$('seats').innerHTML=seats.map((id,i)=>`<div class="st" id="st${i}"><span id="e${i}"></span><select id="s${i}" aria-label="DPS seat ${i+1}">${opts}</select><div class="v" id="d${i}"></div></div>`).join('');renderSup();calc()}
+document.addEventListener('change',e=>{const m=e.target.id.match(/^s(\d+)$/);if(m){seats[+m[1]]=e.target.value;calc()}else if(e.target.type==='checkbox'||e.target.id==='tPal')calc()});
+document.addEventListener('click',e=>{const q=e.target.closest('[data-q]');if(q){setPct(+q.dataset.q);calc();return}const sr=e.target.closest('[data-src]');if(sr){src=sr.dataset.src;setPct(pct);calc();return}const b=e.target.closest('[data-s]');if(!b||+b.dataset.s===size)return;size=+b.dataset.s;setPct(pct);sup={...SUPD[size]};fit();build()});
+document.querySelectorAll('[data-u]').forEach(b=>b.onclick=()=>{unit=b.dataset.u;calc()});
+$('bBest').onclick=()=>{const before=raidTotal(seats);seats=bestRaid(nD());build();const after=raidTotal(seats),cnt={};seats.forEach(id=>cnt[id]=(cnt[id]||0)+1);$('bestMsg').textContent=`Best ${size}-man raid found: ${Object.entries(cnt).map(([id,c])=>c+'× '+K[id].n+' ('+K[id].sp+')').join(', ')}. ${Math.abs(after-before)<0.05?'Your raid was already the best.':`Raid total ${after>before?'+':''}${fv(after-before)} vs your previous raid.`}`};
+document.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{seats=cyc(P[b.dataset.p],nD());build()});
+window.claude?.hot?.snapshot?.(()=>({size,seats,unit,sup,pct,src}));
+const start=d=>{if(d&&d.seats){size=d.size;seats=d.seats;if(d.unit)unit=d.unit;if(d.pct)pct=d.pct;if(d.src)src=d.src;setPct(pct);sup=d.sup&&typeof d.sup==='object'?d.sup:{...SUPD[size]}}build()};
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data);
+}
+</script>
+</body>
+</html>

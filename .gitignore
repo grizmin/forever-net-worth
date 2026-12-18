@@ -1,0 +1,15 @@
+# secrets: never commit these
+.env
+*.env
+!.env.example
+
+node_modules/
+*.zip
+*.log
+.DS_Store
+Thumbs.db
+
+# personal Claude Code instructions (not shared)
+CLAUDE.local.md
+
+.gh_token

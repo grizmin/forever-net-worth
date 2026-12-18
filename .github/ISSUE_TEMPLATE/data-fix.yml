@@ -1,0 +1,27 @@
+name: Data fix
+description: A number, buff value or rule is wrong. Please bring a log.
+labels: [data]
+body:
+  - type: input
+    id: what
+    attributes:
+      label: Which number is wrong?
+      placeholder: e.g. Sunder Armor +30%, Moonkin aura stacking, Fury Warrior 75th percentile in Hyjal
+    validations:
+      required: true
+  - type: textarea
+    id: claim
+    attributes:
+      label: What should it be, and why?
+    validations:
+      required: true
+  - type: input
+    id: log
+    attributes:
+      label: Warcraft Logs report link
+      description: A public WoW Forever report that shows it (with the fight, if possible). Data fixes without a log or a patch note are hard to verify.
+      placeholder: https://forever.warcraftlogs.com/reports/…
+  - type: input
+    id: source
+    attributes:
+      label: Other source (patch notes, tooltip, wowhead)

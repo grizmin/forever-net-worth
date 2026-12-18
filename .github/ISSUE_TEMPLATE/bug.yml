@@ -1,0 +1,29 @@
+name: Bug
+description: Something on the page is broken or looks wrong
+labels: [bug]
+body:
+  - type: dropdown
+    id: page
+    attributes:
+      label: Which page?
+      options: [Calculator, Check your own log]
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: What did you do?
+      description: Raid, percentile, damage setting, tanks/healers, seats, or the report link you pasted.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What did you expect, and what happened instead?
+    validations:
+      required: true
+  - type: input
+    id: browser
+    attributes:
+      label: Browser and device
+      placeholder: Chrome on Windows, Safari on iPhone…

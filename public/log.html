@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<!-- Google tag -->
+<script async src="https://www.googletagmanager.com/gtm.js?id=GA_TAG_ID"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());</script>
+<meta charset="utf-8">
+<meta name="description" content="Paste a WoW Forever Warcraft Logs report and see every player's net worth: meter DPS, what came from other players' buffs, and what their buffs added to the raid.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Class net worth">
+<meta property="og:title" content="Check your own log · Class net worth">
+<meta property="og:description" content="Paste a WoW Forever Warcraft Logs report and see every player's net worth: meter DPS, what came from other players' buffs, and what their buffs added to the raid.">
+<meta property="og:url" content="https://forevernetworth.grizmin.org/log.html">
+<meta property="og:image" content="https://forevernetworth.grizmin.org/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://forevernetworth.grizmin.org/og.png">
+
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Check your own log · Class net worth</title>
+<meta name="claude:search" content="Paste a WoW Forever Warcraft Logs report and see every player's real net worth in one boss kill: meter DPS, the part of it that came from other players' buffs, and the damage their own buffs added to the raid.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0a1110;--card:#131f1c;--card2:#182824;--ink:#e8efea;--mute:#98aca3;--line:#24352f;--acc:#6fe0c8;--gold:#e9d8a6}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:Cinzel,Georgia,serif;line-height:1.08;margin:0}
+.wrap{max-width:1680px;margin:0 auto;padding:0 clamp(16px,2vw,32px)}
+a{color:var(--acc)}
+input,select,button{font:inherit;font-size:16px;min-height:44px;border-radius:8px;border:1px solid var(--line);background:var(--card2);color:var(--ink);padding:0 12px}
+select option{background:#0f1917}
+button{cursor:pointer;font-weight:700;background:var(--acc);color:#06201a;border-color:var(--acc)}
+input:focus-visible,select:focus-visible,button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.note{font-size:14px;color:var(--mute)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{padding:22px 0 18px;background:radial-gradient(900px 420px at 85% -10%,rgba(111,224,200,.2),transparent 60%),linear-gradient(180deg,#0d1a17,#0a1110)}
+.top h1{font-size:clamp(28px,4vw,44px);color:var(--gold)}
+.top p{margin:6px 0 0;color:#cfdcd5;max-width:80ch}
+form{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+form input{flex:1 1 420px}
+#fightSel{flex:1 1 260px}
+button.sec{background:transparent;color:var(--acc)}
+.sup{margin:10px 0 0;padding:10px 14px;border-left:3px solid var(--gold);background:var(--card);border-radius:6px;font-size:14px;color:#d7e2dc}
+</style>
+<header class="top"><div class="wrap">
+<h1>Check your own log</h1>
+<p>Paste a Warcraft Logs report from WoW Forever and pick a boss kill. You'll see each player's meter DPS, how much of it came from other players' buffs, and how much their own buffs added to everyone else. <a href="/">Back to the calculator</a></p>
+<form id="f1"><input id="url" type="text" inputmode="url" placeholder="https://forever.warcraftlogs.com/reports/…" aria-label="Warcraft Logs report link" autocomplete="off"><button type="submit">Load kills</button><button type="button" id="ex" class="sec">Try an example</button></form>
+<form id="f2" hidden><select id="fightSel" aria-label="Boss kill"></select><button type="submit">Show net worth</button></form>
+<p class="note" id="msg" aria-live="polite"></p>
+</div></header>
+
+<style>
+.res{padding:20px 0}
+.sum{display:flex;flex-wrap:wrap;gap:8px 28px;margin:0 0 14px;color:var(--mute)}
+.sum b{color:var(--ink);font-size:20px}
+table{border-collapse:collapse;width:100%;font-size:14px;background:var(--card);border-radius:10px;overflow:hidden}
+th,td{padding:7px 10px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+th{font-size:13px;color:var(--mute);font-weight:600;background:var(--card2)}
+td:first-child,th:first-child,td:nth-child(2),th:nth-child(2){text-align:left}
+td.net{font-weight:700;color:var(--acc)}
+td.neg{color:#ff9b9b}td.pos{color:#8ff0db}
+tr.d td{white-space:normal;text-align:left;color:var(--mute);font-size:13px;background:#0f1917}
+tbody tr.p{cursor:pointer}tbody tr.p:hover{background:var(--card2)}
+.scroll{overflow-x:auto}
+.tg{display:inline-flex;align-items:center;gap:8px;min-height:44px;margin-bottom:6px;cursor:pointer;font-size:15px}
+.tg input{width:20px;height:20px;min-height:0;accent-color:var(--acc)}
+tr.d b{color:var(--ink);font-weight:600}
+th .sb{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:4px;min-height:32px}
+th .sb:hover{color:var(--ink)}th .sb:focus-visible{outline:2px solid var(--acc);outline-offset:2px;border-radius:3px}
+th .ar{display:inline-block;width:10px;color:var(--acc);font-size:10px}
+th[aria-sort=ascending] .ar::after{content:"▲"}th[aria-sort=descending] .ar::after{content:"▼"}
+.how{max-width:900px;padding:8px 0 48px}
+.how h2{font-size:20px;margin:18px 0 8px;color:var(--gold)}
+.how li{font-size:15px;color:#d7e2dc;margin-bottom:4px}
+</style>
+<main class="wrap">
+<section class="res" id="res" hidden>
+<h2 id="rTitle" style="font-size:22px;margin-bottom:10px"></h2>
+<div class="sum" id="sum"></div>
+<label class="tg"><input type="checkbox" id="dpsOnly"> DPS only <span class="note" id="hidN"></span></label>
+<div class="scroll"><table><thead><tr><th aria-sort="none"><button type="button" class="sb" data-k="name">Player<span class="ar" aria-hidden="true"></span></button></th><th aria-sort="none"><button type="button" class="sb" data-k="spec">Spec<span class="ar" aria-hidden="true"></span></button></th><th aria-sort="none"><button type="button" class="sb" data-k="meter">Meter DPS<span class="ar" aria-hidden="true"></span></button></th><th aria-sort="none"><button type="button" class="sb" data-k="recv">From others' buffs<span class="ar" aria-hidden="true"></span></button></th><th aria-sort="none"><button type="button" class="sb" data-k="give">Given to others<span class="ar" aria-hidden="true"></span></button></th><th aria-sort="none"><button type="button" class="sb" data-k="net">Net worth<span class="ar" aria-hidden="true"></span></button></th></tr></thead><tbody id="rows"></tbody></table></div>
+<p class="sup" id="sup" hidden></p>
+<p class="note">Net worth = meter − from others' buffs + given to others. The raid total stays the same; damage just moves to the player who caused it. Click a row for the breakdown.</p>
+</section>
+
+<section class="how">
+<h2>What comes from the log, and what's assumed</h2>
+<ul id="src"></ul>
+<p class="note">Buff values are the same as on the calculator page. Only damage dealers' damage is counted; healing and tanking aren't. Reports are fetched through the Warcraft Logs API and kept for an hour.</p>
+</section>
+</main>
+
+<script src="/analysis.js"></script>
+<script>
+{
+const $=i=>document.getElementById(i);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const n=x=>Math.round(x).toLocaleString('en-US');
+const CC={Druid:'#FF7C0A',Hunter:'#AAD372',Mage:'#3FC7EB',Paladin:'#F48CBA',Priest:'#B8B8B8',Rogue:'#E6D84A',Shaman:'#4da6ff',Warlock:'#8788EE',Warrior:'#C69B6D'};
+let code=null;
+$('src').innerHTML=Object.entries(NetWorthLog.SOURCES).map(([k,v])=>`<li><b>${esc(k)}</b>: ${esc(v)}</li>`).join('');
+const api=async u=>{const r=await fetch(u);const j=await r.json().catch(()=>({error:'Server error'}));if(!r.ok||j.error)throw new Error(j.error||r.status);return j};
+const EX={code:'ZV3m82wGgCbQyx9A',fight:'1'};
+async function loadKills(c,want){code=c;$('msg').textContent='Loading kills…';$('f2').hidden=true;
+ try{const j=await api('/api/fights?report='+code);if(!j.fights.length){$('msg').textContent='No boss kills in this report.';return false}
+  $('fightSel').innerHTML=j.fights.map(f=>`<option value="${f.id}">${esc(f.name)} (${Math.round((f.endTime-f.startTime)/1000)} s)</option>`).join('');
+  if(want&&j.fights.some(f=>String(f.id)===String(want)))$('fightSel').value=want;
+  $('f2').hidden=false;$('msg').textContent=`${j.title||'Report'}${j.zone?' · '+j.zone:''}: ${j.fights.length} boss kills.`;return true}
+ catch(err){$('msg').textContent='Could not load the report: '+err.message;return false}}
+async function showFight(){$('msg').textContent='Reading the fight… (a few seconds)';
+ try{const d=await api(`/api/fight?report=${code}&fight=${$('fightSel').value}`);show(NetWorthLog.analyze(d));$('msg').textContent=''}
+ catch(err){$('msg').textContent='Could not read the fight: '+err.message}}
+$('f1').onsubmit=e=>{e.preventDefault();const m=$('url').value.match(/reports\/([A-Za-z0-9]{16})/)||$('url').value.trim().match(/^([A-Za-z0-9]{16})$/);
+ if(!m){$('msg').textContent='Paste a Warcraft Logs report link, like https://forever.warcraftlogs.com/reports/AbCd1234EfGh5678';return}
+ loadKills(m[1],($('url').value.match(/fight=(\d+)/)||[])[1]).then(ok=>{if(ok)showFight()})};
+$('f2').onsubmit=e=>{e.preventDefault();showFight()};
+$('ex').onclick=async()=>{$('url').value='https://forever.warcraftlogs.com/reports/'+EX.code+'?fight='+EX.fight;
+ if(typeof gtag==='function')gtag('event','log_example');if(await loadKills(EX.code,EX.fight))showFight()};
+if(new URLSearchParams(location.search).has('example'))$('ex').click();
+const SUP=/^(Restoration|Holy|Discipline|Protection|Guardian)$/;
+const isSup=x=>SUP.test(x.spec||'')||x.role==='T'||x.role==='X';
+const ASSUMED=new Set(['Battle Shout','Blessing of Might','Blessing of Kings','Trueshot Aura','Arcane Brilliance','Strength of Earth','Grace of Air']);
+const lbl=(k,who)=>`${esc(k)}${who&&who.length?` <span class="note">(${who.map(esc).join(', ')}${ASSUMED.has(k)?', assumed':''})</span>`:ASSUMED.has(k)?' <span class="note">(assumed)</span>':''}`;
+let last=null,sortK='net',sortDir=-1;
+$('dpsOnly').onchange=()=>{if(last)rows(last)};
+document.querySelectorAll('th .sb').forEach(b=>b.onclick=()=>{const k=b.dataset.k;
+ if(sortK===k)sortDir=-sortDir;else{sortK=k;sortDir=(k==='name'||k==='spec')?1:-1}if(last)rows(last)});
+function rows(r){const key=x=>sortK==='spec'?(x.cls+' '+(x.spec||'')):x[sortK];
+ const sorted=[...r.rows].sort((a,b)=>{const A=key(a),B=key(b);return (typeof A==='string'?A.localeCompare(B):A-B)*sortDir});
+ document.querySelectorAll('th .sb').forEach(b=>b.parentElement.setAttribute('aria-sort',b.dataset.k===sortK?(sortDir>0?'ascending':'descending'):'none'));
+ const vis=$('dpsOnly').checked?sorted.filter(x=>!isSup(x)):sorted, hid=sorted.length-vis.length;
+ $('hidN').textContent=hid?`(${hid} healer${hid>1?'s':''}/tank${hid>1?'s':''} hidden; their buffs still count)`:'';
+ $('rows').innerHTML=vis.map((x,i)=>{const part=(o,sign,by)=>Object.entries(o).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`${sign}${n(v)} ${lbl(k,by&&by[k])}`).join(' · ');
+  const got=part(x.recvFrom,'−',x.recvBy),gave=part(x.givenBy,'+',null);
+  const br=[got&&`<b>Got from others:</b> ${got}`,gave&&`<b>Gave to others:</b> ${gave}`].filter(Boolean).join('<br>')||'No buff damage moved to or from this player.';
+  return `<tr class="p" data-i="${i}"><td style="color:${CC[x.cls]||'inherit'};font-weight:600">${esc(x.name)}</td><td>${esc(x.cls)}${x.spec?' · '+esc(x.spec):''}</td><td>${n(x.meter)}</td><td class="neg">${x.recv?'−'+n(x.recv):'0'}</td><td class="pos">${x.give?'+'+n(x.give):'0'}</td><td class="net">${n(x.net)}</td></tr><tr class="d" id="d${i}" hidden><td colspan="6">${br}</td></tr>`}).join('');
+ const sp=$('dpsOnly').checked?[]:r.rows.filter(x=>isSup(x)&&x.give>x.meter);
+ $('sup').hidden=!sp.length;
+ if(sp.length)$('sup').innerHTML=`<b>Why ${sp.length>1?'are':'is'} ${sp.map(x=>esc(x.name)).join(', ')} up there?</b> Healers and tanks get credit for their raid buffs, not for healing or tanking. Most of it comes from Grace of Air, Strength of Earth, Battle Shout, Might and Kings. Logs don't record those on hits, so they're assumed up all fight, as on the calculator page. Their healing and tanking aren't counted at all, so their real value is higher still.`;
+ document.querySelectorAll('tr.p').forEach(tr=>tr.onclick=()=>{const d=$('d'+tr.dataset.i);d.hidden=!d.hidden})}
+function show(r){last=r;$('res').hidden=false;$('rTitle').textContent=r.fight;
+ $('sum').innerHTML=`<span>Raid DPS <b>${n(r.raidDps)}</b></span><span>Windfury damage <b>${n(r.windfuryDps)}</b> DPS</span>${r.armorShare!=null?`<span>Physical damage lost to armor <b>${Math.round(r.armorShare*100)}%</b>${r.armorBase?` (boss without armor debuffs: ${Math.round(r.armorBase.mit*100)}%, ${r.armorBase.measured?'measured on '+r.armorBase.hits+' hits':'assumed, too few hits before the debuffs'})`:''}</span>`:''}<span>Length <b>${Math.round(r.seconds)} s</b></span>`;
+ rows(r);
+}
+}
+</script>
+</body>
+</html>
