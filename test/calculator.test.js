@@ -1,6 +1,6 @@
 // Calculator (public/index.html): rules that must hold whatever the numbers are, plus a snapshot of the totals.
 const test = require('node:test'), assert = require('node:assert/strict');
-const { loadCalc, rng, close, snapshot } = require('./helpers');
+const { loadCalc, rng, close, snapshot, readSnapshot } = require('./helpers');
 
 const page = loadCalc();
 const C = page.calc;
@@ -148,9 +148,11 @@ test('every raid, damage setting and percentile loads; totals match the snapshot
   assert.deepEqual(got, snapshot('calculator-totals', got));
 });
 
-test('reference totals (bosses only, 75th, default setup)', () => {
-  const snap = snapshot('calculator-totals', {});
-  assert.equal(snap['10-man boss 75th'], '2,852');
-  assert.equal(snap['20-man boss 75th'], '8,996');
-  assert.equal(snap['40-man boss 75th'], '11,397');
+test('reference totals in docs/model.md match the page (bosses only, 75th, default setup)', () => {
+  // the daily DPS refresh rewrites both; a hand change to the numbers must update docs/model.md too
+  const md = require('fs').readFileSync(require('path').join(__dirname, '..', 'docs', 'model.md'), 'utf8');
+  const m = md.match(/Reference totals \(calculator, bosses only, 75th, default setup\): Barrow Deeps ([\d,]+) DPS, Hyjal ([\d,]+), Onyxia ([\d,]+)\./);
+  assert.ok(m, 'reference totals line not found in docs/model.md');
+  const snap = readSnapshot('calculator-totals');
+  assert.deepEqual([snap['10-man boss 75th'], snap['20-man boss 75th'], snap['40-man boss 75th']], [m[1], m[2], m[3]]);
 });

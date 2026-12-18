@@ -42,4 +42,7 @@ function snapshot(name, actual) {
   return JSON.parse(fs.readFileSync(file, 'utf8'));
 }
 
-module.exports = { ROOT, PUB, loadCalc, loadLog, rng, close, snapshot };
+// Reads a snapshot without ever writing it.
+const readSnapshot = name => JSON.parse(fs.readFileSync(path.join(__dirname, 'fixtures', name + '.json'), 'utf8'));
+
+module.exports = { ROOT, PUB, loadCalc, loadLog, rng, close, snapshot, readSnapshot };

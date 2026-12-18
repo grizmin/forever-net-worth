@@ -7,6 +7,7 @@ The current version is in the `VERSION` file.
 ## [Unreleased]
 
 ### Fixed
+- Tests: `npm run test:update` no longer empties the totals snapshot.
 - Log checker: when the log can't tell which Druid had Leader of the Pack, the tank Druid gets the credit before a Feral, as in the calculator.
 - Log checker: with one Paladin, Hunters and casters now get Blessing of Kings from that Paladin (Greater Blessings per class), as the calculator already assumed. With two Paladins, Kings on Hunters and casters is credited to the 1st Paladin, Kings on melee and tanks to the 2nd.
 - Server: the rate limit uses the connection's address, not the `X-Forwarded-For` header, which visitors can fake.
@@ -20,6 +21,7 @@ The current version is in the `VERSION` file.
 - Security headers (`X-Content-Type-Options`, `Referrer-Policy`, `X-Frame-Options`) and a report-only Content Security Policy.
 - Setting `CACHE_MB`.
 - Automated tests (`npm test`, Node's built-in runner, jsdom for the calculator page) and a GitHub check that runs them on every pull request. They check that the raid total never changes, that nobody is credited for their own buff, the provider rules in `docs/model.md`, and snapshots of the totals. `scripts/save-fight.js` saves real fights as test fixtures; the three test reports are saved, with their boss armor and every player's net worth.
+- `scripts/refresh-dps.js`: checks the spec DPS on the page against a sample of public Warcraft Logs reports and flags specs more than 10% off. It never changes the numbers; they are still read by hand from the Warcraft Logs statistics page.
 - `window.NetWorthCalc` in the calculator: a read-only handle for the tests.
 - `docs/model.md`: the reasoning behind every number.
 

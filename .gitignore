@@ -13,3 +13,6 @@ Thumbs.db
 CLAUDE.local.md
 
 .gh_token
+
+# local cache of scripts/refresh-dps.js
+.dps-samples/
