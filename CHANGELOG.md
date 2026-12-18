@@ -6,6 +6,9 @@ The current version is in the `VERSION` file.
 
 ## [Unreleased]
 
+### Added
+- GitHub link with the GitHub icon in the top right of both pages (icon only on phones).
+
 ### Fixed
 - Tests: `npm run test:update` no longer empties the totals snapshot.
 - Log checker: when the log can't tell which Druid had Leader of the Pack, the tank Druid gets the credit before a Feral, as in the calculator.
