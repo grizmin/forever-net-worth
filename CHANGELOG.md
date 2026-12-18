@@ -20,6 +20,9 @@ The current version is in the `VERSION` file.
 - Security headers (`X-Content-Type-Options`, `Referrer-Policy`, `X-Frame-Options`) and a report-only Content Security Policy.
 - Setting `CACHE_MB`.
 - `docs/model.md`: the reasoning behind every number.
+
+### Changed
+- Link preview image (`og.png`) shows the current page: raid cards, real DPS and the Barrow Deeps default raid.
 - Identical API requests that arrive at the same time share one call to Warcraft Logs.
 
 ## [1.0.0] - 2026-12-19
