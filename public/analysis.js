@@ -101,10 +101,11 @@
     if (hun.length) assumed['Trueshot Aura'] = hun[0].id;
     if (mag.length) assumed['Arcane Brilliance'] = mag[0].id;
     const deb = debuffTimeline(d.debuffs, d.fight);
-    // aura provider: the Druid of the right spec who has the aura on his own hits (talented), else the first one
+    // aura provider: the Druid of the right spec who has the aura on his own hits (talented), else the first one;
+    // for Leader of the Pack a tank Druid comes before a Feral (docs/model.md, section 5)
     const hasOwn = {}; for (const e of d.damage) { const o = owner(e.src); if (P[o]?.cls === 'Druid') for (const id of (e.buffs || '').split('.')) if (AURA_ID[id]) (hasOwn[AURA_ID[id]] ??= new Set()).add(o); }
     const pickProv = (name, pool) => (pool.find(p => hasOwn[name]?.has(p.id)) ?? pool[0] ?? list.find(p => p.cls === 'Druid' && hasOwn[name]?.has(p.id)) ?? list.find(p => p.cls === 'Druid'));
-    const auraProv = { 'Leader of the Pack': pickProv('Leader of the Pack', [...fer].sort((a, b) => (a.spec === 'Feral' ? 0 : 1) - (b.spec === 'Feral' ? 0 : 1))), 'Moonkin Aura': pickProv('Moonkin Aura', bal) };
+    const auraProv = { 'Leader of the Pack': pickProv('Leader of the Pack', [...fer].sort((a, b) => (a.role === 'tank' ? 0 : 1) - (b.role === 'tank' ? 0 : 1))), 'Moonkin Aura': pickProv('Moonkin Aura', bal) };
     const credit = (prov, recv, v, name) => {
       if (prov == null || prov === recv || !P[prov] || !P[recv] || !(v > 0)) return;
       P[prov].give += v; P[prov].givenBy[name] = (P[prov].givenBy[name] || 0) + v;
