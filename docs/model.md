@@ -146,7 +146,7 @@ These calculated values could be off by a few percent each. A log that shows a d
 - **Assumed,** because Forever logs don't record them at all (checked the Buffs and Casts tabs): Battle Shout, Grace of Air, Strength of Earth, Might, Kings, Trueshot Aura, Arcane Brilliance. They're treated as up all fight, credited to the first (or second) player of the class, and labelled "assumed" in the breakdown.
 - Grace of Air needs a second Shaman when Windfury is in the log.
 - The breakdown shows who provided each buff. The "DPS only" toggle is off by default.
-- Test reports: `ZV3m82wGgCbQyx9A` fight 1 (Hyjal, Bandalar; the example button), `pVFc1zkCqPQmZ6A8` (Barrow Deeps, 2 Enhancement Shamans), `hLj7AYdk19FyZJKX` fight 4 (Onyxia with Recklessness, Faerie Fire and Sunder).
+- Test reports: `ZV3m82wGgCbQyx9A` fight 1 (Hyjal, Bandalar; the example button), `pVFc1zkCqPQmZ6A8` (Barrow Deeps, 2 Enhancement Shamans), `hLj7AYdk19FyZJKX` fight 4 (Onyxia with Recklessness, Faerie Fire and Sunder). Saved as test fixtures: ZV3m82wGgCbQyx9A-1, pVFc1zkCqPQmZ6A8-7 (Chillhowl), hLj7AYdk19FyZJKX-4; the tests check their base armor (3735, 3828, 3907) and every player's net worth.
 
 ## 7. Common questions, answered from the model
 
