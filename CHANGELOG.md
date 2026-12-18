@@ -18,6 +18,7 @@ The current version is in the `VERSION` file.
 - Paladin blessings are written out explicitly in both the calculator and the log checker (`BUFFS` and `PALADINS`), and `scripts/check-buffs.js` checks that the two tables match.
 - Security headers (`X-Content-Type-Options`, `Referrer-Policy`, `X-Frame-Options`) and a report-only Content Security Policy.
 - Setting `CACHE_MB`.
+- `docs/model.md`: the reasoning behind every number.
 - Identical API requests that arrive at the same time share one call to Warcraft Logs.
 
 ## [1.0.0] - 2026-12-19

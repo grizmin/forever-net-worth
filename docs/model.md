@@ -1,0 +1,176 @@
+# How the numbers work
+
+This is the full reasoning behind every number on the site: what is measured, what is calculated, what was decided and why. Read it before changing a value, and use it to answer "why is X worth Y?" questions. If code and this file disagree, one of them is a bug: fix the code or update this file in the same pull request.
+
+## 1. The idea: decompose the damage meter
+
+The damage meter credits every hit to the player who pressed the button. But much of that damage exists only because of someone else's buff or debuff. Net worth moves that part to whoever caused it:
+
+```
+net = own meter DPS − part caused by others' buffs + part of others' damage caused by my buffs
+```
+
+Nothing is added or removed: the raid total is the same before and after. It's a re-attribution of the meter, not a model of a new raid. Every change must keep Σ meter = Σ net (and in the calculator, Σ seat DPS = raid total).
+
+A player gets no credit for his own buff on himself. That gain is already in his own meter. (Example: Trueshot Aura only counts for other Hunters.)
+
+### Why buffs multiply, and how they're split
+
+Buffs stack multiplicatively: a hit with gains g1, g2, … is base × ∏(1+gi). So the buff part of a hit (or of a seat's DPS) is
+
+```
+buffPart = amount × (1 − 1/∏(1+gi))
+```
+
+It's split between the buffs in proportion to ln(1+gi). That makes the shares add up exactly to buffPart. Adding gi/(1+gi) per buff (the obvious way) overcounts once several buffs stack, so don't use it.
+
+Example: a melee hit for 1,000 with Sunder (+30%) and Battle Shout (+9%). ∏ = 1.30 × 1.09 = 1.417. Buff part = 1000 × (1 − 1/1.417) = 294. Split: ln 1.30 = 0.262, ln 1.09 = 0.086, total 0.348 → Sunder 222, Battle Shout 73, the attacker keeps 706.
+
+## 2. The two tools
+
+| | Calculator (`public/index.html`) | Log checker (`public/log.html` + `public/analysis.js`) |
+|---|---|---|
+| Input | A raid you build from seats | One boss kill from a Warcraft Logs report |
+| Spec DPS | Warcraft Logs zone statistics (percentiles) | The actual hits in the log |
+| Buffs | Assigned by rules (section 5) | Measured from the log where possible; the rest assumed |
+| Answers | "What is each spec worth in a raid like this?" | "What was each player worth in this fight?" |
+
+Both must use the same buff values and the same provider rules. The only allowed differences are that the log checker measures what the log records, and that the calculator has no tank DPS seats. The shared values are written as `BUFFS` and `PALADINS` in both files (the calculator stays one self-contained file); `node scripts/check-buffs.js` checks they match.
+
+## 3. Calculator model
+
+### Spec DPS (measured)
+
+From Warcraft Logs Forever zone statistics (`/zone/statistics/{zone}?aggregate=amount&dataset={50|75|95}`, plus `&metric=bossdps` for bosses only), last 2 weeks, read 18 Dec 2026. Zones: 3003 Barrow Deeps (10-man), 3002 Hyjal Summit (20), 3001 Onyxia's Lair (40). All 20 DPS specs. Defaults: 75th percentile, damage to bosses only. Bosses only is the default because all-damage numbers include AoE on adds, which favours AoE specs, and because curses only hit one target.
+
+Score 100 = the raid's parse-weighted average DPS player at the median: all damage 507.3 / 616.8 / 430.5, bosses only 419.0 / 504.0 / 300.5 (Barrow Deeps / Hyjal / Onyxia). The default view is real DPS; Score is optional.
+
+### Removing the buffs that are already in the parses
+
+Ranked parses come from real raids that almost always have Shamans, Warlocks, Paladins, etc. A Rogue's parse already contains Windfury, curses and blessings. So:
+
+```
+unbuffed(spec) = parse(spec) ÷ full(role)
+full(role)     = ∏ (1 + c) over every buff once
+in raid(spec)  = unbuffed × ∏ (1 + c) over the buffs this raid actually has
+```
+
+`full()` leaves out Moonkin aura and Faerie Fire, because they don't stack with Leader of the Pack and Curse of Recklessness. A typical raid gets one of each pair, not both.
+
+Consequence: specs that depend on buffs (melee, especially Rogues) look weak "unbuffed" and strong in a full raid. That's real: a Rogue with no Shaman, no Warrior and no Warlock loses roughly 40–50% of his parse.
+
+### Seats, tanks and healers
+
+- Tanks and healers have their own cards with steppers. Minimum 1 tank and 2 healers. Each one takes a DPS seat: DPS seats = raid size − tanks − healers.
+- Defaults (`SUPD`) = the most common setup in ranked boss kills, from Warcraft Logs ranking reports (18 Dec 2026). These lean toward stronger guilds.
+  - Barrow Deeps: Prot Paladin; Holy Priest, Resto Shaman → 1 / 2 / 7.
+  - Hyjal Summit: Prot Warrior, Prot Paladin; 2 Priests, Resto Druid, Resto Shaman → 2 / 4 / 14.
+  - Onyxia's Lair: 2 Prot Warriors, Prot Paladin; 3 Priests, 2 Druids, 2 Shamans, 2 Holy Paladins → 3 / 9 / 28.
+- Tank/healer providers are seat index −2. They do no DPS but bring buffs, and they get the credit before DPS players of the same class.
+- Healer-only buffs (Fortitude, Wisdom, Mana Spring, Innervate…) are listed as names on the cards and marked "no damage counted".
+
+### Best raid
+
+Hill-climb: from a few starting raids, swap any seat to any spec while the raid total goes up. No per-class cap yet, so on Onyxia bosses-only it fills up with Warlocks. A cap is an open idea.
+
+## 4. Buff values
+
+Roles: M melee, H Hunter, C caster, T tank (log checker only).
+
+| Buff | From | M | H | C | Source |
+|---|---|---|---|---|---|
+| Windfury Totem | Shaman | .079 | .021 | | measured |
+| Grace of Air | Shaman | .097 | .128 | | calculated |
+| Strength of Earth | Shaman | .035 | | | calculated |
+| Leader of the Pack | Feral or tank Druid | .025 | .025 | .012 | calculated |
+| Moonkin aura | Balance Druid | .025 | .025 | .012 | calculated |
+| Faerie Fire | any Druid | .07 | .07 | | measured |
+| Curse of Recklessness | Warlock | .095 | .095 | | measured |
+| Curse of the Elements | Warlock | | | .10 | calculated |
+| Battle Shout | Warrior | .09 | | | calculated |
+| Sunder Armor (5 stacks) | Warrior | .30 | .30 | | measured |
+| Blessing of Might | Paladin | .087 | | | calculated |
+| Blessing of Kings | Paladin | .04 | .04 | .01 | calculated |
+| Trueshot Aura | Marksmanship Hunter | | .05 | | calculated |
+| Arcane Brilliance | Mage | | | .003 | calculated |
+
+Tanks (T, log checker only) get the melee value of Grace of Air, Strength of Earth, Leader of the Pack, Moonkin aura, Battle Shout, Might and Kings.
+
+### How the measured ones were measured
+
+- **Windfury:** its extra attacks are their own damage line in logs. From the 12 fastest Hyjal full clears (865 player-fights): Windfury damage ÷ the rest of each player's damage. Melee .079; Hunters .021 (melee hits only).
+- **Armor debuffs:** Warcraft Logs gives each hit's amount before armor (`unmitigatedAmount`). Two traps:
+  - That number is also before crits, so only normal hits (kept ratio < 0.999) can be used.
+  - Bleeds ignore armor (Rupture, Garrote, Deep Wounds, Death Mark…). Abilities where ≥ 90% of hits lose nothing to armor are skipped and get no credit.
+
+  The share kept is K / (armor + K) with K = 5882.5 (level-60 attacker). Each armor state gives a reading base = K/kept − K + removed. Their median is the boss's base armor: Bandalar 3735, Chillhowl 3828, Onyxia 3907, close to the classic 3731. Logs fit Sunder 450 per stack, Faerie Fire 505, Curse of Recklessness 640, and Faerie Fire adds almost nothing while Recklessness is up.
+
+  With base 3731: 5 Sunders remove 2250 → kept goes from .612 to .799 = +30%. Faerie Fire on top (−505) = +7%. Recklessness on top (−640) = +9.5%.
+- **Spec DPS:** zone statistics, see section 3.
+
+### How the calculated ones were worked out
+
+Reference melee player: 765 attack power, 22% crit, about half of a hit's damage from attack power and half from the weapon. Reference Hunter: 1,000 ranged attack power, 25% crit. 20 Agility = 1% crit. +1% crit ≈ +0.8% damage for melee (crit = 2×) and +0.4% for casters (spell crit = 1.5×).
+
+- Attack power buffs: gain ≈ AP added ÷ 765 × 0.5. Battle Shout 140 → 9%; Might 133 → 8.7%; Strength of Earth 53 Strength → 3.5%.
+- Grace of Air: +89 Agility = 4.45% crit plus attack power. Melee ≈ 9.7%; Hunters get 2 RAP per Agility → 12.8%.
+- Leader of the Pack / Moonkin: 3% crit → 2.4–2.5% melee and Hunters, 1.2% casters.
+- Kings: +10% stats ≈ 4% melee and Hunters, 1% casters.
+- Trueshot: +100 RAP ÷ 1000 × 0.5 = 5%, Hunters only.
+- Arcane Brilliance: +31 Intellect ≈ 0.55% spell crit (≈ 57 Int per 1%) → 0.3%. Its mana isn't counted.
+- Curse of the Elements: the spell says +10% magic damage taken. Only fire, frost, shadow and arcane (school mask 4|16|32|64), not holy or nature.
+
+These calculated values could be off by a few percent each. A log that shows a different number beats the calculation. No values from sims, ever.
+
+## 5. Who provides what (decisions, don't re-ask)
+
+- Same buff from two players doesn't stack. Only one counts.
+- Raid-wide in WoW Forever (patch notes and live tooltips): totems, Battle Shout, Trueshot Aura, Leader of the Pack, Moonkin aura. Not party-only like original classic.
+- **Shamans:** one Air totem each, any spec, healers included. With one Shaman the page picks Windfury or Grace of Air, whichever is worth more for the raid. With two, one each. Strength of Earth from the first Shaman.
+- **Warlocks:** one curse each on the boss: Elements or Recklessness, whichever is worth more. With two, one each.
+- **Recklessness vs Faerie Fire:** they don't stack (Onyxia logs). In the calculator, Recklessness is valued only for what it adds over Faerie Fire when a Druid is present, and FF is removed. Its credit is split so the part Faerie Fire would have given stays with the Druid (`pv.ffBy`). Without this, Warlocks were over-ranked.
+- **Druids:** Leader of the Pack (Feral, or a tank Druid) and Moonkin aura both give 3% crit to all attacks and spells on live Forever. They are exclusive: two Druids don't give 6% crit. When both are possible, Leader of the Pack counts (tank Druid first, then Feral) and Moonkin only counts if there's no Feral or tank Druid. Faerie Fire from any Druid.
+- **Warriors:** Battle Shout and Sunder from the tank Warrior first, else the first DPS Warrior.
+- **Paladins:** one Paladin covers a whole class at once with Greater Blessings, but each player gets only one blessing from him.
+  - 1st Paladin: Might on melee and tanks, Kings on Hunters and casters.
+  - 2nd Paladin: adds Kings on melee and tanks.
+  - A 3rd adds nothing for damage.
+
+  This is written out as `PALADINS` (role → blessing, per Paladin) in both files. In the calculator's `CO`, the key "Blessing of Might" stands for the whole first Paladin (M .087, H .04, C .01) and "Blessing of Kings" for the second (M .04), built from `PALADINS` by `palCO()`. The log checker follows the same rule: with one Paladin, Hunters and casters get Kings from him.
+- **Hunters:** Trueshot Aura from Marksmanship only.
+- **Mages:** Arcane Brilliance from the first Mage.
+
+## 6. Log checker specifics
+
+- **Measured per hit:** Windfury (whole hit to the first Shaman), Leader of the Pack / Moonkin (buff IDs 24932 / 24907 in each hit's buff list; one per hit; provider = the Druid of that spec who has the aura on his own hits), Sunder / Faerie Fire / Recklessness (armor model above, gain split between them by armor removed), Curse of the Elements (debuff up on the target, right school).
+- **Assumed,** because Forever logs don't record them at all (checked the Buffs and Casts tabs): Battle Shout, Grace of Air, Strength of Earth, Might, Kings, Trueshot Aura, Arcane Brilliance. They're treated as up all fight, credited to the first (or second) player of the class, and labelled "assumed" in the breakdown.
+- Grace of Air needs a second Shaman when Windfury is in the log.
+- The breakdown shows who provided each buff. The "DPS only" toggle is off by default.
+- Test reports: `ZV3m82wGgCbQyx9A` fight 1 (Hyjal, Bandalar; the example button), `pVFc1zkCqPQmZ6A8` (Barrow Deeps, 2 Enhancement Shamans), `hLj7AYdk19FyZJKX` fight 4 (Onyxia with Recklessness, Faerie Fire and Sunder).
+
+## 7. Common questions, answered from the model
+
+- **"Why is there a hybrid tax?"** Hybrids are paid for their buffs. A Shaman's own DPS is lower, but Windfury and Grace of Air on every melee often make his net worth higher than a pure DPS. The meter hides this because the buff damage shows up on the melee.
+- **"Why are Rogues so low without buffs?"** Rogues are melee: Windfury, Grace of Air, Battle Shout, Might, Sunder and Recklessness all hit them. Take those away and a large part of their parse goes with them. In a full raid they top the meters again. That's raid synergy, not the Rogue being weak.
+- **"Is Moonkin better than Feral?"** Same 3% crit aura, and they don't stack, so the aura doesn't separate them; one Druid with either aura is enough. The difference is their own DPS, which depends on the raid: bosses only, 75th percentile, Feral beats Balance in Barrow Deeps (492 vs 468) and Hyjal (615 vs 509), and Balance beats Feral in Onyxia (416 vs 318). Feral also benefits from all the melee buffs; Balance doesn't.
+- **"Why is Curse of the Elements often the top buff?"** +10% to every fire/frost/shadow/arcane caster at once, and caster-heavy raids have many of them. With few casters, Recklessness wins instead.
+- **"Does a second Warlock add another curse?"** Yes, the other curse. A third adds no curse.
+- **"Why is the log checker different from the calculator?"** The log is one fight with real buffs and real players; the calculator uses percentile players and assigned buffs. The values and provider rules are the same.
+
+## 8. What's not counted
+
+Healing, mana, survival and utility (Mana Spring, Wisdom, Fortitude, Mark of the Wild, battle res, interrupts, crowd control), buffs that only help the caster, skill and gear (every player in the calculator is the same percentile of his spec).
+
+Known limits:
+
+- The calculator applies armor debuffs to all physical damage; bleeds ignore armor, so armor debuffs are over-credited for bleed-heavy specs (Subtlety Rogue).
+- Curses hit one target; all-damage stats include AoE on adds.
+- Hemorrhage, Judgement of the Crusader and Stormstrike aren't counted.
+- Best raid has no class cap.
+
+## 9. Checks
+
+- Σ meter = Σ net in the log checker, Σ seats = raid total in the calculator, for every test report and every raid.
+- No console errors; all three raid cards load with both damage switches and all three percentiles.
+- `node scripts/check-buffs.js` passes.
+- Reference totals (calculator, bosses only, 75th, default setup): Barrow Deeps 2,852 DPS, Hyjal 8,996, Onyxia 11,397. A change that moves these must say why in the pull request.
