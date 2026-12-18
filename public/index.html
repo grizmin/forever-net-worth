@@ -5,8 +5,9 @@
 <script async src="https://www.googletagmanager.com/gtm.js?id=GA_TAG_ID"></script>
 <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());</script>
 <meta charset="utf-8">
-<meta name="description" content="See what each WoW Forever class is really worth in a raid: its own damage plus what its buffs add to everyone else. Data from Warcraft Logs.">
+<meta name="description" content="Which WoW Forever class adds the most to a raid? Spec DPS from Warcraft Logs for Barrow Deeps, Hyjal Summit and Onyxia's Lair, plus what each class's buffs add.">
 <meta property="og:type" content="website">
+<meta property="og:locale" content="en_US">
 <meta property="og:site_name" content="Class net worth">
 <meta property="og:title" content="Class net worth: what's your DPS worth?">
 <meta property="og:description" content="See what each WoW Forever class is really worth in a raid: its own damage plus what its buffs add to everyone else. Data from Warcraft Logs.">
@@ -21,9 +22,10 @@
 <link rel="canonical" href="https://forevernetworth.grizmin.org/">
 <meta name="theme-color" content="#0a1110">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Ccircle cx=%2716%27 cy=%2716%27 r=%2714%27 fill=%27%230a1110%27 stroke=%27%23e9d8a6%27 stroke-width=%273%27/%3E%3Cpath d=%27M10 22V10l12 12V10%27 fill=%27none%27 stroke=%27%236fe0c8%27 stroke-width=%273%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27/%3E%3C/svg%3E">
-<title>Class net worth</title>
+<title>WoW Forever class DPS and buff value calculator | Class net worth</title>
 <meta name="claude:search" content="A dark, Hyjal-night styled WoW Forever calculator with class emblems. A WoW Forever calculator of each class's net worth in a raid. Pick a 10, 20 or 40-player raid, fill the DPS seats with classes, and see what each player is worth: own DPS plus the raid buffs they add, with a ranking of what the next player of each class would bring. Buffs don't stack, so a second Shaman, Warlock or Paladin is worth less. A hybrid tax or raid buff value calculator.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:dark;--bg:#0a1110;--bg2:#0f1917;--card:#131f1c;--card2:#182824;--ink:#e8efea;--mute:#98aca3;--line:#24352f;--acc:#6fe0c8;--gold:#e9d8a6}
@@ -42,6 +44,9 @@ a{color:var(--acc)}
 .em svg{width:58%;height:58%;fill:none;stroke:#0b1210;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"Class net worth","url":"https://forevernetworth.grizmin.org/"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Class net worth: WoW Forever class DPS and buff value calculator","url":"https://forevernetworth.grizmin.org/","applicationCategory":"GameApplication","operatingSystem":"Any","browserRequirements":"Requires JavaScript","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"description":"Spec DPS from Warcraft Logs for WoW Forever raids (Barrow Deeps, Hyjal Summit, Onyxia's Lair) and what each class's buffs add to the raid.","about":{"@type":"VideoGame","name":"World of Warcraft: Forever"},"codeRepository":"https://github.com/grizmin/forever-net-worth"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"What is class net worth?","acceptedAnswer":{"@type":"Answer","text":"A player's own DPS, minus the part of it that only exists because of other players' buffs, plus the part of everyone else's damage that their own buffs cause. It splits the damage meter by who caused the damage. The raid total stays the same."}},{"@type":"Question","name":"Why do hybrids like Shamans and Paladins rank higher than their DPS?","acceptedAnswer":{"@type":"Answer","text":"They're paid for their buffs. A Shaman's own DPS is lower, but Windfury and Grace of Air on every melee player often make his net worth higher than a pure DPS class. The damage meter hides this because the buff damage shows up on the melee."}},{"@type":"Question","name":"Why are Rogues so low without buffs?","acceptedAnswer":{"@type":"Answer","text":"Rogues are melee, so Windfury, Grace of Air, Battle Shout, Blessing of Might, Sunder Armor and Curse of Recklessness all boost them. Take those away and a large part of their parse goes with them. In a full raid they top the meters again: that's raid synergy, not a weak class."}},{"@type":"Question","name":"Is Moonkin or Feral better for the raid?","acceptedAnswer":{"@type":"Answer","text":"Moonkin aura and Leader of the Pack give the same 3% crit in WoW Forever and don't stack, so one Druid with either aura is enough. The difference is their own DPS, which depends on the raid: compare them on the calculator for Barrow Deeps, Hyjal Summit and Onyxia's Lair."}},{"@type":"Question","name":"Why is Curse of the Elements often the top buff?","acceptedAnswer":{"@type":"Answer","text":"It adds 10% to every fire, frost, shadow and arcane caster at once, and caster-heavy raids have many of them. With few casters, Curse of Recklessness is worth more."}},{"@type":"Question","name":"Where does the DPS data come from?","acceptedAnswer":{"@type":"Answer","text":"Spec DPS at the median, 75th and 95th percentile comes from Warcraft Logs statistics for WoW Forever. Buff values are measured from logs where Warcraft Logs records them, and calculated from spell values where it doesn't. Nothing comes from simulations."}},{"@type":"Question","name":"Can I check my own raid?","acceptedAnswer":{"@type":"Answer","text":"Yes. Paste a public Warcraft Logs report on the Check your own log page and pick a boss kill to see every player's DPS, what came from other players' buffs, and what their own buffs added."}}]}</script>
 </head>
 <body>
 
@@ -82,7 +87,7 @@ a{color:var(--acc)}
 <header class="top"><div class="wrap">
 <div class="hd">
 <div class="ti"><h1>Class net worth</h1>
-<p><b>Score: 100 = an average DPS player</b> (read it like a percent). Net worth = own DPS + what a player's buffs add to everyone else. <a href="#how">How it's calculated</a></p>
+<p>What each WoW Forever class and spec is worth in a raid: its own DPS plus what its buffs add to everyone else. <b>Score: 100 = an average DPS player</b> (read it like a percent). Net worth = own DPS + what a player's buffs add to everyone else. <a href="#how">How it's calculated</a></p>
 <a class="cta" href="/log.html">Parse your own log <span aria-hidden="true">→</span></a></div>
 <div class="hero"><span id="hLbl">Total raid damage</span><b id="hTot"></b><em id="hSub"></em></div>
 </div>
@@ -268,6 +273,17 @@ a{color:var(--acc)}
 </ul>
 <p><b>Armor debuffs are measured from logs.</b> Warcraft Logs records each hit before armor, so every normal hit shows how much armor the boss had at that moment. Across Bandalar, Chillhowl and Onyxia kills this fits the armor formula with a boss base armor of about 3,700–3,900 (39% of physical damage lost), Sunder Armor 450 per stack, Faerie Fire 505 and Curse of Recklessness 640. Faerie Fire adds almost nothing while Recklessness is up, so they don't stack. Against a 3,731-armor boss, 5 Sunders add 30% to physical damage, and Faerie Fire or Recklessness on top add another 7% or 9.5%. Bleeds and other attacks that ignore armor get nothing from these.</p>
 <p>Windfury and every class's DPS are measured. The other buff values are calculations and could be off by a few percent each. If you have logs that show a different number, it can be plugged in.</p>
+</section>
+<section class="how" id="faq">
+<style>#faq summary{cursor:pointer;padding:5px 0}#faq details p{margin:2px 0 12px 20px}</style>
+<h2>Common questions</h2>
+<details><summary><b>What is class net worth?</b></summary><p>A player's own DPS, minus the part of it that only exists because of other players' buffs, plus the part of everyone else's damage that their own buffs cause. It splits the damage meter by who caused the damage. The raid total stays the same.</p></details>
+<details><summary><b>Why do hybrids like Shamans and Paladins rank higher than their DPS?</b></summary><p>They're paid for their buffs. A Shaman's own DPS is lower, but Windfury and Grace of Air on every melee player often make his net worth higher than a pure DPS class. The damage meter hides this because the buff damage shows up on the melee.</p></details>
+<details><summary><b>Why are Rogues so low without buffs?</b></summary><p>Rogues are melee, so Windfury, Grace of Air, Battle Shout, Blessing of Might, Sunder Armor and Curse of Recklessness all boost them. Take those away and a large part of their parse goes with them. In a full raid they top the meters again: that's raid synergy, not a weak class.</p></details>
+<details><summary><b>Is Moonkin or Feral better for the raid?</b></summary><p>Moonkin aura and Leader of the Pack give the same 3% crit in WoW Forever and don't stack, so one Druid with either aura is enough. The difference is their own DPS, which depends on the raid: compare them on the calculator for Barrow Deeps, Hyjal Summit and Onyxia's Lair.</p></details>
+<details><summary><b>Why is Curse of the Elements often the top buff?</b></summary><p>It adds 10% to every fire, frost, shadow and arcane caster at once, and caster-heavy raids have many of them. With few casters, Curse of Recklessness is worth more.</p></details>
+<details><summary><b>Where does the DPS data come from?</b></summary><p>Spec DPS at the median, 75th and 95th percentile comes from Warcraft Logs statistics for WoW Forever. Buff values are measured from logs where Warcraft Logs records them, and calculated from spell values where it doesn't. Nothing comes from simulations.</p></details>
+<details><summary><b>Can I check my own raid?</b></summary><p>Yes. Paste a public Warcraft Logs report on the <a href="/log.html">Check your own log</a> page and pick a boss kill to see every player's DPS, what came from other players' buffs, and what their own buffs added.</p></details>
 </section>
 </main>
 
