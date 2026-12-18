@@ -26,6 +26,7 @@ The current version is in the `VERSION` file.
 - `docs/model.md`: the reasoning behind every number.
 
 ### Changed
+- Page footer: links to the source on GitHub, bug reports, changelog and license, plus a not-affiliated notice and Warcraft Logs credit. Both pages also get a favicon, a canonical link and a theme color.
 - Link preview image (`og.png`) shows the current page: raid cards, real DPS and the Barrow Deeps default raid.
 - Identical API requests that arrive at the same time share one call to Warcraft Logs.
 
