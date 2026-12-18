@@ -10,6 +10,7 @@ const clean = v => (v || '').trim().replace(/^["']|["']$/g, '').trim();
 const TOKEN_URLS = [...new Set([clean(process.env.WCL_TOKEN_URL), 'https://forever.warcraftlogs.com/oauth/token', 'https://www.warcraftlogs.com/oauth/token'].filter(Boolean))];
 const ID = clean(process.env.WCL_CLIENT_ID), SECRET = clean(process.env.WCL_CLIENT_SECRET);
 const PUBLIC = path.join(__dirname, 'public');
+const VERSION = (() => { try { return fs.readFileSync(path.join(__dirname, 'VERSION'), 'utf8').trim(); } catch { return 'dev'; } })();
 console.log('WCL key: id ' + (ID ? ID.length + ' chars' : 'MISSING') + ', secret ' + (SECRET ? SECRET.length + ' chars' : 'MISSING'));
 
 // ---- Warcraft Logs API ----
@@ -138,7 +139,8 @@ http.createServer(async (req, res) => {
     }
     let file = path.normalize(path.join(PUBLIC, u.pathname === '/' ? 'index.html' : u.pathname));
     if (!file.startsWith(PUBLIC) || !fs.existsSync(file) || fs.statSync(file).isDirectory()) return send(404, 'Not found', 'text/plain');
-    send(200, fs.readFileSync(file), TYPES[path.extname(file)] || 'application/octet-stream');
+    const ext = path.extname(file);
+    send(200, ext === '.html' ? fs.readFileSync(file, 'utf8').replaceAll('APP_VERSION', VERSION) : fs.readFileSync(file), TYPES[ext] || 'application/octet-stream');
   } catch (e) {
     send(502, JSON.stringify({ error: e.message }));
   }
