@@ -172,5 +172,5 @@ Known limits:
 
 - Σ meter = Σ net in the log checker, Σ seats = raid total in the calculator, for every test report and every raid.
 - No console errors; all three raid cards load with both damage switches and all three percentiles.
-- `node scripts/check-buffs.js` passes.
+- `npm test` passes. It checks the rules above on random raids and fights, the provider rules in section 5, and snapshots of every total (`test/fixtures/`). After an intended change, run `npm run test:update` and say why in the pull request.
 - Reference totals (calculator, bosses only, 75th, default setup): Barrow Deeps 2,852 DPS, Hyjal 8,996, Onyxia 11,397. A change that moves these must say why in the pull request.

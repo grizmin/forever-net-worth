@@ -62,6 +62,7 @@ The current version is in `VERSION` and is shown in the page footer. Every chang
 - **Bug?** Open an issue with the *Bug* template.
 - **Wrong number?** Use the *Data fix* template and include a Warcraft Logs report that shows it. Logs beat opinions.
 - Pull requests are welcome. Keep the page a single file, and keep every value labelled measured or calculated.
+- Run the tests before a pull request: `npm install`, then `npm test`. They check the rules that must always hold (the raid total never changes, nobody is credited for their own buff, who provides which buff) and compare the page's totals with saved snapshots. If you change the numbers on purpose, run `npm run test:update` and say why in the pull request. The same tests run on every pull request.
 - The buff table is written in both `public/index.html` and `public/analysis.js` (the calculator stays one self-contained file). If you change a buff value, change both and run `node scripts/check-buffs.js`.
 - Add a line to `CHANGELOG.md` under *Unreleased* for every change.
 
