@@ -2,6 +2,7 @@
 // Needs WCL_CLIENT_ID and WCL_CLIENT_SECRET (create an API client in your Warcraft Logs account). No npm packages.
 const http = require('http');
 const fs = require('fs');
+const zlib = require('zlib');
 const path = require('path');
 
 const PORT = +process.env.PORT || 80;
@@ -153,7 +154,12 @@ const SECURITY_HEADERS = {
 
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css', '.json': 'application/json', '.png': 'image/png', '.txt': 'text/plain; charset=utf-8', '.xml': 'application/xml; charset=utf-8', '.ico': 'image/x-icon', '.svg': 'image/svg+xml' };
 http.createServer(async (req, res) => {
-  const send = (code, body, type = 'application/json') => { res.writeHead(code, { ...SECURITY_HEADERS, 'Content-Type': type, 'Cache-Control': 'no-cache' }); res.end(body); };
+  // text is gzipped when the browser accepts it; images may be cached for a day, everything else is revalidated
+  const send = (code, body, type = 'application/json') => {
+    const h = { ...SECURITY_HEADERS, 'Content-Type': type, 'Cache-Control': type.startsWith('image/') ? 'public, max-age=86400' : 'no-cache', Vary: 'Accept-Encoding' };
+    if (/^(text\/|application\/(json|xml|javascript))/.test(type) && body.length > 1024 && /\bgzip\b/.test(req.headers['accept-encoding'] || '')) { body = zlib.gzipSync(body); h['Content-Encoding'] = 'gzip'; }
+    res.writeHead(code, h); res.end(body);
+  };
   let u;
   try { u = new URL(req.url, 'http://x'); } catch { return send(400, 'Bad request', 'text/plain'); }
   try {
