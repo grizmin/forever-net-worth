@@ -10,10 +10,6 @@ const clean = v => (v || '').trim().replace(/^["']|["']$/g, '').trim();
 const TOKEN_URLS = [...new Set([clean(process.env.WCL_TOKEN_URL), 'https://forever.warcraftlogs.com/oauth/token', 'https://www.warcraftlogs.com/oauth/token'].filter(Boolean))];
 const ID = clean(process.env.WCL_CLIENT_ID), SECRET = clean(process.env.WCL_CLIENT_SECRET);
 const PUBLIC = path.join(__dirname, 'public');
-// How many reverse proxies sit in front of this server. The visitor's IP is taken from X-Forwarded-For,
-// counting that many entries from the right (each proxy appends one), so a visitor can't fake it.
-// 0 = no proxy: use the connection's address.
-const TRUST_PROXY = Math.max(0, parseInt(process.env.TRUST_PROXY ?? '0', 10) || 0);
 const CACHE_MAX = (+process.env.CACHE_MB || 100) * 1048576; // bytes of API results kept in memory
 const API_TIMEOUT = 20e3; // ms for one Warcraft Logs request
 const VERSION = (() => { try { return fs.readFileSync(path.join(__dirname, 'VERSION'), 'utf8').trim(); } catch { return 'dev'; } })();
@@ -142,10 +138,6 @@ setInterval(() => { // forget visitors with no request in the last minute
   const now = Date.now();
   for (const [ip, h] of hits) if (!h.some(t => now - t < 60e3)) hits.delete(ip);
 }, 60e3).unref();
-const clientIp = req => {
-  const xff = TRUST_PROXY && String(req.headers['x-forwarded-for'] || '').split(',').map(s => s.trim()).filter(Boolean);
-  return (xff && xff[Math.max(0, xff.length - TRUST_PROXY)]) || req.socket.remoteAddress;
-};
 
 const SECURITY_HEADERS = {
   'X-Content-Type-Options': 'nosniff',
@@ -166,7 +158,7 @@ http.createServer(async (req, res) => {
   try { u = new URL(req.url, 'http://x'); } catch { return send(400, 'Bad request', 'text/plain'); }
   try {
     if (u.pathname.startsWith('/api/')) {
-      if (limited(clientIp(req))) return send(429, JSON.stringify({ error: 'Too many requests, wait a minute.' }));
+      if (limited(req.socket.remoteAddress)) return send(429, JSON.stringify({ error: 'Too many requests, wait a minute.' }));
       const code = u.searchParams.get('report') || '';
       if (!CODE.test(code)) return send(400, JSON.stringify({ error: 'That is not a Warcraft Logs report code.' }));
       if (u.pathname === '/api/fights') return send(200, await cached('f:' + code, () => fights(code)));

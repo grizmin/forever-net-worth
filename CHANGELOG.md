@@ -8,7 +8,7 @@ The current version is in the `VERSION` file.
 
 ### Fixed
 - Log checker: with one Paladin, Hunters and casters now get Blessing of Kings from that Paladin (Greater Blessings per class), as the calculator already assumed. With two Paladins, Kings on Hunters and casters is credited to the 1st Paladin, Kings on melee and tanks to the 2nd.
-- Server: a visitor can no longer get around the rate limit by sending a fake `X-Forwarded-For` header.
+- Server: the rate limit uses the connection's address, not the `X-Forwarded-For` header, which visitors can fake.
 - Server: a malformed request URL no longer crashes the server.
 - Server: requests to Warcraft Logs time out after 20 seconds and return a clear error (504).
 - Server: the per-visitor rate-limit list no longer grows forever, and the result cache is limited by size (100 MB by default) instead of by count.
@@ -17,7 +17,7 @@ The current version is in the `VERSION` file.
 ### Added
 - Paladin blessings are written out explicitly in both the calculator and the log checker (`BUFFS` and `PALADINS`), and `scripts/check-buffs.js` checks that the two tables match.
 - Security headers (`X-Content-Type-Options`, `Referrer-Policy`, `X-Frame-Options`) and a report-only Content Security Policy.
-- Settings `TRUST_PROXY` (reverse proxies in front of the server, 1 in the Docker image) and `CACHE_MB`.
+- Setting `CACHE_MB`.
 - Identical API requests that arrive at the same time share one call to Warcraft Logs.
 
 ## [1.0.0] - 2026-12-19
