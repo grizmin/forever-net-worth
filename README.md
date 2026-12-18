@@ -51,6 +51,10 @@ Without Docker: `node server.js` (reads `WCL_CLIENT_ID`, `WCL_CLIENT_SECRET`, `P
 
 The Docker build inserts the site's Google tag (`GA_ID` build arg in `docker-compose.yml`). Change or remove it for your own copy.
 
+## Versions
+
+The current version is in `VERSION` and is shown in the page footer. Every change goes in `CHANGELOG.md` under *Unreleased*. To release: move those entries under a new version heading, bump `VERSION` (semantic versioning), and tag the commit `vX.Y.Z`. The Docker image is also tagged with the version.
+
 ## Contributing
 
 - **Bug?** Open an issue with the *Bug* template.
