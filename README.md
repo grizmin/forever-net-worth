@@ -49,7 +49,7 @@ Without `.env` the calculator still works; only the log checker is off.
 
 Without Docker: `node server.js` (reads `WCL_CLIENT_ID`, `WCL_CLIENT_SECRET`, `PORT` from the environment).
 
-Optional settings: `TRUST_PROXY` (how many reverse proxies are in front of the server, used to find the visitor's IP for the rate limit; 1 in the Docker image, 0 otherwise) and `CACHE_MB` (memory for cached Warcraft Logs results, default 100).
+Optional setting: `CACHE_MB` (memory for cached Warcraft Logs results, default 100).
 
 The Docker build inserts the site's Google tag (`GA_ID` build arg in `docker-compose.yml`). Change or remove it for your own copy.
 
