@@ -59,6 +59,9 @@ The current version is in `VERSION` and is shown in the page footer. Every chang
 
 ## Contributing
 
+See [CONTRIBUTING.md](CONTRIBUTING.md). Security problems: [SECURITY.md](SECURITY.md).
+
+
 - **Bug?** Open an issue with the *Bug* template.
 - **Wrong number?** Use the *Data fix* template and include a Warcraft Logs report that shows it. Logs beat opinions.
 - Pull requests are welcome. Keep the page a single file, and keep every value labelled measured or calculated.

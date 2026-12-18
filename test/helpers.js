@@ -7,13 +7,17 @@ const PUB = path.join(ROOT, 'public');
 
 // Loads public/index.html and runs its script. Returns { window, document, calc, errors }.
 // calc = window.NetWorthCalc, the test handle at the end of the page's script.
-function loadCalc() {
+// opts.page: file in public/ (default index.html); opts.gaId: fill in GA_TAG_ID as the Docker build does;
+// opts.storage: local storage entries to start with
+function loadCalc(opts = {}) {
   const errors = [];
   const vc = new VirtualConsole();
   vc.on('error', e => errors.push(String(e && e.message || e)));
   vc.on('jsdomError', e => errors.push(String(e && e.message || e)));
-  const html = fs.readFileSync(path.join(PUB, 'index.html'), 'utf8');
-  const dom = new JSDOM(html, { runScripts: 'dangerously', url: 'http://localhost/', virtualConsole: vc, pretendToBeVisual: true });
+  let html = fs.readFileSync(path.join(PUB, opts.page || 'index.html'), 'utf8');
+  if (opts.gaId) html = html.replaceAll('GA_TAG_ID', opts.gaId);
+  const dom = new JSDOM(html, { runScripts: 'dangerously', url: 'http://localhost/', virtualConsole: vc, pretendToBeVisual: true,
+    beforeParse: w => { for (const [k, v] of Object.entries(opts.storage || {})) w.localStorage.setItem(k, v); } });
   const { window } = dom;
   return { window, document: window.document, calc: window.NetWorthCalc, errors, click: el => el.dispatchEvent(new window.MouseEvent('click', { bubbles: true })) };
 }
