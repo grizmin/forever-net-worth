@@ -66,6 +66,12 @@ Read `docs/model.md` first. It has the full reasoning behind every number (value
 
 ## Testing
 
-No test suite yet. What was used: jsdom/Playwright scripts that load `public/index.html`, click raid cards / percentile / steppers / Best raid and read `#hTot`, `#rank`, `#supCnt`; node checks that Σ meter = Σ net in `analysis.js`; headless Chrome screenshots for layout. Always check: no console errors, totals add up, all three raids load, `node scripts/check-buffs.js` passes. Reference totals (bosses only, 75th, default setup): Barrow Deeps 2,852, Hyjal 8,996, Onyxia 11,397; a change that moves them must say why.
+`npm test` (Node's built-in test runner; jsdom, a dev dependency, loads the calculator page; the server itself still has no npm deps). Tests in `test/`:
+- `calculator.test.js`: raid total preserved on random raids, no self-credit, `full()`, provider rules (Shamans, Warlocks, CoR vs FF, Druids, Warriors, Paladins, Trueshot), every raid/damage/percentile loads, totals snapshot (`test/fixtures/calculator-totals.json`) and the three reference totals. Uses `window.NetWorthCalc` (test handle at the end of the page script; `set()` the raid before `assign()`/`state()`).
+- `log.test.js`: Σ meter = Σ net on random synthetic fights (`test/fight.js`), exact buff-part split, no self-credit, Paladins, LotP order and exclusivity, Windfury, CoE schools, armor/Sunder, synthetic snapshot, and real fights in `test/fixtures/fights/*.json.gz` (saved with `scripts/save-fight.js`, needs a server with a key).
+- `buffs.test.js`: runs `scripts/check-buffs.js`.
+Intended number changes: `npm run test:update`, and say why in the pull request. The GitHub check `.github/workflows/test.yml` runs on every pull request.
 
-When changing calculator math without meaning to change numbers: inject `window.__t={K,SUPD,state,raidTotal,full,set:(z,s,sp)=>{size=z;seats=s;sup=sp}}` before the script's closing `}` in an old and a new copy, run the same random raids through both, and compare `state()` output.
+Also useful by hand: jsdom/Playwright scripts that load `public/index.html`, click raid cards / percentile / steppers / Best raid and read `#hTot`, `#rank`, `#supCnt`; node checks that Σ meter = Σ net in `analysis.js`; headless Chrome screenshots for layout. Always check: no console errors, totals add up, all three raids load, `node scripts/check-buffs.js` passes. Reference totals (bosses only, 75th, default setup): Barrow Deeps 2,852, Hyjal 8,996, Onyxia 11,397; a change that moves them must say why.
+
+When changing calculator math without meaning to change numbers: load an old and a new copy of `index.html`, run the same random raids through both with `window.NetWorthCalc` (`set()`, then `state()`), and compare. The totals snapshot catches most of it too.
