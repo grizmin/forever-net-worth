@@ -43,6 +43,8 @@ Both must use the same buff values and the same provider rules. The only allowed
 
 From Warcraft Logs Forever zone statistics (`/zone/statistics/{zone}?aggregate=amount&dataset={50|75|95}`, plus `&metric=bossdps` for bosses only), last 2 weeks, read 18 Dec 2026. Zones: 3003 Barrow Deeps (10-man), 3002 Hyjal Summit (20), 3001 Onyxia's Lair (40). All 20 DPS specs. Defaults: 75th percentile, damage to bosses only. Bosses only is the default because all-damage numbers include AoE on adds, which favours AoE specs, and because curses only hit one target.
 
+The numbers are read by hand from the statistics page every 1–2 weeks; that page is the source of truth (it's behind a bot check, so no script reads it). `scripts/refresh-dps.js` is only a check: it samples public reports through the API, takes Warcraft Logs' own ranking DPS for every DPS player in every kill (`dps` = all damage ÷ fight duration, `bossdps` = damage to bosses ÷ fight duration), and lists each spec's sample size and how far its percentiles are from the page, flagging gaps over 10%. It never changes the data.
+
 Score 100 = the raid's parse-weighted average DPS player at the median: all damage 507.3 / 616.8 / 430.5, bosses only 419.0 / 504.0 / 300.5 (Barrow Deeps / Hyjal / Onyxia). The default view is real DPS; Score is optional.
 
 ### Removing the buffs that are already in the parses
