@@ -114,7 +114,7 @@ a{color:var(--acc)}
 .ubar{display:inline-flex;border:1px solid var(--line);border-radius:999px;padding:2px;background:rgba(255,255,255,.03)}
 .ubar button{all:unset;cursor:pointer;font-size:13px;font-weight:600;padding:5px 12px;border-radius:999px;color:var(--mute)}
 .ubar button[aria-pressed="true"]{background:var(--acc);color:#06201a}.ubar button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
-.supbox{margin-top:22px;border:1px solid var(--line);border-radius:14px;padding:16px;background:rgba(255,255,255,.02)}
+.supbox{margin-bottom:22px;border:1px solid var(--line);border-radius:14px;padding:16px;background:rgba(255,255,255,.02)}
 .sgh{font-size:13px;text-transform:uppercase;letter-spacing:.08em;color:var(--mute);margin:12px 0 6px;font-family:Inter,system-ui,sans-serif}.sgh:first-child{margin-top:4px}
 @media(min-width:1001px){.hero{padding-top:40px}}
 .shr{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;margin-top:10px}
@@ -158,17 +158,19 @@ a{color:var(--acc)}
 .tot b{font-size:24px;color:var(--ink)}
 </style>
 <section class="seats">
-<h2><span class="num">3</span>Build your raid: DPS seats</h2>
+<div class="supbox">
+<h2><span class="num">3</span>Tanks &amp; healers <span class="note" id="supCnt" style="font-family:inherit;font-size:15px;letter-spacing:0"></span></h2>
+<p class="note" style="margin:0 0 8px">Set these first: they take raid seats and bring buffs, so they change which DPS specs are worth most. At least 1 tank and 2 healers; each one you add takes a DPS seat.</p>
+<div class="bar" style="margin:0 0 4px"><button type="button" id="bSupD">Most common setup</button><span class="note" id="supDn"></span></div>
+<div id="sup"></div>
+</div>
+<h2><span class="num">4</span>Pick the DPS seats</h2>
 <div class="bar" style="margin:0 0 8px"><button type="button" data-p="bal">Balanced</button><button type="button" data-p="mel">Melee-heavy</button><button type="button" data-p="cas">Caster-heavy</button><button type="button" id="bBest" class="best">Best raid</button></div>
 <p class="note" id="bestMsg" style="margin:0 0 6px" aria-live="polite"></p>
 <p class="note" style="margin:0 0 8px">Start from a preset, then click any seat to swap its spec. Each seat's list shows the raid total with that spec, best first.</p>
 <div class="sg" id="seats"></div>
 <div class="tot"><span hidden><b id="tAll"></b></span><span>Without any buffs <b id="tOwn"></b></span><span>Melee <b id="nM"></b> · Casters <b id="nC"></b> · Hunters <b id="nH"></b></span></div>
-<div class="supbox">
-<h2><span class="num">4</span>Tanks &amp; healers <span class="note" id="supCnt" style="font-family:inherit;font-size:15px;letter-spacing:0"></span></h2>
-<p class="note" style="margin:0 0 8px">Not in the DPS seats, but their buffs count. Set how many of each your raid brings: at least 1 tank and 2 healers. Each one you add takes a DPS seat, each one you remove adds one.</p>
-<div id="sup"></div>
-</div>
+
 </section>
 </div>
 
@@ -378,7 +380,7 @@ const supUsed=()=>Object.values(sup).reduce((a,b)=>a+(b||0),0),nD=()=>size-supUs
 const TANKS=['wT','dT','pT'],HEALS=['pH','sH','dH','prH'],grp=g=>g.reduce((a,k)=>a+(sup[k]||0),0);
 const canDown=k=>(sup[k]||0)>0&&!(TANKS.includes(k)&&grp(TANKS)<=1)&&!(HEALS.includes(k)&&grp(HEALS)<=2);
 const fit=()=>{const n=nD();seats=seats.length>=n?seats.slice(0,n):seats.concat(Array.from({length:n-seats.length},(_,i)=>P.bal[(seats.length+i)%P.bal.length]))};
-function renderSup(){const tk=grp(TANKS),hl=grp(HEALS),full=nD()<=1;$('supCnt').textContent=`· ${tk} tank${tk>1?'s':''}, ${hl} healers · ${nD()} DPS seats`;
+function renderSup(){const same=Object.keys({...sup,...SUPD[size]}).every(k=>(sup[k]||0)===(SUPD[size][k]||0));$('bSupD').setAttribute('aria-pressed',same);$('supDn').textContent=same?'in use: what most ranked boss kills bring':'';const tk=grp(TANKS),hl=grp(HEALS),full=nD()<=1;$('supCnt').textContent=`· ${tk} tank${tk>1?'s':''}, ${hl} healers · ${nD()} DPS seats`;
  const card=([k,id,n,role,d,x])=>`<div class="sp${sup[k]>0?'':' z'}" style="--c:${K[id].c}">${em(id,32)}<div class="nm">${n} · ${role}</div><div class="stp"><button type="button" data-sk="${k}" data-sd="-1" aria-label="One less ${n} ${role}"${canDown(k)?'':' disabled'}>−</button><b>${sup[k]||0}</b><button type="button" data-sk="${k}" data-sd="1" aria-label="One more ${n} ${role}"${full?' disabled':''}>+</button></div><div class="ds">${d}</div>${x&&sup[k]>0?`<div class="xb">Also: ${x} <i>(no damage counted)</i></div>`:''}</div>`;
  $('sup').innerHTML=[['tank','Tanks'],['healer','Healers']].map(([r,h])=>`<h3 class="sgh">${h}</h3><div class="sg sg2">${SUPS.filter(x=>x[3]===r).map(card).join('')}</div>`).join('')}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-sk]');if(!b||b.disabled)return;const k=b.dataset.sk,d=+b.dataset.sd;
@@ -489,6 +491,7 @@ function build(){$('seats').innerHTML=seats.map((id,i)=>`<div class="st" id="st$
 document.addEventListener('change',e=>{const m=e.target.id.match(/^s(\d+)$/);if(m){seats[+m[1]]=e.target.value;calc()}else if(e.target.type==='checkbox'||e.target.id==='tPal')calc()});
 document.addEventListener('click',e=>{const q=e.target.closest('[data-q]');if(q){setPct(+q.dataset.q);calc();return}const sr=e.target.closest('[data-src]');if(sr){src=sr.dataset.src;setPct(pct);calc();return}const b=e.target.closest('[data-s]');if(!b||+b.dataset.s===size)return;size=+b.dataset.s;setPct(pct);sup={...SUPD[size]};fit();build()});
 document.querySelectorAll('[data-u]').forEach(b=>b.onclick=()=>{unit=b.dataset.u;calc()});
+$('bSupD').onclick=()=>{sup={...SUPD[size]};T('support_preset',{size});fit();build()};
 $('bBest').onclick=()=>{const before=raidTotal(seats);seats=bestRaid(nD());build();const after=raidTotal(seats),cnt={};seats.forEach(id=>cnt[id]=(cnt[id]||0)+1);$('bestMsg').textContent=`Best ${size}-man raid found: ${Object.entries(cnt).map(([id,c])=>c+'× '+K[id].n+' ('+K[id].sp+')').join(', ')}. ${Math.abs(after-before)<0.05?'Your raid was already the best.':`Raid total ${after>before?'+':''}${fv(after-before)} vs your previous raid.`}`};
 document.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{seats=cyc(P[b.dataset.p],nD());build()});
 window.claude?.hot?.snapshot?.(()=>({size,seats,unit,sup,pct,src}));
