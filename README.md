@@ -71,7 +71,7 @@ See [CONTRIBUTING.md](CONTRIBUTING.md). Security problems: [SECURITY.md](SECURIT
 
 ## AI disclosure
 
-The idea, the model and the checking against real logs are mine. Claude helped write the code and pull data from Warcraft Logs. The small class icons are AI-made.
+The idea, the model and the checking against real logs are mine. Claude helped partially with the code and pull data from Warcraft Logs. The small class icons are AI-made.
 
 ## License
 
