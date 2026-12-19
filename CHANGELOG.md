@@ -6,6 +6,9 @@ The current version is in the `VERSION` file.
 
 ## [Unreleased]
 
+### Added
+- Spec bars show each buff as its own segment (lighter/darker shade of the class color); hover a segment for its value, click a row for the full breakdown with DPS and share.
+
 
 ### Fixed
 - Spec rows: every player of a spec who gives buffs gets a row (e.g. 2nd Enhancement Shaman with Grace of Air, 2nd Warlock with Curse of Recklessness), so no buff is missing from the chart.

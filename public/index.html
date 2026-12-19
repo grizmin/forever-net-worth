@@ -144,6 +144,14 @@ a{color:var(--acc)}
 .rk .nm{font-weight:600}
 .rk .t{display:flex;height:14px;border-radius:7px;overflow:hidden;background:rgba(255,255,255,.05)}
 .rk .o{background:rgba(232,239,234,.28)}.rk .b{background:var(--c);box-shadow:0 0 14px color-mix(in srgb,var(--c) 60%,transparent)}
+.rk .t .b+.b{border-left:2px solid #0b1412}
+.rk .b.s1,.sw.b.s1{background:color-mix(in srgb,var(--c) 62%,#fff)}
+.rk .b.s2,.sw.b.s2{background:color-mix(in srgb,var(--c) 70%,#000)}
+.rk .t i{transition:filter .15s}.rk .t i:hover{filter:brightness(1.35)}
+.rk{cursor:pointer}.rk:hover{background:linear-gradient(90deg,color-mix(in srgb,var(--c) 18%,transparent),transparent 60%)}
+.rk .bd{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:var(--mute);padding:2px 0 4px 46px}
+.rk .bd b{color:var(--ink);font-size:13px;min-width:0}.rk .bd em{font-style:normal;opacity:.7}
+.sw{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px}.sw.o{background:rgba(232,239,234,.28)}.sw.b{background:var(--c)}
 .rk b{text-align:right;font-size:16px;white-space:nowrap;min-width:64px}
 .rk small{display:block;color:var(--mute);font-size:12px;font-weight:400;line-height:1.3}
 .rk .nm{font-size:14px;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.rk .nm small{white-space:normal}
@@ -384,6 +392,8 @@ const f1=x=>(Math.round(x*10)/10).toLocaleString('en-US');
 let REF=616.8;let unit='dps';
 const fv=x=>unit==='dps'?Math.round(x*REF/100).toLocaleString('en-US'):f1(x);
 const fs=x=>unit==='dps'?Math.round(x*REF/100).toLocaleString('en-US')+' DPS':f1(x);
+// spec rows opened for their buff breakdown (click a row)
+const rkOpen=new Set();
 const DPS={10:7,20:14,40:28};
 const cyc=(a,n)=>Array.from({length:n},(_,i)=>a[i%a.length]);
 // spec DPS per raid at the 50th, 75th and 95th percentile (Warcraft Logs Forever zone statistics, last 2 weeks, read 18 Dec 2026)
@@ -521,16 +531,17 @@ function calc(){
  $('nM').textContent=cnt.M;$('nC').textContent=cnt.C;$('nH').textContent=cnt.H;
  // each class: worth of its 1st player in this raid, and of the next one
  const cls=(l,id,sk)=>{const s2=state(l,sk);return l.reduce((a,x,j)=>x===id?a.concat(s2.out[j]):a,[])};
- const ev=(bs,id)=>{const l=[...bs,id],before=cls(bs,id,-1),after=cls(l,id,bs.length),nb=new Set(before.filter(z=>z[1]>0).map(z=>z[0]));return {own:state(l).act[bs.length],b:tot(after)-tot(before),why:after.filter(z=>z[1]>0&&!nb.has(z[0])).map(z=>z[0]).join(', ')}};
+ const ev=(bs,id)=>{const l=[...bs,id],before=cls(bs,id,-1),after=cls(l,id,bs.length),nb=new Set(before.filter(z=>z[1]>0).map(z=>z[0]));const pm={};after.forEach(([n,v])=>pm[n]=(pm[n]||0)+v);before.forEach(([n,v])=>pm[n]=(pm[n]||0)-v);
+  return {own:state(l).act[bs.length],b:tot(after)-tot(before),why:after.filter(z=>z[1]>0&&!nb.has(z[0])).map(z=>z[0]).join(', '),parts:Object.entries(pm).filter(z=>z[1]>.005).sort((x,y)=>y[1]-x[1])}};
  // in your raid: what its first player actually does here (own DPS + buffs credited to it, as on its seat card)
  const real=(id,i=seats.indexOf(id))=>{const ix=[i],own=st.act[i],bv=tot(b[i]),
-  why=[...new Set(ix.flatMap(i=>b[i].filter(z=>z[1]>0).map(z=>z[0])))].join(', ');return {own,b:bv,why}};
+  why=[...new Set(ix.flatMap(i=>b[i].filter(z=>z[1]>0).map(z=>z[0])))].join(', '),parts=b[i].filter(z=>z[1]>0).sort((x,y)=>y[1]-x[1]);return {own,b:bv,why,parts}};
  // every player of a spec who gives buffs gets a row (2 Shamans: Windfury, then Grace of Air); the others are what "next" shows
  const nx=Object.entries(K).flatMap(([id,x])=>{const cnt=seats.filter(s=>s===id).length,n=ev(seats,id);if(!cnt)return [{id,x,f:ev(seats,id),n,cnt}];
   const ix=seats.map((s,i)=>s===id?i:-1).filter(i=>i>=0),giv=ix.filter((i,k)=>k===0||tot(b[i])>0);
   return giv.map((i,k)=>({id,x,f:real(id,i),n,cnt:k?0:cnt,nth:giv.length>1?ix.indexOf(i)+1:0,inr:1}))}).sort((a,c)=>c.f.b+c.f.own-a.f.b-a.f.own);
  const mx=Math.max(...nx.map(z=>z.f.own+z.f.b));
- const row=z=>`<div class="rk${z.inr?' in':' out'}" style="--c:${z.x.c}">${em(z.id,34)}<span class="nm">${z.cnt?`<em class="cnt">${z.cnt}×</em>`:''}${z.x.n} · ${z.x.sp}${z.nth?` <span class="nth">${z.nth}${['','st','nd','rd'][z.nth]||'th'}</span>`:''}<small>${z.f.why||'own DPS only'}${z.cnt?` · next ${fs(z.n.own+z.n.b)}`:''}</small></span><div class="t"><i class="o" style="width:${z.f.own/mx*100}%"></i><i class="b" style="width:${z.f.b>0?`max(3px,${z.f.b/mx*100}%)`:0}"></i></div><b>${fs(z.f.own+z.f.b)}</b></div>`,inR=nx.filter(z=>z.inr),outR=nx.filter(z=>!z.inr);
+ const row=z=>`<div class="rk${z.inr?' in':' out'}${rkOpen.has(z.id+(z.nth||''))?' open':''}" data-rk="${z.id+(z.nth||'')}" title="Click for the breakdown" style="--c:${z.x.c}">${em(z.id,34)}<span class="nm">${z.cnt?`<em class="cnt">${z.cnt}×</em>`:''}${z.x.n} · ${z.x.sp}${z.nth?` <span class="nth">${z.nth}${['','st','nd','rd'][z.nth]||'th'}</span>`:''}<small>${z.f.why||'own DPS only'}${z.cnt?` · next ${fs(z.n.own+z.n.b)}`:''}</small></span><div class="t"><i class="o" style="width:${z.f.own/mx*100}%" title="Own DPS: ${fs(z.f.own)}"></i>${(z.f.parts||[]).map(([n,v],k)=>`<i class="b s${k%3}" style="width:max(3px,${v/mx*100}%)" title="${n}: +${fs(v)}"></i>`).join('')}</div><b>${fs(z.f.own+z.f.b)}</b>${rkOpen.has(z.id+(z.nth||''))?`<div class="bd"><span><i class="sw o"></i>Own DPS <b>${fs(z.f.own)}</b></span>${(z.f.parts||[]).map(([n,v],k)=>`<span><i class="sw b s${k%3}"></i>${n} <b>+${fs(v)}</b> <em>${Math.round(v/(z.f.own+z.f.b)*100)}%</em></span>`).join('')}</div>`:''}</div>`,inR=nx.filter(z=>z.inr),outR=nx.filter(z=>!z.inr);
  $('rank').innerHTML=`<h3 class="rkh">In your raid <span>worth of the first of each, and of the next one</span></h3>${inR.map(row).join('')}${outR.length?`<h3 class="rkh">Not in your raid <span>worth if you swap one in</span></h3>${outR.map(row).join('')}`:''}`;
  // cards
  const has=id=>seats.filter(s=>(K[s].cl||s)===id).length;
@@ -579,6 +590,7 @@ function bestRaid(n){const ids=Object.keys(K),cap=classCap(n),cls=id=>K[id].n;le
  topRaids.sort((a,b)=>b.t-a.t);for(let i=topRaids.length-1;topRaids.length>10&&i>=0;i--)if(!topTags[key(topRaids[i].l)])topRaids.splice(i,1);topPick=topRaids.find(r=>key(r.l)===key(picks[0][1][1]));
  return topPick.l.slice()}
 // the spec list follows the scroll with no scrollbar of its own: when it's taller than the window it sticks by its bottom edge, and its header (with the raid total) stays at the top
+$('rank').addEventListener('click',e=>{const r=e.target.closest('[data-rk]');if(!r||e.target.closest('button,a'))return;const k=r.dataset.rk;rkOpen.has(k)?rkOpen.delete(k):rkOpen.add(k);calc()});
 function pinRank(){const r=document.querySelector('.rank');if(r)r.style.top=Math.min(12,innerHeight-r.offsetHeight-12)+'px'}
 addEventListener('resize',pinRank);
 const T=(n,p)=>{try{window.gtag&&gtag('event',n,p||{})}catch(e){}};
