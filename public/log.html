@@ -53,7 +53,9 @@ input:focus-visible,select:focus-visible,button:focus-visible{outline:3px solid 
 .top p{margin:6px 0 0;color:#cfdcd5;max-width:80ch}
 form{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
 form input{flex:1 1 420px}
-#fightSel{flex:1 1 260px}
+#kills tr{cursor:pointer}#kills tr:hover td{background:rgba(111,224,200,.06)}
+#kills tr[aria-selected="true"] td{background:rgba(111,224,200,.12)}#kills tr[aria-selected="true"] td:nth-child(2){color:var(--acc);font-weight:700}
+.kills td:nth-child(n+3),.kills th:nth-child(n+3){text-align:right}.kills td:first-child{color:var(--mute)}
 button.sec{background:transparent;color:var(--acc)}
 .sup{margin:10px 0 0;padding:10px 14px;border-left:3px solid var(--gold);background:var(--card);border-radius:6px;font-size:14px;color:#d7e2dc}
 </style>
@@ -62,7 +64,7 @@ button.sec{background:transparent;color:var(--acc)}
 <h1>Check your own log</h1>
 <p>Paste a Warcraft Logs report from WoW Forever and pick a boss kill. You'll see each player's meter DPS, how much of it came from other players' buffs, and how much their own buffs added to everyone else. <a href="/">Back to the calculator</a></p>
 <form id="f1"><input id="url" type="text" inputmode="url" placeholder="https://forever.warcraftlogs.com/reports/…" aria-label="Warcraft Logs report link" autocomplete="off"><button type="submit">Load kills</button><button type="button" id="ex" class="sec">Try an example</button></form>
-<form id="f2" hidden><select id="fightSel" aria-label="Boss kill"></select><button type="submit">Show net worth</button></form>
+<div id="f2" hidden><div class="scroll"><table class="kills"><thead><tr><th>#</th><th>Boss kill</th><th>Pulled at</th><th>Length</th><th>Players</th><th>Raid DPS</th></tr></thead><tbody id="kills"></tbody></table></div><p class="note">Click a kill to see it.</p></div>
 <p class="note" id="msg" aria-live="polite"></p>
 </div></header>
 
@@ -123,18 +125,23 @@ const api=async u=>{const r=await fetch(u);const j=await r.json().catch(()=>({er
 const EX={code:'ZV3m82wGgCbQyx9A',fight:'1'};
 async function loadKills(c,want){code=c;$('msg').textContent='Loading kills…';$('f2').hidden=true;
  try{const j=await api('/api/fights?report='+code);if(!j.fights.length){$('msg').textContent='No boss kills in this report.';return false}
-  $('fightSel').innerHTML=j.fights.map(f=>`<option value="${f.id}">${esc(f.name)} (${Math.round((f.endTime-f.startTime)/1000)} s)</option>`).join('');
-  if(want&&j.fights.some(f=>String(f.id)===String(want)))$('fightSel').value=want;
+  kills=j.fights;done={};cur=String(want&&j.fights.some(f=>String(f.id)===String(want))?want:j.fights[0].id);renderKills();
   zoneSize=/barrow/i.test(j.zone||'')?10:/hyjal/i.test(j.zone||'')?20:/onyxia/i.test(j.zone||'')?40:null;
   $('f2').hidden=false;$('msg').textContent=`${j.title||'Report'}${j.zone?' · '+j.zone:''}: ${j.fights.length} boss kills.`;return true}
  catch(err){$('msg').textContent='Could not load the report: '+err.message;return false}}
-async function showFight(){$('msg').textContent='Reading the fight… (a few seconds)';
- try{const d=await api(`/api/fight?report=${code}&fight=${$('fightSel').value}`);show(NetWorthLog.analyze(d));$('msg').textContent=''}
- catch(err){$('msg').textContent='Could not read the fight: '+err.message}}
+// boss kills as a table: click one and it loads right away; kills already read are kept, so switching back is instant
+let kills=[],done={},cur=null;
+const mmss=ms=>{const t=Math.round(ms/1000);return Math.floor(t/60)+':'+String(t%60).padStart(2,'0')};
+function renderKills(){$('kills').innerHTML=kills.map((f,k)=>`<tr data-f="${f.id}" tabindex="0" aria-selected="${String(f.id)===cur}"><td>${k+1}</td><td>${esc(f.name)}</td><td>${mmss(f.startTime-kills[0].startTime)}</td><td>${mmss(f.endTime-f.startTime)}</td><td>${f.size||'—'}</td><td>${done[f.id]?n(done[f.id].raidDps):'—'}</td></tr>`).join('')}
+const pick=id=>{if(String(id)===cur&&done[id])return;cur=String(id);renderKills();showFight()};
+$('kills').addEventListener('click',e=>{const tr=e.target.closest('[data-f]');if(tr)pick(tr.dataset.f)});
+$('kills').addEventListener('keydown',e=>{const tr=e.target.closest('[data-f]');if(tr&&(e.key==='Enter'||e.key===' ')){e.preventDefault();pick(tr.dataset.f)}});
+async function showFight(){const id=cur;if(done[id]){show(done[id]);return}$('msg').textContent='Reading the fight… (a few seconds)';
+ try{const d=await api(`/api/fight?report=${code}&fight=${id}`);const r=NetWorthLog.analyze(d);done[id]=r;if(cur===id){show(r);$('msg').textContent=''}renderKills()}
+ catch(err){if(cur===id)$('msg').textContent='Could not read the fight: '+err.message}}
 $('f1').onsubmit=e=>{e.preventDefault();const m=$('url').value.match(/reports\/([A-Za-z0-9]{16})/)||$('url').value.trim().match(/^([A-Za-z0-9]{16})$/);
  if(!m){$('msg').textContent='Paste a Warcraft Logs report link, like https://forever.warcraftlogs.com/reports/AbCd1234EfGh5678';return}
  loadKills(m[1],($('url').value.match(/fight=(\d+)/)||[])[1]).then(ok=>{if(ok)showFight()})};
-$('f2').onsubmit=e=>{e.preventDefault();showFight()};
 $('ex').onclick=async()=>{$('url').value='https://forever.warcraftlogs.com/reports/'+EX.code+'?fight='+EX.fight;
  if(typeof gtag==='function')gtag('event','log_example');if(await loadKills(EX.code,EX.fight))showFight()};
 {const q=new URLSearchParams(location.search),rq=(q.get('report')||'').trim();
