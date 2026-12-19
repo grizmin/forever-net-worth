@@ -95,6 +95,7 @@ Roles: M melee, H Hunter, C caster, T tank (log checker only).
 | Blessing of Kings | Paladin | .04 | .04 | .01 | calculated |
 | Trueshot Aura | Marksmanship Hunter | | .05 | | calculated |
 | Arcane Brilliance | Mage | | | .003 | calculated |
+| Mark of the Wild | Druid | .021 | .017 | .001 | calculated |
 
 Tanks (T, log checker only) get the melee value of Grace of Air, Strength of Earth, Leader of the Pack, Moonkin aura, Battle Shout, Might and Kings.
 
@@ -120,6 +121,7 @@ Reference melee player: 765 attack power, 22% crit, about half of a hit's damage
 - Kings: +10% stats ≈ 4% melee and Hunters, 1% casters.
 - Trueshot: +100 RAP ÷ 1000 × 0.5 = 5%, Hunters only.
 - Arcane Brilliance: +31 Intellect ≈ 0.55% spell crit (≈ 57 Int per 1%) → 0.3%. Its mana isn't counted.
+- Mark of the Wild: +12 to every stat (rank 7, without the Improved Mark of the Wild talent). Melee: 12 Strength + 12 Agility = 24 AP → 24 ÷ 765 × 0.5 = 1.6%, plus 12 Agility = 0.6% crit → 0.5%, about 2.1%. Hunters: 12 Agility = 24 RAP → 24 ÷ 1000 × 0.5 = 1.2%, plus 0.6% crit → 0.5%, about 1.7%. Casters: 12 Intellect ≈ 0.21% spell crit → 0.1%. Armor and health aren't counted. Tanks get the melee value.
 - Curse of the Elements: the spell says +10% magic damage taken. Only fire, frost, shadow and arcane (school mask 4|16|32|64), not holy or nature.
 
 These calculated values could be off by a few percent each. A log that shows a different number beats the calculation. No values from sims, ever.
@@ -141,11 +143,12 @@ These calculated values could be off by a few percent each. A log that shows a d
   This is written out as `PALADINS` (role → blessing, per Paladin) in both files. In the calculator's `CO`, the key "Blessing of Might" stands for the whole first Paladin (M .087, H .04, C .01) and "Blessing of Kings" for the second (M .04), built from `PALADINS` by `palCO()`. The log checker follows the same rule: with one Paladin, Hunters and casters get Kings from him.
 - **Hunters:** Trueshot Aura from Marksmanship only.
 - **Mages:** Arcane Brilliance from the first Mage.
+- **Druids, Mark of the Wild:** from a healer or tank Druid first, else the first DPS Druid. In logs it isn't in the per-hit buff list, so the log checker assumes it.
 
 ## 6. Log checker specifics
 
 - **Measured per hit:** Windfury (whole hit to the first Shaman), Leader of the Pack / Moonkin (buff IDs 24932 / 24907 in each hit's buff list; one per hit; provider = the Druid of that spec who has the aura on his own hits), Sunder / Faerie Fire / Recklessness (armor model above, gain split between them by armor removed), Curse of the Elements (debuff up on the target, right school).
-- **Assumed,** because Forever logs don't record them at all (checked the Buffs and Casts tabs): Battle Shout, Grace of Air, Strength of Earth, Might, Kings, Trueshot Aura, Arcane Brilliance. They're treated as up all fight, credited to the first (or second) player of the class, and labelled "assumed" in the breakdown.
+- **Assumed,** because Forever logs don't record them at all (checked the Buffs and Casts tabs): Battle Shout, Grace of Air, Strength of Earth, Might, Kings, Trueshot Aura, Arcane Brilliance, Mark of the Wild. They're treated as up all fight, credited to the first (or second) player of the class, and labelled "assumed" in the breakdown.
 - Grace of Air needs a second Shaman when Windfury is in the log.
 - The breakdown shows who provided each buff. The "DPS only" toggle is off by default.
 - Test reports: `ZV3m82wGgCbQyx9A` fight 1 (Hyjal, Bandalar; the example button), `pVFc1zkCqPQmZ6A8` (Barrow Deeps, 2 Enhancement Shamans), `hLj7AYdk19FyZJKX` fight 4 (Onyxia with Recklessness, Faerie Fire and Sunder). Saved as test fixtures: ZV3m82wGgCbQyx9A-1, pVFc1zkCqPQmZ6A8-7 (Chillhowl), hLj7AYdk19FyZJKX-4; the tests check their base armor (3735, 3828, 3907) and every player's net worth.

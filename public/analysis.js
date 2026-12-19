@@ -16,6 +16,7 @@
     'Blessing of Kings': 'assumed up all fight: from the 1st Paladin on Hunters and casters, from a 2nd Paladin on melee and tanks (not in the log)',
     'Trueshot Aura': 'assumed up all fight when the raid has a Hunter (not in the log)',
     'Arcane Brilliance': 'assumed up all fight when the raid has a Mage (not in the log)',
+    'Mark of the Wild': 'assumed up all fight when the raid has a Druid (not in the per-hit buff list); a healer or tank Druid first',
   };
   // gain per role (M melee, H hunter, C caster, T tank, X healer) of the buffs that logs don't record.
   // The same table is in index.html; scripts/check-buffs.js checks that the two match.
@@ -29,6 +30,7 @@
     'Blessing of Kings': { M: .04, H: .04, C: .01, T: .04 },
     'Trueshot Aura': { H: .05 },
     'Arcane Brilliance': { C: .003 },
+    'Mark of the Wild': { M: .021, H: .017, C: .001, T: .021 },
   };
   // Paladins use Greater Blessings per class, one blessing per player from each Paladin: the 1st gives Might to melee and tanks
   // and Kings to Hunters and casters, the 2nd adds Kings to melee and tanks. A 3rd adds no damage. Also in index.html.
@@ -100,6 +102,8 @@
     const palUsed = pal.slice(0, PALADINS.length);
     if (hun.length) assumed['Trueshot Aura'] = hun[0].id;
     if (mag.length) assumed['Arcane Brilliance'] = mag[0].id;
+    const dru = list.filter(p => p.cls === 'Druid').sort((a, b) => (a.role === 'healer' || a.role === 'tank' ? 0 : 1) - (b.role === 'healer' || b.role === 'tank' ? 0 : 1));
+    if (dru.length) assumed['Mark of the Wild'] = dru[0].id;
     const deb = debuffTimeline(d.debuffs, d.fight);
     // aura provider: the Druid of the right spec who has the aura on his own hits (talented), else the first one;
     // for Leader of the Pack a tank Druid comes before a Feral (docs/model.md, section 5)
