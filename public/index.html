@@ -138,6 +138,7 @@ a{color:var(--acc)}
 .rkh:first-child{margin-top:0}
 .rkh span{text-transform:none;letter-spacing:0;font-weight:400;margin-left:6px}
 .rk.out{opacity:.62;transition:opacity .15s}.rk.out:hover{opacity:1}
+.rk .nth{font-size:11px;font-weight:600;color:var(--mute);margin-left:2px}
 .rk .cnt{font-style:normal;font-size:12px;font-weight:700;color:#06201a;background:var(--c);border-radius:6px;padding:0 5px;margin-right:6px}
 .rkh+.rk{background:linear-gradient(90deg,color-mix(in srgb,var(--c) 22%,transparent),transparent 55%)}
 .rk .nm{font-weight:600}
@@ -522,11 +523,14 @@ function calc(){
  const cls=(l,id,sk)=>{const s2=state(l,sk);return l.reduce((a,x,j)=>x===id?a.concat(s2.out[j]):a,[])};
  const ev=(bs,id)=>{const l=[...bs,id],before=cls(bs,id,-1),after=cls(l,id,bs.length),nb=new Set(before.filter(z=>z[1]>0).map(z=>z[0]));return {own:state(l).act[bs.length],b:tot(after)-tot(before),why:after.filter(z=>z[1]>0&&!nb.has(z[0])).map(z=>z[0]).join(', ')}};
  // in your raid: what its first player actually does here (own DPS + buffs credited to it, as on its seat card)
- const real=id=>{const ix=[seats.indexOf(id)],own=st.act[ix[0]],bv=tot(b[ix[0]]),
+ const real=(id,i=seats.indexOf(id))=>{const ix=[i],own=st.act[i],bv=tot(b[i]),
   why=[...new Set(ix.flatMap(i=>b[i].filter(z=>z[1]>0).map(z=>z[0])))].join(', ');return {own,b:bv,why}};
- const nx=Object.entries(K).map(([id,x])=>{const cnt=seats.filter(s=>s===id).length,f=cnt?real(id):ev(seats.filter(s=>s!==id),id),n=ev(seats,id);return {id,x,f,n,cnt}}).sort((a,c)=>c.f.b+c.f.own-a.f.b-a.f.own);
+ // every player of a spec who gives buffs gets a row (2 Shamans: Windfury, then Grace of Air); the others are what "next" shows
+ const nx=Object.entries(K).flatMap(([id,x])=>{const cnt=seats.filter(s=>s===id).length,n=ev(seats,id);if(!cnt)return [{id,x,f:ev(seats,id),n,cnt}];
+  const ix=seats.map((s,i)=>s===id?i:-1).filter(i=>i>=0),giv=ix.filter((i,k)=>k===0||tot(b[i])>0);
+  return giv.map((i,k)=>({id,x,f:real(id,i),n,cnt:k?0:cnt,nth:giv.length>1?ix.indexOf(i)+1:0,inr:1}))}).sort((a,c)=>c.f.b+c.f.own-a.f.b-a.f.own);
  const mx=Math.max(...nx.map(z=>z.f.own+z.f.b));
- const row=z=>`<div class="rk${z.cnt?' in':' out'}" style="--c:${z.x.c}">${em(z.id,34)}<span class="nm">${z.cnt?`<em class="cnt">${z.cnt}×</em>`:''}${z.x.n} · ${z.x.sp}<small>${z.f.why||'own DPS only'}${z.cnt?` · next ${fs(z.n.own+z.n.b)}`:''}</small></span><div class="t"><i class="o" style="width:${z.f.own/mx*100}%"></i><i class="b" style="width:${z.f.b>0?`max(3px,${z.f.b/mx*100}%)`:0}"></i></div><b>${fs(z.f.own+z.f.b)}</b></div>`,inR=nx.filter(z=>z.cnt),outR=nx.filter(z=>!z.cnt);
+ const row=z=>`<div class="rk${z.inr?' in':' out'}" style="--c:${z.x.c}">${em(z.id,34)}<span class="nm">${z.cnt?`<em class="cnt">${z.cnt}×</em>`:''}${z.x.n} · ${z.x.sp}${z.nth?` <span class="nth">${z.nth}${['','st','nd','rd'][z.nth]||'th'}</span>`:''}<small>${z.f.why||'own DPS only'}${z.cnt?` · next ${fs(z.n.own+z.n.b)}`:''}</small></span><div class="t"><i class="o" style="width:${z.f.own/mx*100}%"></i><i class="b" style="width:${z.f.b>0?`max(3px,${z.f.b/mx*100}%)`:0}"></i></div><b>${fs(z.f.own+z.f.b)}</b></div>`,inR=nx.filter(z=>z.inr),outR=nx.filter(z=>!z.inr);
  $('rank').innerHTML=`<h3 class="rkh">In your raid <span>worth of the first of each, and of the next one</span></h3>${inR.map(row).join('')}${outR.length?`<h3 class="rkh">Not in your raid <span>worth if you swap one in</span></h3>${outR.map(row).join('')}`:''}`;
  // cards
  const has=id=>seats.filter(s=>(K[s].cl||s)===id).length;

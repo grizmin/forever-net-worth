@@ -8,6 +8,7 @@ The current version is in the `VERSION` file.
 
 
 ### Fixed
+- Spec rows: every player of a spec who gives buffs gets a row (e.g. 2nd Enhancement Shaman with Grace of Air, 2nd Warlock with Curse of Recklessness), so no buff is missing from the chart.
 - "In your raid" spec rows show the first player of each spec (as on its seat card), not the average, so a 2nd or 3rd Druid no longer seems to shrink the Druid buffs.
 - Spec list, "In your raid": each spec shows what its players actually give (same as their seat cards), so buffs a 2nd player of the class would also give (e.g. Arcane Brilliance with two Mages) are no longer hidden; small buff parts get a visible bar.
 - Class buff cards: Mage (Arcane Brilliance), Hunter (Trueshot Aura) and Mark of the Wild on the Druid card.
