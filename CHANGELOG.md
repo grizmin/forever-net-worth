@@ -8,6 +8,7 @@ The current version is in the `VERSION` file.
 
 
 ### Fixed
+- Class buff cards: Mage (Arcane Brilliance), Hunter (Trueshot Aura) and Mark of the Wild on the Druid card.
 - GitHub button lines up with the page content on wide screens.
 - Tests: `npm run test:update` no longer empties the totals snapshot.
 - Log checker: when the log can't tell which Druid had Leader of the Pack, the tank Druid gets the credit before a Feral, as in the calculator.
