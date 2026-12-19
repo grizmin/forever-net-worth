@@ -131,8 +131,8 @@ a{color:var(--acc)}
 @media(max-width:1000px){.dash{grid-template-columns:minmax(0,1fr)}}
 .rank{padding:0}
 .rtot{font-size:13px;color:var(--mute);white-space:nowrap}.rtot b{font-family:Cinzel,Georgia,serif;font-size:22px;color:var(--acc);margin-left:4px;vertical-align:-2px}
-@media(min-width:1001px){.rank{position:sticky;top:12px;max-height:min(calc(100vh - 24px),600px);overflow-y:auto;padding:12px 8px 12px 0;scrollbar-width:thin;scrollbar-color:var(--line) transparent}
-.rank .shd{position:sticky;top:-12px;z-index:2;background:var(--bg);padding:10px 0;margin:-10px 0 6px}}
+@media(min-width:1001px){.rank{position:sticky;top:12px;padding-top:12px}
+.rank .shd{position:sticky;top:0;z-index:2;background:var(--bg);padding:10px 0;margin:-10px 0 6px}}
 .rk{display:grid;grid-template-columns:34px minmax(0,230px) minmax(0,1fr) auto;gap:10px;align-items:center;padding:4px 8px;margin-bottom:4px;border-radius:10px;background:linear-gradient(90deg,color-mix(in srgb,var(--c) 10%,transparent),transparent 40%);font-size:15px}
 .rk:first-child{background:linear-gradient(90deg,color-mix(in srgb,var(--c) 22%,transparent),transparent 55%)}
 .rk .nm{font-weight:600}
@@ -461,7 +461,7 @@ function calc(){
  // dropdowns: total raid damage if this seat were each class
  const RT=l=>state(l).act.reduce((a,x)=>a+x,0);
  seats.forEach((cur,i)=>{const sel=$('s'+i);const rows=[...sel.options].map(op=>{const l=seats.slice();l[i]=op.value;const t=RT(l),dd=t-all;op.textContent=`${K[op.value].n} · ${K[op.value].sp} — raid ${fv(t)}${op.value===cur?' (now)':` (${dd>=0?'+':''}${fv(dd)})`}`;return [t,op]});rows.sort((a,b)=>b[0]-a[0]).forEach(r=>sel.appendChild(r[1]));sel.value=cur});
- $('tOwn').textContent=fv(unb);$('tAll').textContent=fv(all);$('hTot').textContent=fv(all);$('rTot').textContent=fv(all);$('rTotL').textContent=unit==='dps'?'Raid DPS':'Raid score';$('hLbl').textContent=unit==='dps'?'Total raid DPS':'Total raid damage (score)';
+ $('tOwn').textContent=fv(unb);$('tAll').textContent=fv(all);$('hTot').textContent=fv(all);$('rTot').textContent=fv(all);pinRank();$('rTotL').textContent=unit==='dps'?'Raid DPS':'Raid score';$('hLbl').textContent=unit==='dps'?'Total raid DPS':'Total raid damage (score)';
  $('hSub').textContent=`without any buffs ${fv(unb)} · buffs add ${fv(all-unb)} (+${Math.round((all-unb)/unb*100)}% in all) · ${fv(st.sup)} of it from tanks and healers`;
  $('nM').textContent=cnt.M;$('nC').textContent=cnt.C;$('nH').textContent=cnt.H;
  // each class: worth of its 1st player in this raid, and of the next one
@@ -498,6 +498,9 @@ function bestRaid(n){const ids=Object.keys(K),cap=classCap(n),cls=id=>K[id].n;le
   while(imp){imp=false;for(let i=0;i<n;i++)for(const id of ids){if(id===l[i])continue;const c=l.slice();c[i]=id;if(over(c))continue;const ct=raidTotal(c);if(ct>t+1e-9){l=c;t=ct;imp=true}}}
   if(t>bestT){bestT=t;bestL=l}}
  const order=ids;return bestL.sort((a,b)=>order.indexOf(a)-order.indexOf(b))}
+// the spec list follows the scroll with no scrollbar of its own: when it's taller than the window it sticks by its bottom edge, and its header (with the raid total) stays at the top
+function pinRank(){const r=document.querySelector('.rank');if(r)r.style.top=Math.min(12,innerHeight-r.offsetHeight-12)+'px'}
+addEventListener('resize',pinRank);
 const T=(n,p)=>{try{window.gtag&&gtag('event',n,p||{})}catch(e){}};
 document.querySelector('.qlog')?.addEventListener('submit',()=>T('log_from_home'));
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
