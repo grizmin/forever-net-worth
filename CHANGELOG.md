@@ -24,6 +24,7 @@ The current version is in the `VERSION` file.
 - Server: the file check no longer accepts folders next to `public/` whose names start with `public`.
 
 ### Added
+- Log checker: "Compare with 50th / 75th / 95th percentile" button. Shows each DPS player's spec numbers for that raid (the calculator's Warcraft Logs data, read from its page) and where the player lands between them; below 50th or above 95th is shown as such, not extrapolated.
 - "Show the math": click a spec row, then the small button, to see every step from the Warcraft Logs number to the worth shown (unbuffed DPS, buffs received and who gives them, buffs given).
 - Spec bars show each buff as its own segment (lighter/darker shade of the class color); hover a segment for its value, click a row for the full breakdown with DPS and share.
 - Link preview image (og.png) shows the current page with the Top 10 and Rainbow lists, the spec list, tanks & healers and DPS seats (20-man).
