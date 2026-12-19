@@ -522,14 +522,8 @@ function calc(){
  const cls=(l,id,sk)=>{const s2=state(l,sk);return l.reduce((a,x,j)=>x===id?a.concat(s2.out[j]):a,[])};
  const ev=(bs,id)=>{const l=[...bs,id],before=cls(bs,id,-1),after=cls(l,id,bs.length),nb=new Set(before.filter(z=>z[1]>0).map(z=>z[0]));return {own:state(l).act[bs.length],b:tot(after)-tot(before),why:after.filter(z=>z[1]>0&&!nb.has(z[0])).map(z=>z[0]).join(', ')}};
  // in your raid: what its players actually do here (own DPS + buffs credited to them, as on their seat cards), per player
- // A buff only one player needs to give is shared here between everyone in the DPS seats who could give it, so every Mage row shows Arcane Brilliance (seat cards keep the exact credit).
- const SHARE={'Arcane Brilliance':0,'Battle Shout':0,'Sunder Armor':0,'Faerie Fire':0,'Mark of the Wild':0,'Strength of Earth':0,'Trueshot Aura':1,'Leader of the Pack':1,'Moonkin aura':1};
- const can=(n,j)=>SHARE[n]?seats.filter(s=>s===seats[j]):seats.filter(s=>(K[s].cl||s)===(K[seats[j]].cl||seats[j]));
- const real=id=>{const ix=seats.map((s,i)=>s===id?i:-1).filter(i=>i>=0),own=ix.reduce((a,i)=>a+st.act[i],0)/ix.length,cl=K[id].cl||id,got={};
-  seats.forEach((s,j)=>b[j].forEach(([n,v])=>{if(!(v>0))return;
-   if(n in SHARE){const who=can(n,j);if(who.includes(id))got[n]=(got[n]||0)+v*who.filter(x=>x===id).length/who.length/ix.length+0;return}
-   if(s===id)got[n]=(got[n]||0)+v/ix.length}));
-  const bv=Object.values(got).reduce((a,x)=>a+x,0),why=Object.keys(got).map(n=>{const j=seats.findIndex((s,k)=>b[k].some(z=>z[0]===n&&z[1]>0)),c=n in SHARE?can(n,j).length:1;return c>1?`${n} (shared by ${c})`:n}).join(', ');return {own,b:bv,why}};
+ const real=id=>{const ix=seats.map((s,i)=>s===id?i:-1).filter(i=>i>=0),own=ix.reduce((a,i)=>a+st.act[i],0)/ix.length,bv=ix.reduce((a,i)=>a+tot(b[i]),0)/ix.length,
+  why=[...new Set(ix.flatMap(i=>b[i].filter(z=>z[1]>0).map(z=>z[0])))].join(', ');return {own,b:bv,why}};
  const nx=Object.entries(K).map(([id,x])=>{const cnt=seats.filter(s=>s===id).length,f=cnt?real(id):ev(seats.filter(s=>s!==id),id),n=ev(seats,id);return {id,x,f,n,cnt}}).sort((a,c)=>c.f.b+c.f.own-a.f.b-a.f.own);
  const mx=Math.max(...nx.map(z=>z.f.own+z.f.b));
  const row=z=>`<div class="rk${z.cnt?' in':' out'}" style="--c:${z.x.c}">${em(z.id,34)}<span class="nm">${z.cnt?`<em class="cnt">${z.cnt}×</em>`:''}${z.x.n} · ${z.x.sp}<small>${z.f.why||'own DPS only'}${z.cnt?` · next ${fs(z.n.own+z.n.b)}`:''}</small></span><div class="t"><i class="o" style="width:${z.f.own/mx*100}%"></i><i class="b" style="width:${z.f.b>0?`max(3px,${z.f.b/mx*100}%)`:0}"></i></div><b>${fs(z.f.own+z.f.b)}</b></div>`,inR=nx.filter(z=>z.cnt),outR=nx.filter(z=>!z.cnt);
