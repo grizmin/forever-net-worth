@@ -523,7 +523,14 @@ function calc(){
  const ev=(bs,id)=>{const l=[...bs,id],before=cls(bs,id,-1),after=cls(l,id,bs.length),nb=new Set(before.filter(z=>z[1]>0).map(z=>z[0]));return {own:state(l).act[bs.length],b:tot(after)-tot(before),why:after.filter(z=>z[1]>0&&!nb.has(z[0])).map(z=>z[0]).join(', ')}};
  // in your raid: what its players actually do here (own DPS + buffs credited to them, as on their seat cards), per player
  const real=id=>{const ix=seats.map((s,i)=>s===id?i:-1).filter(i=>i>=0),own=ix.reduce((a,i)=>a+st.act[i],0)/ix.length,bv=ix.reduce((a,i)=>a+tot(b[i]),0)/ix.length,
-  why=[...new Set(ix.flatMap(i=>b[i].filter(z=>z[1]>0).map(z=>z[0])))].join(', ');return {own,b:bv,why}};
+  mine=new Set(ix.flatMap(i=>b[i].filter(z=>z[1]>0).map(z=>z[0]))),cl=K[id].cl||id;
+  // buffs a player of the same class gives instead: named too, so they don't look missing
+  const mate=[];seats.forEach((s,j)=>{if(s!==id&&(K[s].cl||s)===cl)b[j].forEach(([n,v])=>{if(v>0&&!mine.has(n)&&!mate.some(m=>m[0]===n))mate.push([n,`${n} from the ${K[s].sp} ${K[s].n}`])})});
+  // ...or a tank or healer of the class
+  const bc={'Battle Shout':'war','Sunder Armor':'war','Arcane Brilliance':'mag','Mark of the Wild':'fer','Faerie Fire':'fer','Leader of the Pack':'fer','Moonkin aura':'fer','Windfury Totem':'sha','Grace of Air':'sha','Strength of Earth':'sha','Curse of the Elements':'wl','Curse of Recklessness':'wl','Blessing of Might':'pal','Blessing of Kings':'pal','Trueshot Aura':'hun'};
+  const sp=SUPS.find(z=>z[1]===cl&&sup[z[0]]>0);
+  if(sp)for(const [n,p] of Object.entries(st.pv))if(p===-2&&bc[n]===cl&&!mine.has(n)&&!mate.some(m=>m[0]===n))mate.push([n,`${n} from the ${sp[3]} ${sp[2]}`]);
+  const why=[...mine,...mate.map(m=>m[1])].join(', ');return {own,b:bv,why}};
  const nx=Object.entries(K).map(([id,x])=>{const cnt=seats.filter(s=>s===id).length,f=cnt?real(id):ev(seats.filter(s=>s!==id),id),n=ev(seats,id);return {id,x,f,n,cnt}}).sort((a,c)=>c.f.b+c.f.own-a.f.b-a.f.own);
  const mx=Math.max(...nx.map(z=>z.f.own+z.f.b));
  const row=z=>`<div class="rk${z.cnt?' in':' out'}" style="--c:${z.x.c}">${em(z.id,34)}<span class="nm">${z.cnt?`<em class="cnt">${z.cnt}×</em>`:''}${z.x.n} · ${z.x.sp}<small>${z.f.why||'own DPS only'}${z.cnt?` · next ${fs(z.n.own+z.n.b)}`:''}</small></span><div class="t"><i class="o" style="width:${z.f.own/mx*100}%"></i><i class="b" style="width:${z.f.b>0?`max(3px,${z.f.b/mx*100}%)`:0}"></i></div><b>${fs(z.f.own+z.f.b)}</b></div>`,inR=nx.filter(z=>z.cnt),outR=nx.filter(z=>!z.cnt);
