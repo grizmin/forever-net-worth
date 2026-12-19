@@ -8,6 +8,7 @@ The current version is in the `VERSION` file.
 
 
 ### Fixed
+- Calculator: a player's own DPS now leaves out what other players' buffs added (as `docs/model.md` and the log checker define it). Before, buffs were counted twice, on the player who got them and on the one who gave them, so the cards added up to more than the raid total (Hyjal default: 11,163 vs 9,699). Raid totals are unchanged; melee who receive many buffs show lower own DPS.
 - Spec rows: every player of a spec who gives buffs gets a row (e.g. 2nd Enhancement Shaman with Grace of Air, 2nd Warlock with Curse of Recklessness), so no buff is missing from the chart.
 - "In your raid" spec rows show the first player of each spec (as on its seat card), not the average, so a 2nd or 3rd Druid no longer seems to shrink the Druid buffs.
 - Spec list, "In your raid": each spec shows what its players actually give (same as their seat cards), so buffs a 2nd player of the class would also give (e.g. Arcane Brilliance with two Mages) are no longer hidden; small buff parts get a visible bar.
@@ -23,6 +24,7 @@ The current version is in the `VERSION` file.
 - Server: the file check no longer accepts folders next to `public/` whose names start with `public`.
 
 ### Added
+- "Show the math": click a spec row, then the small button, to see every step from the Warcraft Logs number to the worth shown (unbuffed DPS, buffs received and who gives them, buffs given).
 - Spec bars show each buff as its own segment (lighter/darker shade of the class color); hover a segment for its value, click a row for the full breakdown with DPS and share.
 - Link preview image (og.png) shows the current page with the Top 10 and Rainbow lists, the spec list, tanks & healers and DPS seats (20-man).
 - Calculator: the spec list (step 2) is split into "In your raid" (with a 2× style count) and "Not in your raid" (dimmed: what one would be worth if you swapped it in).

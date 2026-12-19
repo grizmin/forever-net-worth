@@ -151,6 +151,10 @@ a{color:var(--acc)}
 .rk{cursor:pointer}.rk:hover{background:linear-gradient(90deg,color-mix(in srgb,var(--c) 18%,transparent),transparent 60%)}
 .rk .bd{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:var(--mute);padding:2px 0 4px 46px}
 .rk .bd b{color:var(--ink);font-size:13px;min-width:0}.rk .bd em{font-style:normal;opacity:.7}
+.rk .mth{margin-left:auto;min-height:24px;padding:0 10px;font-size:12px;border-radius:6px;background:transparent;border:1px solid var(--line);color:var(--mute);cursor:pointer}.rk .mth:hover{color:var(--ink);border-color:var(--c)}
+.rk .mt{grid-column:1/-1;margin:4px 0 2px 46px;padding:10px 14px 10px 30px;border-left:2px solid var(--c);background:rgba(255,255,255,.03);border-radius:0 8px 8px 0;font-size:13px;line-height:1.5;color:var(--mute);cursor:auto}
+.rk .mt li{margin-bottom:4px}.rk .mt b{color:var(--ink);font-size:13px;min-width:0}
+.rk .mtn{grid-column:1/-1;margin:0 0 6px 46px;font-size:12px;color:var(--mute);cursor:auto}
 .sw{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px}.sw.o{background:rgba(232,239,234,.28)}.sw.b{background:var(--c)}
 .rk b{text-align:right;font-size:16px;white-space:nowrap;min-width:64px}
 .rk small{display:block;color:var(--mute);font-size:12px;font-weight:400;line-height:1.3}
@@ -480,6 +484,27 @@ const cf=(b,r)=>CO[b][r]||0;
 // a fully buffed player: every buff once. Moonkin aura and Faerie Fire are left out because they don't stack with Leader of the Pack and Curse of Recklessness
 const full=r=>Object.keys(CO).filter(b=>b!=='Moonkin aura'&&b!=='Faerie Fire').reduce((a,b)=>a*(1+cf(b,r)),1); // Moonkin aura = the same +3% crit as Leader of the Pack, they don't stack
 const base=id=>K[id].own/full(K[id].r);
+// "Show the math" for seat i: every step from the Warcraft Logs number to the worth shown, for anyone who wants to check it
+const BCLS={'Battle Shout':'war','Sunder Armor':'war','Arcane Brilliance':'mag','Mark of the Wild':'fer','Faerie Fire':'fer','Leader of the Pack':'fer','Moonkin aura':'fer','Windfury Totem':'sha','Grace of Air':'sha','Strength of Earth':'sha','Curse of the Elements':'wl','Curse of Recklessness':'wl','Blessing of Might':'pal','Blessing of Kings':'pal','Trueshot Aura':'hun'};
+const BN=b=>b==='Blessing of Might'?'1st Paladin (Might on melee, Kings on others)':b==='Blessing of Kings'?'2nd Paladin (Kings on melee)':b;
+const pc=c=>(c*100).toFixed(c<.01?1:1).replace(/\.0$/,'')+'%';
+function mathHTML(i){const st=state(seats),id=seats[i],x=K[id],r=x.r,RN={M:'melee',C:'caster',H:'Hunter'}[r];
+ const who=b=>{const p=st.pv[b];if(p>=0)return `${K[seats[p]].n} · ${K[seats[p]].sp}`;const cn=K[BCLS[b]]?.n,z=SUPS.find(z=>z[2]===cn&&sup[z[0]]>0);return z?`${z[3]} ${z[2]}`:'a tank or healer'};
+ const allB=Object.keys(CO).filter(b=>b!=='Moonkin aura'&&b!=='Faerie Fire'&&cf(b,r)>0);
+ const got=Object.keys(st.pv).filter(b=>b in CO&&cf(b,r)>0),L=got.reduce((a,b)=>a+Math.log1p(cf(b,r)),0),prod=Math.exp(L),bp=st.act[i]*(1-1/prod);
+ const rec=got.filter(b=>st.pv[b]!==i).map(b=>[b,bp*Math.log1p(cf(b,r))/L]),self=got.filter(b=>st.pv[b]===i);
+ const giv=st.out[i].filter(z=>z[1]>0),reach=b=>seats.filter((s,j)=>j!==i&&cf(b,K[s].r)>0).length;
+ const P=x.own,U=base(id),gT=giv.reduce((a,z)=>a+z[1],0);
+ return `<ol class="mt">
+ <li><b>Starting number:</b> ${x.n} · ${x.sp}, ${pct}th percentile, ${RAID[size].n}, ${src==='boss'?'damage to bosses only':'all damage'}: <b>${fs(P)}</b> (Warcraft Logs statistics).</li>
+ <li><b>Without any buffs:</b> those logged raids already had every buff, so divide by all ${RN} buffs once (${allB.map(b=>`${BN(b)} +${pc(cf(b,r))}`).join(' × ')} = ×${full(r).toFixed(3)}): ${fs(P)} ÷ ${full(r).toFixed(3)} = <b>${fs(U)}</b>.</li>
+ <li><b>In this raid it gets:</b> ${got.length?got.map(b=>`${BN(b)} +${pc(cf(b,r))}`).join(' × ')+` = ×${prod.toFixed(3)}`:'no buffs'}: ${fs(U)} × ${prod.toFixed(3)} = <b>${fs(st.act[i])}</b> on the damage meter.</li>
+ ${rec.length?`<li><b>Damage other players caused:</b> ${fs(st.act[i])} × (1 − 1/${prod.toFixed(3)}) = ${fs(rec.reduce((a,z)=>a+z[1],0))}, split between the buffs by ln(1 + bonus) so the parts add up exactly: ${rec.map(([b,v])=>`${BN(b)} ${fs(v)} → ${who(b)}`).join('; ')}.</li>`:''}
+ <li><b>Own DPS</b> = meter − damage other players caused = <b>${fs(st.own[i])}</b>${self.length?` (its own ${self.map(BN).join(', ')} stays with it)`:''}.</li>
+ ${giv.length?`<li><b>Damage its buffs add to others</b> (same split, summed over everyone it reaches): ${giv.map(([b,v])=>`${BN(b)} ${b in CO?`(${['M','H','C'].filter(q=>cf(b,q)>0).map(q=>`+${pc(cf(b,q))} ${ {M:'melee',H:'Hunters',C:'casters'}[q]}`).join(', ')}; reaches ${reach(b)} other DPS players)`:''} <b>+${fs(v)}</b>`).join('; ')}.</li>`:''}
+ <li><b>Worth</b> = ${fs(st.own[i])}${gT>0?` + ${fs(gT)}`:''} = <b>${fs(st.own[i]+gT)}</b>. Every player's worth plus the tanks' and healers' buffs adds up to the raid total, ${fs(st.act.reduce((a,v)=>a+v,0))}.</li>
+ </ol><p class="mtn">Buff values and where each comes from: the table under "How it's calculated", and <a href="https://github.com/grizmin/forever-net-worth/blob/master/docs/model.md" target="_blank" rel="noopener">docs/model.md</a>.</p>`}
+const rkMath=new Set();
 // who provides which buff: index of the DPS seat, or -2 for tanks and healers
 function assign(list){
  const tW=sup.wT>0,tD=sup.dT>0,dH=sup.dH>0,tP=(sup.pT||0)+(sup.pH||0),rS=sup.sH||0,pv={};
@@ -508,11 +533,13 @@ function state(list,skip=-1){
  const out=list.map(()=>[]);let sup=0;
  // buffs multiply: the buff part of a seat is act*(1-1/prod(1+c)); split it between buffs by ln(1+c) so shares add up exactly
  const Ls=list.map(id=>Object.keys(pv).reduce((a,b)=>a+Math.log1p(cf(b,K[id].r)),0)),bp=act.map((a,i)=>Ls[i]>0?a*(1-Math.exp(-Ls[i])):0);
- for(const [b,p] of Object.entries(pv)){let v=list.reduce((a,id,i)=>{if(i===p||i===skip||!(Ls[i]>0))return a;return a+bp[i]*Math.log1p(cf(b,K[id].r))/Ls[i]},0);
+ const rec=list.map(()=>0);
+ for(const [b,p] of Object.entries(pv)){let v=list.reduce((a,id,i)=>{if(i===p||i===skip||!(Ls[i]>0))return a;const x=bp[i]*Math.log1p(cf(b,K[id].r))/Ls[i];rec[i]+=x;return a+x},0);
   // Recklessness replaces Faerie Fire (they don't stack): most of its armor would be there anyway, so that part stays with the Druid
   if(b==='Curse of Recklessness'&&pv.ffBy!=null){const ff=v*Math.log1p(CO['Faerie Fire'].M)/Math.log1p(CO['Curse of Recklessness'].M);v-=ff;if(pv.ffBy>=0&&pv.ffBy!==skip)out[pv.ffBy].push(['Faerie Fire',ff]);else sup+=ff}
   if(p>=0)out[p].push([b,v]);else sup+=v}
- return {pv,act,out,sup};
+ // own = meter DPS minus what other players' buffs added to it; own + buffs given, summed over the raid (plus tanks and healers), is the raid total
+ return {pv,act,out,sup,rec,own:act.map((a,i)=>a-rec[i])};
 }
 const tot=b=>b.reduce((a,x)=>a+x[1],0);
 function calc(){
@@ -520,7 +547,7 @@ function calc(){
  document.querySelectorAll('[data-s]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.s===size));document.querySelectorAll('[data-u]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.u===unit));document.querySelectorAll('[data-q]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.q===pct));
  const st=state(seats),b=st.out;
  let all=0,unb=0,dps=0;const cnt={M:0,C:0,H:0};
- seats.forEach((id,i)=>{const x=K[id],bv=tot(b[i]),a=st.act[i];all+=a;unb+=base(id);dps+=bv;cnt[x.r]++;
+ seats.forEach((id,i)=>{const x=K[id],bv=tot(b[i]),a=st.own[i];all+=st.act[i];unb+=base(id);dps+=bv;cnt[x.r]++;
   const el=$('st'+i);el.style.setProperty('--c',x.c);$('s'+i).value=id;$('s'+i).style.color=OC(id);$('e'+i).innerHTML=em(id,32);
   $('d'+i).innerHTML=bv>0?`${fv(a)} + buffs ${fv(bv)} = <b>${fv(a+bv)}</b>`:`<b>${fv(a)}</b>`});
  // dropdowns: total raid damage if this seat were each class
@@ -532,16 +559,16 @@ function calc(){
  // each class: worth of its 1st player in this raid, and of the next one
  const cls=(l,id,sk)=>{const s2=state(l,sk);return l.reduce((a,x,j)=>x===id?a.concat(s2.out[j]):a,[])};
  const ev=(bs,id)=>{const l=[...bs,id],before=cls(bs,id,-1),after=cls(l,id,bs.length),nb=new Set(before.filter(z=>z[1]>0).map(z=>z[0]));const pm={};after.forEach(([n,v])=>pm[n]=(pm[n]||0)+v);before.forEach(([n,v])=>pm[n]=(pm[n]||0)-v);
-  return {own:state(l).act[bs.length],b:tot(after)-tot(before),why:after.filter(z=>z[1]>0&&!nb.has(z[0])).map(z=>z[0]).join(', '),parts:Object.entries(pm).filter(z=>z[1]>.005).sort((x,y)=>y[1]-x[1])}};
+  return {own:state(l).own[bs.length],b:tot(after)-tot(before),why:after.filter(z=>z[1]>0&&!nb.has(z[0])).map(z=>z[0]).join(', '),parts:Object.entries(pm).filter(z=>z[1]>.005).sort((x,y)=>y[1]-x[1])}};
  // in your raid: what its first player actually does here (own DPS + buffs credited to it, as on its seat card)
- const real=(id,i=seats.indexOf(id))=>{const ix=[i],own=st.act[i],bv=tot(b[i]),
+ const real=(id,i=seats.indexOf(id))=>{const ix=[i],own=st.own[i],bv=tot(b[i]),
   why=[...new Set(ix.flatMap(i=>b[i].filter(z=>z[1]>0).map(z=>z[0])))].join(', '),parts=b[i].filter(z=>z[1]>0).sort((x,y)=>y[1]-x[1]);return {own,b:bv,why,parts}};
  // every player of a spec who gives buffs gets a row (2 Shamans: Windfury, then Grace of Air); the others are what "next" shows
  const nx=Object.entries(K).flatMap(([id,x])=>{const cnt=seats.filter(s=>s===id).length,n=ev(seats,id);if(!cnt)return [{id,x,f:ev(seats,id),n,cnt}];
   const ix=seats.map((s,i)=>s===id?i:-1).filter(i=>i>=0),giv=ix.filter((i,k)=>k===0||tot(b[i])>0);
-  return giv.map((i,k)=>({id,x,f:real(id,i),n,cnt:k?0:cnt,nth:giv.length>1?ix.indexOf(i)+1:0,inr:1}))}).sort((a,c)=>c.f.b+c.f.own-a.f.b-a.f.own);
+  return giv.map((i,k)=>({id,x,f:real(id,i),n,cnt:k?0:cnt,nth:giv.length>1?ix.indexOf(i)+1:0,inr:1,i}))}).sort((a,c)=>c.f.b+c.f.own-a.f.b-a.f.own);
  const mx=Math.max(...nx.map(z=>z.f.own+z.f.b));
- const row=z=>`<div class="rk${z.inr?' in':' out'}${rkOpen.has(z.id+(z.nth||''))?' open':''}" data-rk="${z.id+(z.nth||'')}" title="Click for the breakdown" style="--c:${z.x.c}">${em(z.id,34)}<span class="nm">${z.cnt?`<em class="cnt">${z.cnt}×</em>`:''}${z.x.n} · ${z.x.sp}${z.nth?` <span class="nth">${z.nth}${['','st','nd','rd'][z.nth]||'th'}</span>`:''}<small>${z.f.why||'own DPS only'}${z.cnt?` · next ${fs(z.n.own+z.n.b)}`:''}</small></span><div class="t"><i class="o" style="width:${z.f.own/mx*100}%" title="Own DPS: ${fs(z.f.own)}"></i>${(z.f.parts||[]).map(([n,v],k)=>`<i class="b s${k%3}" style="width:max(3px,${v/mx*100}%)" title="${n}: +${fs(v)}"></i>`).join('')}</div><b>${fs(z.f.own+z.f.b)}</b>${rkOpen.has(z.id+(z.nth||''))?`<div class="bd"><span><i class="sw o"></i>Own DPS <b>${fs(z.f.own)}</b></span>${(z.f.parts||[]).map(([n,v],k)=>`<span><i class="sw b s${k%3}"></i>${n} <b>+${fs(v)}</b> <em>${Math.round(v/(z.f.own+z.f.b)*100)}%</em></span>`).join('')}</div>`:''}</div>`,inR=nx.filter(z=>z.inr),outR=nx.filter(z=>!z.inr);
+ const row=z=>`<div class="rk${z.inr?' in':' out'}${rkOpen.has(z.id+(z.nth||''))?' open':''}" data-rk="${z.id+(z.nth||'')}" title="Click for the breakdown" style="--c:${z.x.c}">${em(z.id,34)}<span class="nm">${z.cnt?`<em class="cnt">${z.cnt}×</em>`:''}${z.x.n} · ${z.x.sp}${z.nth?` <span class="nth">${z.nth}${['','st','nd','rd'][z.nth]||'th'}</span>`:''}<small>${z.f.why||'own DPS only'}${z.cnt?` · next ${fs(z.n.own+z.n.b)}`:''}</small></span><div class="t"><i class="o" style="width:${z.f.own/mx*100}%" title="Own DPS: ${fs(z.f.own)}"></i>${(z.f.parts||[]).map(([n,v],k)=>`<i class="b s${k%3}" style="width:max(3px,${v/mx*100}%)" title="${n}: +${fs(v)}"></i>`).join('')}</div><b>${fs(z.f.own+z.f.b)}</b>${rkOpen.has(z.id+(z.nth||''))?`<div class="bd"><span><i class="sw o"></i>Own DPS <b>${fs(z.f.own)}</b></span>${(z.f.parts||[]).map(([n,v],k)=>`<span><i class="sw b s${k%3}"></i>${n} <b>+${fs(v)}</b> <em>${Math.round(v/(z.f.own+z.f.b)*100)}%</em></span>`).join('')}${z.inr?`<button type="button" class="mth" data-m="${z.i}" aria-expanded="${rkMath.has(z.i)}">${rkMath.has(z.i)?'Hide the math':'Show the math'}</button>`:''}</div>${z.inr&&rkMath.has(z.i)?mathHTML(z.i):''}`:''}</div>`,inR=nx.filter(z=>z.inr),outR=nx.filter(z=>!z.inr);
  $('rank').innerHTML=`<h3 class="rkh">In your raid <span>worth of the first of each, and of the next one</span></h3>${inR.map(row).join('')}${outR.length?`<h3 class="rkh">Not in your raid <span>worth if you swap one in</span></h3>${outR.map(row).join('')}`:''}`;
  // cards
  const has=id=>seats.filter(s=>(K[s].cl||s)===id).length;
@@ -590,7 +617,7 @@ function bestRaid(n){const ids=Object.keys(K),cap=classCap(n),cls=id=>K[id].n;le
  topRaids.sort((a,b)=>b.t-a.t);for(let i=topRaids.length-1;topRaids.length>10&&i>=0;i--)if(!topTags[key(topRaids[i].l)])topRaids.splice(i,1);topPick=topRaids.find(r=>key(r.l)===key(picks[0][1][1]));
  return topPick.l.slice()}
 // the spec list follows the scroll with no scrollbar of its own: when it's taller than the window it sticks by its bottom edge, and its header (with the raid total) stays at the top
-$('rank').addEventListener('click',e=>{const r=e.target.closest('[data-rk]');if(!r||e.target.closest('button,a'))return;const k=r.dataset.rk;rkOpen.has(k)?rkOpen.delete(k):rkOpen.add(k);calc()});
+$('rank').addEventListener('click',e=>{const m=e.target.closest('[data-m]');if(m){const k=+m.dataset.m;rkMath.has(k)?rkMath.delete(k):rkMath.add(k);calc();return}if(e.target.closest('.mt,.mtn'))return;const r=e.target.closest('[data-rk]');if(!r||e.target.closest('button,a'))return;const k=r.dataset.rk;rkOpen.has(k)?rkOpen.delete(k):rkOpen.add(k);calc()});
 function pinRank(){const r=document.querySelector('.rank');if(r)r.style.top=Math.min(12,innerHeight-r.offsetHeight-12)+'px'}
 addEventListener('resize',pinRank);
 const T=(n,p)=>{try{window.gtag&&gtag('event',n,p||{})}catch(e){}};
