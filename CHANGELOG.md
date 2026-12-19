@@ -6,6 +6,7 @@ The current version is in the `VERSION` file.
 
 ## [Unreleased]
 
+
 ### Fixed
 - GitHub button lines up with the page content on wide screens.
 - Tests: `npm run test:update` no longer empties the totals snapshot.
@@ -30,6 +31,7 @@ The current version is in the `VERSION` file.
 - `docs/model.md`: the reasoning behind every number.
 
 ### Changed
+- Calculator: shorter intro under the title, with the date range of the DPS data; the Score note sits next to the Score switch.
 - Search: page titles and descriptions say what the site is for (WoW Forever class DPS and buff value), structured data (WebSite, WebApplication, FAQ), a Common questions section, current sitemap dates, and gzip compression and image caching in the server.
 - Page footer: links to the source on GitHub, bug reports, changelog and license, plus a not-affiliated notice and Warcraft Logs credit. Both pages also get a favicon, a canonical link and a theme color.
 - Link preview image (`og.png`) shows the current page: raid cards, real DPS and the Barrow Deeps default raid.
