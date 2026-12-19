@@ -121,8 +121,8 @@ a{color:var(--acc)}
 .ubar{display:inline-flex;border:1px solid var(--line);border-radius:999px;padding:2px;background:rgba(255,255,255,.03)}
 .ubar button{all:unset;cursor:pointer;font-size:13px;font-weight:600;padding:5px 12px;border-radius:999px;color:var(--mute)}
 .ubar button[aria-pressed="true"]{background:var(--acc);color:#06201a}.ubar button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
-.supbox{margin-bottom:22px;border:1px solid var(--line);border-radius:14px;padding:16px;background:rgba(255,255,255,.02)}
-.sgh{font-size:13px;text-transform:uppercase;letter-spacing:.08em;color:var(--mute);margin:12px 0 6px;font-family:Inter,system-ui,sans-serif}.sgh:first-child{margin-top:4px}
+.supbox{margin-bottom:18px;border:1px solid var(--line);border-radius:14px;padding:12px 14px;background:rgba(255,255,255,.02)}
+.sgh{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--mute);margin:8px 0 4px;font-family:Inter,system-ui,sans-serif}.sgh:first-child{margin-top:4px}
 @media(min-width:1001px){.hero{padding-top:40px}}
 .shr{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;margin-top:10px}
 .shr button{display:inline-flex;align-items:center;gap:7px;min-height:36px;padding:0 12px;border-radius:10px;font-size:14px;background:rgba(255,255,255,.05);color:#e8efea;border:1px solid var(--line);cursor:pointer}
@@ -159,9 +159,15 @@ a{color:var(--acc)}
 .st select{width:100%;text-overflow:ellipsis;background:#0f1917;color-scheme:dark;font-weight:600;min-height:40px;font-size:15px;padding:0 8px}
 .st div.v{grid-column:1/-1;font-size:13px;color:var(--mute)}
 .st div.v b{color:var(--ink);font-size:15px}
-.sp{display:grid;grid-template-columns:32px minmax(0,1fr) auto;gap:0 8px;align-items:center;background:linear-gradient(160deg,var(--card2),var(--card));border:1px solid var(--line);border-left:4px solid var(--c);border-radius:10px;padding:6px 8px}
+.sp{display:grid;grid-template-columns:26px minmax(0,1fr) auto;gap:0 8px;align-items:center;background:linear-gradient(160deg,var(--card2),var(--card));border:1px solid var(--line);border-left:3px solid var(--c);border-radius:9px;padding:4px 6px 4px 8px}
+.sp .mid{min-width:0}
+#sup{display:grid;grid-template-columns:2fr 3fr;gap:0 16px}
+.sgrp{min-width:0}
+.sg3{grid-template-columns:repeat(auto-fill,minmax(min(100%,180px),1fr));gap:6px}
+@media(max-width:700px){#sup{grid-template-columns:1fr}}
+.sp .stp{gap:2px}.sp .stp button{min-width:28px;min-height:28px;font-size:16px}.sp .stp b{font-size:15px}
 .sg2{grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr))}
-.sp .nm{font-weight:600;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.sp .ds{grid-column:1/-1;font-size:12px;color:var(--mute);line-height:1.3;margin-top:2px}.sp.z{opacity:.7}.sp .xb{grid-column:1/-1;font-size:12px;color:var(--ink);opacity:.8;line-height:1.35;margin-top:3px;padding-top:3px;border-top:1px solid var(--line)}.sp .xb i{color:var(--mute);font-style:normal}
+.sp .nm{font-weight:600;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.sp .ds{font-size:11.5px;color:var(--mute);line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.sp.z{opacity:.7}.sp .xb{grid-column:1/-1;font-size:12px;color:var(--ink);opacity:.8;line-height:1.35;margin-top:3px;padding-top:3px;border-top:1px solid var(--line)}.sp .xb i{color:var(--mute);font-style:normal}
 .stp{display:flex;align-items:center;gap:6px}.stp button{min-width:36px;min-height:36px;padding:0;font-size:18px;line-height:1}.stp button:disabled{opacity:.35;cursor:default}.stp b{min-width:16px;text-align:center;font-size:16px}
 .best{border-color:var(--acc)!important;color:var(--acc)!important;font-weight:700}
 .topd summary{cursor:pointer;display:flex;align-items:center;gap:12px;min-height:56px;padding:10px 18px;border:1px solid var(--acc);border-radius:12px;font-size:17px;font-weight:700;color:#06201a;background:linear-gradient(135deg,var(--acc),color-mix(in srgb,var(--acc) 70%,var(--gold)));box-shadow:0 4px 18px color-mix(in srgb,var(--acc) 30%,transparent);list-style:none;transition:filter .15s,box-shadow .15s}
@@ -200,12 +206,12 @@ a{color:var(--acc)}
 @media(max-width:640px){.tops li{grid-template-columns:22px 56px minmax(0,1fr) auto}.tops .d{display:none}}
 .tot{display:flex;gap:6px 22px;flex-wrap:wrap;align-items:baseline;margin:10px 0 0;font-size:16px;color:var(--mute)}
 .tot b{font-size:24px;color:var(--ink)}
+#bSupD.sm{min-height:30px;padding:0 12px;font-size:13px}
 </style>
 <section class="seats">
 <div class="supbox">
 <h2><span class="num">3</span>Tanks &amp; healers <span class="note" id="supCnt" style="font-family:inherit;font-size:15px;letter-spacing:0"></span></h2>
-<p class="note" style="margin:0 0 8px">Set these first: they take raid seats and bring buffs, so they change which DPS specs are worth most. At least 1 tank and 2 healers; each one you add takes a DPS seat.</p>
-<div class="bar" style="margin:0 0 4px"><button type="button" id="bSupD" title="What most ranked boss kills bring">Most common setup</button></div>
+<p class="note" style="margin:0 0 4px;display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center"><span>Set these first: they take DPS seats and bring buffs. At least 1 tank and 2 healers. Hover a card for its other buffs.</span><button type="button" id="bSupD" class="sm" title="What most ranked boss kills bring">Most common setup</button></p>
 <div id="sup"></div>
 </div>
 <h2><span class="num">4</span>Pick the DPS seats</h2>
@@ -427,8 +433,8 @@ const TANKS=['wT','dT','pT'],HEALS=['pH','sH','dH','prH'],grp=g=>g.reduce((a,k)=
 const canDown=k=>(sup[k]||0)>0&&!(TANKS.includes(k)&&grp(TANKS)<=1)&&!(HEALS.includes(k)&&grp(HEALS)<=2);
 const fit=()=>{const n=nD();seats=seats.length>=n?seats.slice(0,n):seats.concat(Array.from({length:n-seats.length},(_,i)=>P.bal[(seats.length+i)%P.bal.length]))};
 function renderSup(){const tk=grp(TANKS),hl=grp(HEALS),full=nD()<=1;$('supCnt').textContent=`· ${tk} tank${tk>1?'s':''}, ${hl} healers · ${nD()} DPS seats`;
- const card=([k,id,n,role,d,x])=>`<div class="sp${sup[k]>0?'':' z'}" style="--c:${K[id].c}">${em(id,32)}<div class="nm">${n} · ${role}</div><div class="stp"><button type="button" data-sk="${k}" data-sd="-1" aria-label="One less ${n} ${role}"${canDown(k)?'':' disabled'}>−</button><b>${sup[k]||0}</b><button type="button" data-sk="${k}" data-sd="1" aria-label="One more ${n} ${role}"${full?' disabled':''}>+</button></div><div class="ds">${d}</div>${x?`<div class="xb">Also: ${x} <i>(no damage counted)</i></div>`:''}</div>`;
- $('sup').innerHTML=[['tank','Tanks'],['healer','Healers']].map(([r,h])=>`<h3 class="sgh">${h}</h3><div class="sg sg2">${SUPS.filter(x=>x[3]===r).map(card).join('')}</div>`).join('')}
+ const card=([k,id,n,role,d,x])=>`<div class="sp${sup[k]>0?'':' z'}" style="--c:${K[id].c}" title="${n} ${role}: ${d}${x?`. Also: ${x} (no damage counted)`:''}">${em(id,26)}<div class="mid"><div class="nm">${n}</div><div class="ds">${d}</div></div><div class="stp"><button type="button" data-sk="${k}" data-sd="-1" aria-label="One less ${n} ${role}"${canDown(k)?'':' disabled'}>−</button><b>${sup[k]||0}</b><button type="button" data-sk="${k}" data-sd="1" aria-label="One more ${n} ${role}"${full?' disabled':''}>+</button></div></div>`;
+ $('sup').innerHTML=[['tank','Tanks'],['healer','Healers']].map(([r,h])=>`<div class="sgrp"><h3 class="sgh">${h}</h3><div class="sg sg3">${SUPS.filter(x=>x[3]===r).map(card).join('')}</div></div>`).join('')}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-sk]');if(!b||b.disabled)return;const k=b.dataset.sk,d=+b.dataset.sd;
  if(d>0?nD()<=1:!canDown(k))return;sup[k]=(sup[k]||0)+d;fit();build();
  const nb=document.querySelector(`[data-sk="${k}"][data-sd="${d}"]`);(nb&&!nb.disabled?nb:document.querySelector(`[data-sk="${k}"][data-sd="${-d}"]`))?.focus()});
