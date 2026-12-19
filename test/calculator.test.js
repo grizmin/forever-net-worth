@@ -156,3 +156,15 @@ test('reference totals in docs/model.md match the page (bosses only, 75th, defau
   const snap = readSnapshot('calculator-totals');
   assert.deepEqual([snap['10-man boss 75th'], snap['20-man boss 75th'], snap['40-man boss 75th']], [m[1], m[2], m[3]]);
 });
+
+test('best raid: at most half the DPS seats from one class in 20- and 40-man', () => {
+  for (const size of [20, 40]) {
+    const sp = { ...C.SUPD[size] };
+    const n = size - Object.values(sp).reduce((a, x) => a + x, 0);
+    C.set(size, Array(n).fill('rog'), sp);
+    const best = C.bestRaid(n), cnt = {};
+    for (const id of best) cnt[C.K[id].n] = (cnt[C.K[id].n] || 0) + 1;
+    assert.equal(best.length, n);
+    for (const [c, k] of Object.entries(cnt)) assert.ok(k <= Math.floor(n / 2), `${size}-man: ${k} ${c} > ${Math.floor(n / 2)}`);
+  }
+});

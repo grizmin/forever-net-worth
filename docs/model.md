@@ -73,7 +73,7 @@ Consequence: specs that depend on buffs (melee, especially Rogues) look weak "un
 
 ### Best raid
 
-Hill-climb: from a few starting raids, swap any seat to any spec while the raid total goes up. No per-class cap yet, so on Onyxia bosses-only it fills up with Warlocks. A cap is an open idea.
+Hill-climb: from a few starting raids, swap any seat to any spec while the raid total goes up. In 20- and 40-man no class may take more than half the DPS seats (rounded down); without that it fills up with one class (Rogues, or Warlocks on Onyxia bosses-only). 10-man has no cap.
 
 ## 4. Buff values
 
@@ -168,7 +168,6 @@ Known limits:
 - The calculator applies armor debuffs to all physical damage; bleeds ignore armor, so armor debuffs are over-credited for bleed-heavy specs (Subtlety Rogue).
 - Curses hit one target; all-damage stats include AoE on adds.
 - Hemorrhage, Judgement of the Crusader and Stormstrike aren't counted.
-- Best raid has no class cap.
 
 ## 9. Checks
 
