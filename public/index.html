@@ -57,6 +57,9 @@ a{color:var(--acc)}
 .top .wrap{position:relative}
 .top h1{font-size:clamp(34px,6vw,58px);color:var(--gold)}
 .top p{margin:10px 0 0;color:#cfdcd5;max-width:74ch}
+.top p.meta{margin-top:6px;font-size:13px;color:#8fa59b}
+.top p.meta a{color:inherit;white-space:nowrap}
+.unote{font-size:13px;color:#8fa59b;margin-left:4px}
 .hero{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 18px;margin-top:20px}
 .hero span{font-size:15px;font-weight:600;width:100%;color:var(--mute);text-transform:none}
 .hero b{font-family:Cinzel,Georgia,serif;font-size:clamp(68px,13vw,132px);line-height:.95;color:var(--acc);text-shadow:0 0 40px rgba(111,224,200,.35)}
@@ -90,12 +93,13 @@ a{color:var(--acc)}
 
 <div class="hd">
 <div class="ti"><h1>Class net worth</h1>
-<p>What each WoW Forever class and spec is worth in a raid: its own DPS plus what its buffs add to everyone else. <b>Score: 100 = an average DPS player</b> (read it like a percent). Net worth = own DPS + what a player's buffs add to everyone else. <a href="#how">How it's calculated</a></p>
+<p>What each WoW Forever spec is really worth in a raid: its own DPS plus what its buffs add to everyone else.</p>
+<p class="meta">DPS data: <a href="https://forever.warcraftlogs.com/zone/statistics/3002">Warcraft Logs</a>, <time datetime="2026-12-18">4–18 Dec 2026</time> · <a href="#how">How it's calculated</a></p>
 <a class="cta" href="/log.html">Parse your own log <span aria-hidden="true">→</span></a></div>
 <div class="hero"><span id="hLbl">Total raid damage</span><b id="hTot"></b><em id="hSub"></em></div>
 </div>
 <div class="ctl">
-<div class="bar" role="group" aria-label="Show numbers as"><button type="button" data-u="score" aria-pressed="false">Score</button><button type="button" data-u="dps" aria-pressed="true">Real DPS</button></div>
+<div class="bar" role="group" aria-label="Show numbers as"><button type="button" data-u="score" aria-pressed="false">Score</button><button type="button" data-u="dps" aria-pressed="true">Real DPS</button><span class="unote">Score 100 = an average DPS player</span></div>
 <div class="raids" id="raids" role="group" aria-label="Raid"></div>
 </div>
 </div></header>
