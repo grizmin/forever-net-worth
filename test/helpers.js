@@ -17,7 +17,7 @@ function loadCalc(opts = {}) {
   let html = fs.readFileSync(path.join(PUB, opts.page || 'index.html'), 'utf8');
   if (opts.gaId) html = html.replaceAll('GA_TAG_ID', opts.gaId);
   const dom = new JSDOM(html, { runScripts: 'dangerously', url: 'http://localhost/', virtualConsole: vc, pretendToBeVisual: true,
-    beforeParse: w => { for (const [k, v] of Object.entries(opts.storage || {})) w.localStorage.setItem(k, v); } });
+    beforeParse: w => { w.NW_SYNC = true; for (const [k, v] of Object.entries(opts.storage || {})) w.localStorage.setItem(k, v); } });
   const { window } = dom;
   return { window, document: window.document, calc: window.NetWorthCalc, errors, click: el => el.dispatchEvent(new window.MouseEvent('click', { bubbles: true })) };
 }

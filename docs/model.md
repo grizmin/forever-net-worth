@@ -71,9 +71,9 @@ Consequence: specs that depend on buffs (melee, especially Rogues) look weak "un
 - Tank/healer providers are seat index −2. They do no DPS but bring buffs, and they get the credit before DPS players of the same class.
 - Healer-only buffs (Fortitude, Wisdom, Mana Spring, Innervate…) are listed as names on the cards and marked "no damage counted".
 
-### Best raid
+### Raid composition
 
-Hill-climb: from a few starting raids, swap any seat to any spec while the raid total goes up. Every raid it looks at is kept; the page lists the 10 best (in 20- and 40-man skipping ones that differ from a better one in only 1–2 seats) and puts in the most varied of them (most classes, then most specs) that is within 5% of the highest total. Raids that close are practically equal, and a mixed raid is closer to what guilds bring. In 20- and 40-man no class may take more than half the DPS seats (rounded down); without that it fills up with one class (Rogues, or Warlocks on Onyxia bosses-only). 10-man has no cap.
+Hill-climb: from a few fixed starting raids, swap any seat to any spec while the raid total goes up. Every raid it looks at is kept. Four compositions are picked from them, each as buttons on the page: **Balanced** (default) = most classes, then most specs, within 5% of the highest total; **Best** = highest total; **Melee-heavy** / **Caster-heavy** = most melee / casters within 5%. Raids that close are practically equal, and a mixed raid is closer to what guilds bring. The default DPS seats are the Balanced pick for the default tanks and healers, so the reference totals use it. The page also lists the 10 best raids found (in 20- and 40-man skipping ones that differ from a better one in only 1–2 seats), with the four marked. The chosen composition is found again when the raid, percentile, damage option or tanks and healers change; editing a seat by hand drops it. In 20- and 40-man no class may take more than half the DPS seats (rounded down); without that it fills up with one class (Rogues, or Warlocks on Onyxia bosses-only). 10-man has no cap.
 
 ## 4. Buff values
 
@@ -177,4 +177,4 @@ Known limits:
 - Σ meter = Σ net in the log checker, Σ seats = raid total in the calculator, for every test report and every raid.
 - No console errors; all three raid cards load with both damage switches and all three percentiles.
 - `npm test` passes. It checks the rules above on random raids and fights, the provider rules in section 5, and snapshots of every total (`test/fixtures/`). After an intended change, run `npm run test:update` and say why in the pull request.
-- Reference totals (calculator, bosses only, 75th, default setup): Barrow Deeps 2,852 DPS, Hyjal 8,996, Onyxia 11,397. A change that moves these must say why in the pull request.
+- Reference totals (calculator, bosses only, 75th, default setup, Balanced composition): Barrow Deeps 3,759 DPS, Hyjal 9,699, Onyxia 12,840. A change that moves these must say why in the pull request.

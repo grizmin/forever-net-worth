@@ -148,10 +148,10 @@ test('every raid, damage setting and percentile loads; totals match the snapshot
   assert.deepEqual(got, snapshot('calculator-totals', got));
 });
 
-test('reference totals in docs/model.md match the page (bosses only, 75th, default setup)', () => {
-  // the daily DPS refresh rewrites both; a hand change to the numbers must update docs/model.md too
+test('reference totals in docs/model.md match the page (bosses only, 75th, default setup, Balanced)', () => {
+  // the default DPS seats are the Balanced composition; a change to the numbers must update docs/model.md too
   const md = require('fs').readFileSync(require('path').join(__dirname, '..', 'docs', 'model.md'), 'utf8');
-  const m = md.match(/Reference totals \(calculator, bosses only, 75th, default setup\): Barrow Deeps ([\d,]+) DPS, Hyjal ([\d,]+), Onyxia ([\d,]+)\./);
+  const m = md.match(/Reference totals \(calculator, bosses only, 75th, default setup, Balanced composition\): Barrow Deeps ([\d,]+) DPS, Hyjal ([\d,]+), Onyxia ([\d,]+)\./);
   assert.ok(m, 'reference totals line not found in docs/model.md');
   const snap = readSnapshot('calculator-totals');
   assert.deepEqual([snap['10-man boss 75th'], snap['20-man boss 75th'], snap['40-man boss 75th']], [m[1], m[2], m[3]]);

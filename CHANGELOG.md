@@ -19,6 +19,7 @@ The current version is in the `VERSION` file.
 - Server: the file check no longer accepts folders next to `public/` whose names start with `public`.
 
 ### Added
+- Calculator: "Pick your raid composition": Balanced (default), Best, Melee-heavy and Caster-heavy, all found for the current tanks and healers and found again when the raid, percentile, damage option or tanks and healers change. They replace the fixed presets and the Best raid button. The default raid is now the Balanced pick, so the reference totals move (Barrow Deeps 2,852 → 3,759, Hyjal 8,996 → 9,699, Onyxia 11,397 → 12,840): the old default seats were a fixed melee preset, not a raid anyone would pick.
 - Calculator: Best raid puts in the most varied raid (most classes, then most specs) among the top 10 that is within 5% of the highest total, and lists the top 10 raids it found for the current tanks and healers, with how far each is from the best and a Use button. In 20- and 40-man the list skips raids that differ from a better one in only 1–2 seats. It clears when the raid, percentile, damage option or tanks and healers change.
 - Calculator: on wide screens the spec list (step 2) follows you while you scroll through tanks, healers and DPS seats (no scrollbar of its own), and its header with the raid total stays at the top.
 - Calculator: paste a Warcraft Logs link right at the top ("Check your own log"); it opens the log checker with the report loaded, or the example log when left empty. The log checker accepts `?report=<link>`.
