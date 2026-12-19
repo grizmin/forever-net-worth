@@ -73,7 +73,7 @@ Consequence: specs that depend on buffs (melee, especially Rogues) look weak "un
 
 ### Best raid
 
-Hill-climb: from a few starting raids, swap any seat to any spec while the raid total goes up. In 20- and 40-man no class may take more than half the DPS seats (rounded down); without that it fills up with one class (Rogues, or Warlocks on Onyxia bosses-only). 10-man has no cap.
+Hill-climb: from a few starting raids, swap any seat to any spec while the raid total goes up. Every raid it looks at is kept; the page lists the 10 best (in 20- and 40-man skipping ones that differ from a better one in only 1–2 seats) and puts in the most varied of them (most classes, then most specs) that is within 5% of the highest total. Raids that close are practically equal, and a mixed raid is closer to what guilds bring. In 20- and 40-man no class may take more than half the DPS seats (rounded down); without that it fills up with one class (Rogues, or Warlocks on Onyxia bosses-only). 10-man has no cap.
 
 ## 4. Buff values
 
