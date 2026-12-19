@@ -32,7 +32,7 @@ Read `docs/model.md` first. It has the full reasoning behind every number (value
 - Buffs multiply. Each seat's buff part `1−1/∏(1+c)` is split by `ln(1+c)` so shares add up exactly (adding c/(1+c) per buff overcounts).
 - Buff values: `BUFFS` (shared with analysis.js, roles M/H/C/T) + calculator-only averages in `CO` (M/H/C): Windfury .079/.021 (measured), Grace of Air .097/.128, SoE .035, LotP & Moonkin .025/.025/.012 (exclusive, one Druid aura counts), Faerie Fire .07 (not with Recklessness), CoE C .10, CoR .095, Battle Shout .09 M, Sunder .30 (5×450 armor vs 3731), Might .087 M/T, Kings .04 M/H/T, .01 C, Trueshot H .05, Arcane Brilliance C .003, Mark of the Wild .021/.017/.001 (T .021; healer/tank Druid first, else first DPS Druid). One Air totem per Shaman. One curse per Warlock (best choice; Recklessness valued only over Faerie Fire, and its credit is split so the part Faerie Fire would give stays with the Druid).
 - WoW Forever specifics (verified): totems, Battle Shout, Trueshot, LotP, Moonkin are raid-wide. Live tooltips: LotP and Moonkin both 3% crit to everything; owner decided they're exclusive. Faerie Fire doesn't stack with Recklessness (Onyxia logs).
-- Best raid: hill-climb over all specs. In 20- and 40-man at most half the DPS seats (rounded down) from one class (`classCap`); 10-man has no cap.
+- Best raid: hill-climb over all specs; keeps the top 10 found and puts in the most varied one (most classes, then specs) within 5% of the highest. In 20- and 40-man at most half the DPS seats (rounded down) from one class (`classCap`); 10-man has no cap.
 
 ## Decisions already made (don't re-ask; change only if the owner says so)
 
