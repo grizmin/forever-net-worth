@@ -165,6 +165,12 @@ a{color:var(--acc)}
 .stp{display:flex;align-items:center;gap:6px}.stp button{min-width:36px;min-height:36px;padding:0;font-size:18px;line-height:1}.stp button:disabled{opacity:.35;cursor:default}.stp b{min-width:16px;text-align:center;font-size:16px}
 .best{border-color:var(--acc)!important;color:var(--acc)!important;font-weight:700}
 .comp .cl{font-size:14px;font-weight:600;color:#e8efea;margin-right:4px;flex-basis:100%}
+.topd summary{cursor:pointer;display:inline-flex;align-items:center;min-height:32px;padding:0 12px;border:1px solid var(--line);border-radius:8px;font-size:13px;color:#cfdcd5;list-style:none}
+.topd summary::-webkit-details-marker{display:none}
+.topd summary::after{content:'▾';margin-left:8px;color:var(--mute)}
+.topd[open] summary::after{content:'▴'}
+.topd[open] summary{margin-bottom:8px}
+.topd summary:hover{border-color:var(--acc)}
 .tops{list-style:none;margin:0;padding:0;display:grid;gap:4px;counter-reset:t}
 .tops li{counter-increment:t;display:grid;grid-template-columns:28px 64px 56px minmax(0,1fr) auto;gap:8px;align-items:center;padding:5px 8px;border:1px solid var(--line);border-radius:8px;background:rgba(255,255,255,.02);font-size:13px}
 .tops li::before{content:counter(t);color:var(--mute);text-align:right}
@@ -540,9 +546,10 @@ document.querySelectorAll('[data-u]').forEach(b=>b.onclick=()=>{unit=b.dataset.u
 $('bSupD').onclick=()=>{sup={...SUPD[size]};T('support_preset',{size});fit();build()};
 // top 10 raids from the last Best raid search; "Use" puts one in the seats
 const mix=l=>{const c={};l.forEach(id=>c[id]=(c[id]||0)+1);return Object.entries(c).map(([id,n])=>`${n}× ${K[id].n} (${K[id].sp})`).join(', ')};
+let topOpen=false;
 function renderTop(){const el=$('topRaids');if(!topRaids.length){el.hidden=true;return}const cur=seats.slice().sort().join(','),b=topRaids[0].t;
- el.hidden=false;el.innerHTML=`<h3 class="sgh">Top raids found</h3><ol class="tops">${topRaids.map((r,i)=>{const on=r.l.slice().sort().join(',')===cur;return `<li${on?' class="on"':''}><b>${fv(r.t)}</b><span class="d">${i?'−'+(100*(b-r.t)/b).toFixed(1)+'%':''}</span><span class="m">${(topTags[r.l.slice().sort().join(',')]||[]).map(g=>`<em class="pk${g===comp?' b':''}">${g==='highest'?'best':g}</em>`).join('')}${mix(r.l)}</span><button type="button" data-top="${i}"${on?' disabled':''}>${on?'In use':'Use'}</button></li>`}).join('')}</ol><p class="note" style="margin:4px 0 0">The four compositions above are marked. Best ones found by the search, not every possible raid; raids within 1–2% of each other are practically equal.</p>`}
-document.addEventListener('click',e=>{const b=e.target.closest('[data-top]');if(!b)return;const r=topRaids[+b.dataset.top];if(!r)return;T('top_raid_use',{rank:+b.dataset.top+1,size});comp=(topTags[r.l.slice().sort().join(',')]||[])[0]||null;seats=r.l.slice();lastSetup=setupKey();build()});
+ el.hidden=false;el.innerHTML=`<details class="topd"${topOpen?' open':''}><summary>Other raids: top ${topRaids.length} found</summary><ol class="tops">${topRaids.map((r,i)=>{const on=r.l.slice().sort().join(',')===cur;return `<li${on?' class="on"':''}><b>${fv(r.t)}</b><span class="d">${i?'−'+(100*(b-r.t)/b).toFixed(1)+'%':''}</span><span class="m">${(topTags[r.l.slice().sort().join(',')]||[]).map(g=>`<em class="pk${g===comp?' b':''}">${g==='highest'?'best':g}</em>`).join('')}${mix(r.l)}</span><button type="button" data-top="${i}"${on?' disabled':''}>${on?'In use':'Use'}</button></li>`}).join('')}</ol><p class="note" style="margin:4px 0 0">The four compositions above are marked. Best ones found by the search, not every possible raid; raids within 1–2% of each other are practically equal.</p></details>`;el.querySelector('details').ontoggle=e=>topOpen=e.target.open}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-top]');if(!b)return;const r=topRaids[+b.dataset.top];if(!r)return;T('top_raid_use',{rank:+b.dataset.top+1,size});topOpen=false;comp=(topTags[r.l.slice().sort().join(',')]||[])[0]||null;seats=r.l.slice();lastSetup=setupKey();build()});
 // raid composition: Balanced (default), Best, Melee-heavy, Caster-heavy, all from one search for the current setup.
 // While one is chosen, changing the raid, percentile, damage or tanks and healers picks it again; editing a seat by hand drops it.
 let comp='balanced',compT=0,lastSetup='';const compCache=new Map(),setupKey=()=>JSON.stringify([size,pct,src,sup]);
