@@ -164,6 +164,12 @@ a{color:var(--acc)}
 .sp .nm{font-weight:600;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.sp .ds{grid-column:1/-1;font-size:12px;color:var(--mute);line-height:1.3;margin-top:2px}.sp.z{opacity:.7}.sp .xb{grid-column:1/-1;font-size:12px;color:var(--ink);opacity:.8;line-height:1.35;margin-top:3px;padding-top:3px;border-top:1px solid var(--line)}.sp .xb i{color:var(--mute);font-style:normal}
 .stp{display:flex;align-items:center;gap:6px}.stp button{min-width:36px;min-height:36px;padding:0;font-size:18px;line-height:1}.stp button:disabled{opacity:.35;cursor:default}.stp b{min-width:16px;text-align:center;font-size:16px}
 .best{border-color:var(--acc)!important;color:var(--acc)!important;font-weight:700}
+.tops{list-style:none;margin:0;padding:0;display:grid;gap:4px;counter-reset:t}
+.tops li{counter-increment:t;display:grid;grid-template-columns:28px 64px 56px minmax(0,1fr) auto;gap:8px;align-items:center;padding:5px 8px;border:1px solid var(--line);border-radius:8px;background:rgba(255,255,255,.02);font-size:13px}
+.tops li::before{content:counter(t);color:var(--mute);text-align:right}
+.tops li.on{border-color:var(--acc)}.tops b{font-size:15px;color:var(--ink)}.tops .d{color:var(--mute)}.tops .m{color:#cfdcd5;line-height:1.35}
+.tops button{min-height:30px;padding:0 10px;font-size:13px}.tops button:disabled{opacity:.6;cursor:default}
+@media(max-width:640px){.tops li{grid-template-columns:22px 56px minmax(0,1fr) auto}.tops .d{display:none}}
 .tot{display:flex;gap:6px 22px;flex-wrap:wrap;align-items:baseline;margin:10px 0 0;font-size:16px;color:var(--mute)}
 .tot b{font-size:24px;color:var(--ink)}
 </style>
@@ -177,6 +183,7 @@ a{color:var(--acc)}
 <h2><span class="num">4</span>Pick the DPS seats</h2>
 <div class="bar" style="margin:0 0 8px"><button type="button" data-p="bal">Balanced</button><button type="button" data-p="mel">Melee-heavy</button><button type="button" data-p="cas">Caster-heavy</button><button type="button" id="bBest" class="best" title="Highest raid total; in 20- and 40-man at most half the DPS seats from one class">Best raid</button></div>
 <p class="note" id="bestMsg" style="margin:0 0 6px" aria-live="polite"></p>
+<div id="topRaids" hidden></div>
 <p class="note" style="margin:0 0 8px">Start from a preset, then click any seat to swap its spec. Each seat's list shows the raid total with that spec, best first.</p>
 <div class="sg" id="seats"></div>
 <div class="tot"><span hidden><b id="tAll"></b></span><span>Without any buffs <b id="tOwn"></b></span><span>Melee <b id="nM"></b> · Casters <b id="nC"></b> · Hunters <b id="nH"></b></span></div>
@@ -451,7 +458,7 @@ function state(list,skip=-1){
 }
 const tot=b=>b.reduce((a,x)=>a+x[1],0);
 function calc(){
- renderRaids();saveHash();
+ renderRaids();saveHash();if(topRaids.length&&topKey&&topKey!==JSON.stringify([size,pct,src,sup])){topRaids=[];$('bestMsg').textContent=''}if($('topRaids'))renderTop();
  document.querySelectorAll('[data-s]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.s===size));document.querySelectorAll('[data-u]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.u===unit));document.querySelectorAll('[data-q]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.q===pct));
  const st=state(seats),b=st.out;
  let all=0,unb=0,dps=0;const cnt={M:0,C:0,H:0};
@@ -488,16 +495,23 @@ function calc(){
 const raidTotal=l=>state(l).act.reduce((a,x)=>a+x,0);
 // 20- and 40-man: at most half the DPS seats from one class (else it fills up with one class)
 const classCap=n=>size>=20?Math.floor(n/2):n;
-function bestRaid(n){const ids=Object.keys(K),cap=classCap(n),cls=id=>K[id].n;let bestL=null,bestT=-1;
+// every raid the search looks at goes into a pool; the 10 best different ones are shown as alternatives
+let topRaids=[],topKey='';
+function bestRaid(n){const ids=Object.keys(K),cap=classCap(n),cls=id=>K[id].n;let bestL=null,bestT=-1;const pool=new Map(),keep=(l,t)=>{const k=l.slice().sort().join(',');if(!pool.has(k))pool.set(k,[t,l.slice()])};
  const counts=l=>{const c={};for(const id of l)c[cls(id)]=(c[cls(id)]||0)+1;return c};
  const over=l=>Object.values(counts(l)).some(v=>v>cap);
  const repair=l=>{l=l.slice();while(over(l)){const c=counts(l),oc=Object.keys(c).find(k=>c[k]>cap),i=l.findIndex(id=>cls(id)===oc);let bt=-1,bi=null;
   for(const id of ids){if((c[cls(id)]||0)>=cap)continue;const x=l.slice();x[i]=id;const v=raidTotal(x);if(v>bt){bt=v;bi=id}}l[i]=bi}return l};
- const starts=[seats.slice(0,n),cyc(P.bal,n),cyc(P.mel,n),cyc(P.cas,n),Array(n).fill('rog')].map(repair);
- for(const st of starts){let l=st.slice(),t=raidTotal(l),imp=true;
-  while(imp){imp=false;for(let i=0;i<n;i++)for(const id of ids){if(id===l[i])continue;const c=l.slice();c[i]=id;if(over(c))continue;const ct=raidTotal(c);if(ct>t+1e-9){l=c;t=ct;imp=true}}}
+ const starts=[seats.slice(0,n),cyc(P.bal,n),cyc(P.mel,n),cyc(P.cas,n),Array(n).fill('rog'),Array(n).fill('wl'),cyc(['sha','rog','rog','wl'],n),cyc(['ele','wl','mag','pri'],n)].map(repair);
+ for(const st of starts){let l=st.slice(),t=raidTotal(l),imp=true;keep(l,t);
+  while(imp){imp=false;for(let i=0;i<n;i++)for(const id of ids){if(id===l[i])continue;const c=l.slice();c[i]=id;if(over(c))continue;const ct=raidTotal(c);keep(c,ct);if(ct>t+1e-9){l=c;t=ct;imp=true}}}
   if(t>bestT){bestT=t;bestL=l}}
- const order=ids;return bestL.sort((a,b)=>order.indexOf(a)-order.indexOf(b))}
+ const ord=l=>l.slice().sort((a,b)=>ids.indexOf(a)-ids.indexOf(b));
+ // in 20- and 40-man, skip raids that differ from a better one in only 1-2 seats, so the list shows real alternatives
+ const minD=n>=14?3:1,dist=(a,b)=>{const c={};a.forEach(x=>c[x]=(c[x]||0)+1);let same=0;b.forEach(x=>{if(c[x]>0){c[x]--;same++}});return n-same};
+ topRaids=[];for(const [t,l] of [...pool.values()].sort((a,b)=>b[0]-a[0])){if(topRaids.every(r=>dist(r.l,l)>=minD))topRaids.push({t,l:ord(l)});if(topRaids.length===10)break}
+ topKey=JSON.stringify([size,pct,src,sup]);
+ return ord(bestL)}
 // the spec list follows the scroll with no scrollbar of its own: when it's taller than the window it sticks by its bottom edge, and its header (with the raid total) stays at the top
 function pinRank(){const r=document.querySelector('.rank');if(r)r.style.top=Math.min(12,innerHeight-r.offsetHeight-12)+'px'}
 addEventListener('resize',pinRank);
@@ -514,7 +528,13 @@ document.addEventListener('change',e=>{const m=e.target.id.match(/^s(\d+)$/);if(
 document.addEventListener('click',e=>{const q=e.target.closest('[data-q]');if(q){setPct(+q.dataset.q);calc();return}const sr=e.target.closest('[data-src]');if(sr){src=sr.dataset.src;setPct(pct);calc();return}const b=e.target.closest('[data-s]');if(!b||+b.dataset.s===size)return;size=+b.dataset.s;setPct(pct);sup={...SUPD[size]};fit();build()});
 document.querySelectorAll('[data-u]').forEach(b=>b.onclick=()=>{unit=b.dataset.u;calc()});
 $('bSupD').onclick=()=>{sup={...SUPD[size]};T('support_preset',{size});fit();build()};
-$('bBest').onclick=()=>{const before=raidTotal(seats);seats=bestRaid(nD());build();const after=raidTotal(seats),cnt={};seats.forEach(id=>cnt[id]=(cnt[id]||0)+1);$('bestMsg').textContent=`Best ${size}-man raid found${size>=20?` (at most ${classCap(nD())} of one class)`:''}: ${Object.entries(cnt).map(([id,c])=>c+'× '+K[id].n+' ('+K[id].sp+')').join(', ')}. ${Math.abs(after-before)<0.05?'Your raid was already the best.':`Raid total ${after>before?'+':''}${fv(after-before)} vs your previous raid.`}`};
+// top 10 raids from the last Best raid search; "Use" puts one in the seats
+const mix=l=>{const c={};l.forEach(id=>c[id]=(c[id]||0)+1);return Object.entries(c).map(([id,n])=>`${n}× ${K[id].n} (${K[id].sp})`).join(', ')};
+function renderTop(){const el=$('topRaids');if(!topRaids.length){el.hidden=true;return}const cur=seats.slice().sort().join(','),b=topRaids[0].t;
+ el.hidden=false;el.innerHTML=`<h3 class="sgh">Top ${topRaids.length} raids found</h3><ol class="tops">${topRaids.map((r,i)=>{const on=r.l.slice().sort().join(',')===cur;return `<li${on?' class="on"':''}><b>${fv(r.t)}</b><span class="d">${i?'−'+fv(b-r.t):'best'}</span><span class="m">${mix(r.l)}</span><button type="button" data-top="${i}"${on?' disabled':''}>${on?'In use':'Use'}</button></li>`}).join('')}</ol><p class="note" style="margin:4px 0 0">Best ones found by the search, not every possible raid. Raids within 1–2% of each other are practically equal.</p>`}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-top]');if(!b)return;const r=topRaids[+b.dataset.top];if(!r)return;T('top_raid_use',{rank:+b.dataset.top+1,size});seats=r.l.slice();build()});
+$('bBest').onclick=()=>{$('bestMsg').textContent='Searching…';setTimeout(bestClick,20)};
+const bestClick=()=>{const before=raidTotal(seats);seats=bestRaid(nD());build();renderTop();const after=raidTotal(seats),cnt={};seats.forEach(id=>cnt[id]=(cnt[id]||0)+1);$('bestMsg').textContent=`Best ${size}-man raid found${size>=20?` (at most ${classCap(nD())} of one class)`:''}: ${Object.entries(cnt).map(([id,c])=>c+'× '+K[id].n+' ('+K[id].sp+')').join(', ')}. ${Math.abs(after-before)<0.05?'Your raid was already the best.':`Raid total ${after>before?'+':''}${fv(after-before)} vs your previous raid.`}`};
 document.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{seats=cyc(P[b.dataset.p],nD());build()});
 window.claude?.hot?.snapshot?.(()=>({size,seats,unit,sup,pct,src}));
 // shareable link: the raid lives in the address (#r=size&q=pct&d=src&u=unit&s=seats&t=support)
