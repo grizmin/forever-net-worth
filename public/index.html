@@ -96,10 +96,10 @@ a{color:var(--acc)}
 <p>What each WoW Forever spec is really worth in a raid: its own DPS plus what its buffs add to everyone else.</p>
 <p class="meta">DPS data: <a href="https://forever.warcraftlogs.com/zone/statistics/3002">Warcraft Logs</a>, <time datetime="2026-12-18">4–18 Dec 2026</time> · <a href="#how">How it's calculated</a></p>
 <a class="cta" href="/log.html">Parse your own log <span aria-hidden="true">→</span></a></div>
-<div class="hero"><span id="hLbl">Total raid damage</span><b id="hTot"></b><em id="hSub"></em></div>
+<div class="hero"><span id="hLbl">Total raid damage</span><b id="hTot"></b><em id="hSub"></em><div class="shr"><button type="button" id="bCopy"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.07 0l3-3a5 5 0 0 0-7.07-7.07l-1 1"/><path d="M14 11a5 5 0 0 0-7.07 0l-3 3a5 5 0 0 0 7.07 7.07l1-1"/></svg><span>Copy link to this raid</span></button><button type="button" id="bShare" hidden><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 12v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7"/><path d="M16 6l-4-4-4 4"/><path d="M12 2v14"/></svg><span>Share</span></button></div></div>
 </div>
 <div class="ctl">
-<div class="bar" role="group" aria-label="Show numbers as"><button type="button" data-u="score" aria-pressed="false">Score</button><button type="button" data-u="dps" aria-pressed="true">Real DPS</button><span class="unote">Score 100 = an average DPS player</span></div>
+<div class="stepl"><span class="num">1</span>Pick a raid <em>click a card</em></div>
 <div class="raids" id="raids" role="group" aria-label="Raid"></div>
 </div>
 </div></header>
@@ -108,6 +108,19 @@ a{color:var(--acc)}
 .dash{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:28px;align-items:start;padding-top:18px}
 .dash>section{min-width:0}
 .dash h2{font-size:20px;margin-bottom:10px}
+.num{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:50%;background:var(--gold);color:#1a1408;font:700 14px Inter,system-ui,sans-serif;letter-spacing:0;margin-right:10px;flex:none;vertical-align:2px}
+.stepl{display:flex;align-items:center;font-weight:600;font-size:15px;color:#e8efea;flex-basis:100%;margin-top:8px}.stepl em{font-style:normal;font-weight:400;color:var(--mute);font-size:13px;margin-left:8px}
+.shd{display:flex;align-items:center;justify-content:space-between;gap:8px 16px;flex-wrap:wrap;margin-bottom:10px}.shd h2{margin:0}
+.ubar{display:inline-flex;border:1px solid var(--line);border-radius:999px;padding:2px;background:rgba(255,255,255,.03)}
+.ubar button{all:unset;cursor:pointer;font-size:13px;font-weight:600;padding:5px 12px;border-radius:999px;color:var(--mute)}
+.ubar button[aria-pressed="true"]{background:var(--acc);color:#06201a}.ubar button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.supbox{margin-top:22px;border:1px solid var(--line);border-radius:14px;padding:16px;background:rgba(255,255,255,.02)}
+.sgh{font-size:13px;text-transform:uppercase;letter-spacing:.08em;color:var(--mute);margin:12px 0 6px;font-family:Inter,system-ui,sans-serif}.sgh:first-child{margin-top:4px}
+@media(min-width:1001px){.hero{padding-top:40px}}
+.shr{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;margin-top:10px}
+.shr button{display:inline-flex;align-items:center;gap:7px;min-height:36px;padding:0 12px;border-radius:10px;font-size:14px;background:rgba(255,255,255,.05);color:#e8efea;border:1px solid var(--line);cursor:pointer}
+.shr button:hover{border-color:var(--acc)}
+@media(max-width:1000px){.shr{justify-content:flex-start}}
 @media(max-width:1000px){.dash{grid-template-columns:minmax(0,1fr)}}
 .rank{padding:0}
 .rk{display:grid;grid-template-columns:34px minmax(0,230px) minmax(0,1fr) auto;gap:10px;align-items:center;padding:4px 8px;margin-bottom:4px;border-radius:10px;background:linear-gradient(90deg,color-mix(in srgb,var(--c) 10%,transparent),transparent 40%);font-size:15px}
@@ -123,9 +136,9 @@ a{color:var(--acc)}
 <main class="wrap">
 <div class="dash">
 <section class="rank">
-<h2>What each DPS spec is worth here</h2>
+<div class="shd"><h2><span class="num">2</span>What each DPS spec is worth here</h2><div class="ubar" role="group" aria-label="Show numbers as"><button type="button" data-u="dps" aria-pressed="true">Real DPS</button><button type="button" data-u="score" aria-pressed="false" title="Score 100 = an average DPS player">Score</button></div></div>
 <div id="rank"></div>
-<p class="note">Grey = own DPS, color = buffs only that spec brings. "Next" = adding one more of that spec.</p>
+<p class="note">Grey = own DPS, color = buffs only that spec brings. "Next" = adding one more of that spec. Score 100 = an average DPS player.</p>
 </section>
 
 <style>
@@ -145,15 +158,17 @@ a{color:var(--acc)}
 .tot b{font-size:24px;color:var(--ink)}
 </style>
 <section class="seats">
-<h2>The raid's DPS seats</h2>
+<h2><span class="num">3</span>Build your raid: DPS seats</h2>
 <div class="bar" style="margin:0 0 8px"><button type="button" data-p="bal">Balanced</button><button type="button" data-p="mel">Melee-heavy</button><button type="button" data-p="cas">Caster-heavy</button><button type="button" id="bBest" class="best">Best raid</button></div>
 <p class="note" id="bestMsg" style="margin:0 0 6px" aria-live="polite"></p>
-<p class="note" style="margin:0 0 8px">Open a seat to see the raid total for each class, best first.</p>
+<p class="note" style="margin:0 0 8px">Start from a preset, then click any seat to swap its spec. Each seat's list shows the raid total with that spec, best first.</p>
 <div class="sg" id="seats"></div>
 <div class="tot"><span hidden><b id="tAll"></b></span><span>Without any buffs <b id="tOwn"></b></span><span>Melee <b id="nM"></b> · Casters <b id="nC"></b> · Hunters <b id="nH"></b></span></div>
-<h2 style="margin-top:20px">Tanks &amp; healers <span class="note" id="supCnt" style="font-family:inherit;font-size:15px;letter-spacing:0"></span></h2>
+<div class="supbox">
+<h2><span class="num">4</span>Tanks &amp; healers <span class="note" id="supCnt" style="font-family:inherit;font-size:15px;letter-spacing:0"></span></h2>
 <p class="note" style="margin:0 0 8px">Not in the DPS seats, but their buffs count. Set how many of each your raid brings: at least 1 tank and 2 healers. Each one you add takes a DPS seat, each one you remove adds one.</p>
-<div class="sg sg2" id="sup"></div>
+<div id="sup"></div>
+</div>
 </section>
 </div>
 
@@ -352,7 +367,7 @@ mel:['sha','rog','wl','rog','sha','fer','rog','war','rog','wl','war','rog','hun'
 cas:['sha','wl','mag','pri','wl','rog','mag','bal','hun','pri','mag','wl','rog','mag','pri','bal','hun','mag','wl','rog','pri','mag','hun','wl','pri','mag','rog']};
 let size=10,seats=P.mel.slice(0,7);
 setPct(75);
-function renderRaids(){const Q={50:'Median',75:'75th',95:'95th'};$('raids').innerHTML=[10,20,40].map(z=>`<div class="rc${z===size?' on':''}" data-s="${z}"><button type="button" class="rcm" data-s="${z}" aria-pressed="${z===size}"><b>${RAID[z].n}</b><small>${z}-man · ${z===size?nD():DPS[z]} DPS seats</small></button>${z===size?`<div class="pq" role="group" aria-label="Damage percentile"><span>DPS percentile</span>${[50,75,95].map(q=>`<button type="button" data-q="${q}" aria-pressed="${q===pct}">${Q[q]}</button>`).join('')}</div><div class="pq" role="group" aria-label="Damage counted"><span>Damage</span>${[['all','All damage'],['boss','Bosses only']].map(([v,t])=>`<button type="button" data-src="${v}" aria-pressed="${v===src}">${t}</button>`).join('')}</div>`:''}</div>`).join('')}
+function renderRaids(){const Q={50:'Average',75:'Good',95:'Top'};$('raids').innerHTML=[10,20,40].map(z=>`<div class="rc${z===size?' on':''}" data-s="${z}"><button type="button" class="rcm" data-s="${z}" aria-pressed="${z===size}"><b>${RAID[z].n}</b><small>${z}-man · ${z===size?nD():DPS[z]} DPS seats</small></button>${z===size?`<div class="pq" role="group" aria-label="Damage percentile"><span>Players</span>${[50,75,95].map(q=>`<button type="button" data-q="${q}" aria-pressed="${q===pct}" title="${q===50?'Median':q+'th'} percentile on Warcraft Logs">${Q[q]}</button>`).join('')}</div><div class="pq" role="group" aria-label="Damage counted"><span>Count damage on</span>${[['all','Everything'],['boss','Bosses only']].map(([v,t])=>`<button type="button" data-src="${v}" aria-pressed="${v===src}">${t}</button>`).join('')}</div>`:''}</div>`).join('')}
 // tanks and healers: not in the DPS seats, but their buffs count. They fill the rest of the raid.
 const SUPS=[['wT','war','Warrior','tank','Battle Shout, Sunder Armor'],['dT','fer','Druid','tank','Leader of the Pack, Faerie Fire'],['pT','pal','Paladin','tank','Blessings'],['pH','pal','Paladin','healer','Blessings','Blessing of Wisdom, Blessing of Salvation, Blessing of Light, Concentration Aura'],['sH','sha','Shaman','healer','Strength of Earth, an Air totem','Mana Spring Totem, Healing Stream Totem, Tremor Totem, Mana Tide Totem'],['dH','bal','Druid','healer','Faerie Fire','Mark of the Wild, Innervate, Rebirth'],['prH','pri','Priest','healer','No damage buffs','Power Word: Fortitude, Divine Spirit, Shadow Protection, Power Infusion']];
 // most common tank/healer setup per raid, from boss kills in reports on the Warcraft Logs rankings (18 Dec 2026)
@@ -364,7 +379,8 @@ const TANKS=['wT','dT','pT'],HEALS=['pH','sH','dH','prH'],grp=g=>g.reduce((a,k)=
 const canDown=k=>(sup[k]||0)>0&&!(TANKS.includes(k)&&grp(TANKS)<=1)&&!(HEALS.includes(k)&&grp(HEALS)<=2);
 const fit=()=>{const n=nD();seats=seats.length>=n?seats.slice(0,n):seats.concat(Array.from({length:n-seats.length},(_,i)=>P.bal[(seats.length+i)%P.bal.length]))};
 function renderSup(){const tk=grp(TANKS),hl=grp(HEALS),full=nD()<=1;$('supCnt').textContent=`· ${tk} tank${tk>1?'s':''}, ${hl} healers · ${nD()} DPS seats`;
- $('sup').innerHTML=SUPS.map(([k,id,n,role,d,x])=>`<div class="sp${sup[k]>0?'':' z'}" style="--c:${K[id].c}">${em(id,32)}<div class="nm">${n} · ${role}</div><div class="stp"><button type="button" data-sk="${k}" data-sd="-1" aria-label="One less ${n} ${role}"${canDown(k)?'':' disabled'}>−</button><b>${sup[k]||0}</b><button type="button" data-sk="${k}" data-sd="1" aria-label="One more ${n} ${role}"${full?' disabled':''}>+</button></div><div class="ds">${d}</div>${x&&sup[k]>0?`<div class="xb">Also: ${x} <i>(no damage counted)</i></div>`:''}</div>`).join('')}
+ const card=([k,id,n,role,d,x])=>`<div class="sp${sup[k]>0?'':' z'}" style="--c:${K[id].c}">${em(id,32)}<div class="nm">${n} · ${role}</div><div class="stp"><button type="button" data-sk="${k}" data-sd="-1" aria-label="One less ${n} ${role}"${canDown(k)?'':' disabled'}>−</button><b>${sup[k]||0}</b><button type="button" data-sk="${k}" data-sd="1" aria-label="One more ${n} ${role}"${full?' disabled':''}>+</button></div><div class="ds">${d}</div>${x&&sup[k]>0?`<div class="xb">Also: ${x} <i>(no damage counted)</i></div>`:''}</div>`;
+ $('sup').innerHTML=[['tank','Tanks'],['healer','Healers']].map(([r,h])=>`<h3 class="sgh">${h}</h3><div class="sg sg2">${SUPS.filter(x=>x[3]===r).map(card).join('')}</div>`).join('')}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-sk]');if(!b||b.disabled)return;const k=b.dataset.sk,d=+b.dataset.sd;
  if(d>0?nD()<=1:!canDown(k))return;sup[k]=(sup[k]||0)+d;fit();build();
  const nb=document.querySelector(`[data-sk="${k}"][data-sd="${d}"]`);(nb&&!nb.disabled?nb:document.querySelector(`[data-sk="${k}"][data-sd="${-d}"]`))?.focus()});
@@ -421,7 +437,7 @@ function state(list,skip=-1){
 }
 const tot=b=>b.reduce((a,x)=>a+x[1],0);
 function calc(){
- renderRaids();
+ renderRaids();saveHash();
  document.querySelectorAll('[data-s]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.s===size));document.querySelectorAll('[data-u]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.u===unit));document.querySelectorAll('[data-q]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.q===pct));
  const st=state(seats),b=st.out;
  let all=0,unb=0,dps=0;const cnt={M:0,C:0,H:0};
@@ -476,7 +492,19 @@ document.querySelectorAll('[data-u]').forEach(b=>b.onclick=()=>{unit=b.dataset.u
 $('bBest').onclick=()=>{const before=raidTotal(seats);seats=bestRaid(nD());build();const after=raidTotal(seats),cnt={};seats.forEach(id=>cnt[id]=(cnt[id]||0)+1);$('bestMsg').textContent=`Best ${size}-man raid found: ${Object.entries(cnt).map(([id,c])=>c+'× '+K[id].n+' ('+K[id].sp+')').join(', ')}. ${Math.abs(after-before)<0.05?'Your raid was already the best.':`Raid total ${after>before?'+':''}${fv(after-before)} vs your previous raid.`}`};
 document.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{seats=cyc(P[b.dataset.p],nD());build()});
 window.claude?.hot?.snapshot?.(()=>({size,seats,unit,sup,pct,src}));
-const start=d=>{if(d&&d.seats){size=d.size;seats=d.seats;if(d.unit)unit=d.unit;if(d.pct)pct=d.pct;if(d.src)src=d.src;setPct(pct);sup=d.sup&&typeof d.sup==='object'?d.sup:{...SUPD[size]}}build()};
+// shareable link: the raid lives in the address (#r=size&q=pct&d=src&u=unit&s=seats&t=support)
+function enc(){return `r=${size}&q=${pct}&d=${src}&u=${unit}&s=${seats.join(',')}&t=${Object.entries(sup).filter(([,v])=>v>0).map(([k,v])=>k+v).join('.')}`}
+function dec(h){try{const m=new URLSearchParams(h.replace(/^#/,''));const r=+m.get('r'),q=+m.get('q');
+ if(![10,20,40].includes(r))return null;const d={size:r,pct:[50,75,95].includes(q)?q:75,src:m.get('d')==='all'?'all':'boss',unit:m.get('u')==='score'?'score':'dps'};
+ const sp={},keys=SUPS.map(x=>x[0]);for(const t of (m.get('t')||'').split('.')){const x=t.match(/^([a-zA-Z]+)(\d)$/);if(x&&keys.includes(x[1]))sp[x[1]]=+x[2]}
+ const g=l=>l.reduce((a,k)=>a+(sp[k]||0),0);d.sup=g(TANKS)>=1&&g(HEALS)>=2&&g(TANKS)+g(HEALS)<r?sp:{...SUPD[r]};
+ d.seats=(m.get('s')||'').split(',').filter(id=>K[id]);if(!d.seats.length)d.seats=P.bal.slice();return d}catch(e){return null}}
+const shareUrl=()=>location.href.split('#')[0]+'#'+enc();
+const saveHash=()=>{try{if(!location.hash||/^#r=/.test(location.hash))history.replaceState(null,'','#'+enc())}catch(e){}};
+$('bCopy').onclick=async()=>{const b=$('bCopy').querySelector('span'),u=shareUrl();T('share',{method:'copy',size});
+ try{await navigator.clipboard.writeText(u);b.textContent='Link copied'}catch(e){window.prompt('Copy this link:',u)}setTimeout(()=>b.textContent='Copy link to this raid',2000)};
+if(navigator.share){$('bShare').hidden=false;$('bShare').onclick=()=>{T('share',{method:'native',size});navigator.share({title:document.title,text:`My ${RAID[size].n} raid: ${$('hTot').textContent} ${unit==='score'?'Score':'DPS'} on Class net worth`,url:shareUrl()}).catch(()=>{})}}
+const start=d=>{d=dec(location.hash)||d;if(d&&d.seats){size=d.size;seats=d.seats;if(d.unit)unit=d.unit;if(d.pct)pct=d.pct;if(d.src)src=d.src;setPct(pct);sup=d.sup&&typeof d.sup==='object'?d.sup:{...SUPD[size]};fit()}build()};
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data);
 // read-only handle for the automated tests (test/); the page itself doesn't use it
 window.NetWorthCalc={K,CO,BUFFS,PALADINS,SUPD,assign,state,raidTotal,full,get:()=>({size,seats:seats.slice(),sup:{...sup}}),set:(z,list,sp)=>{size=z;seats=list.slice();sup={...sp}}};

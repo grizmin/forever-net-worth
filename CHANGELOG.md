@@ -19,6 +19,7 @@ The current version is in the `VERSION` file.
 - Server: the file check no longer accepts folders next to `public/` whose names start with `public`.
 
 ### Added
+- Calculator: copy or share a link to the current raid (raid, players, damage, seats, tanks and healers are kept in the link).
 - GitHub link with the GitHub icon in the top right of both pages (icon only on phones).
 - Privacy page (`/privacy.html`), linked from both pages' footers.
 - `CONTRIBUTING.md`, `SECURITY.md`, `CODE_OF_CONDUCT.md`, a pull request template, `CODEOWNERS` and Dependabot for GitHub Actions and npm.
@@ -31,6 +32,7 @@ The current version is in the `VERSION` file.
 - `docs/model.md`: the reasoning behind every number.
 
 ### Changed
+- Calculator: numbered steps (pick a raid, see each spec, build the DPS seats, set tanks and healers); plain labels on the switches (Players: Average / Good / Top, Count damage on: Everything / Bosses only); the Real DPS / Score switch is a small toggle next to the spec list; tanks and healers have their own box, split into Tanks and Healers.
 - Calculator: shorter intro under the title, with the date range of the DPS data; the Score note sits next to the Score switch.
 - Search: page titles and descriptions say what the site is for (WoW Forever class DPS and buff value), structured data (WebSite, WebApplication, FAQ), a Common questions section, current sitemap dates, and gzip compression and image caching in the server.
 - Page footer: links to the source on GitHub, bug reports, changelog and license, plus a not-affiliated notice and Warcraft Logs credit. Both pages also get a favicon, a canonical link and a theme color.
