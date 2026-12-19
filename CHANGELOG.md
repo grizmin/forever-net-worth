@@ -8,6 +8,7 @@ The current version is in the `VERSION` file.
 
 
 ### Fixed
+- Log checker: "above 95th" cells no longer pick up the page header's style (taller rows with a dark box).
 - Calculator: a player's own DPS now leaves out what other players' buffs added (as `docs/model.md` and the log checker define it). Before, buffs were counted twice, on the player who got them and on the one who gave them, so the cards added up to more than the raid total (Hyjal default: 11,163 vs 9,699). Raid totals are unchanged; melee who receive many buffs show lower own DPS.
 - Spec rows: every player of a spec who gives buffs gets a row (e.g. 2nd Enhancement Shaman with Grace of Air, 2nd Warlock with Curse of Recklessness), so no buff is missing from the chart.
 - "In your raid" spec rows show the first player of each spec (as on its seat card), not the average, so a 2nd or 3rd Druid no longer seems to shrink the Druid buffs.
