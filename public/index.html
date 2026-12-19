@@ -276,6 +276,7 @@ a{color:var(--acc)}
 <tr><td>Blessing of Might</td><td>Paladin</td><td>+8.7%</td><td></td><td></td><td><span class="tag c">calculated</span> +133 attack power</td></tr>
 <tr><td>Trueshot Aura</td><td>Hunter</td><td></td><td>+5%</td><td></td><td><span class="tag c">calculated</span> +100 ranged attack power, which only Hunters use. The Hunter's own gain is already in his DPS, so it only counts for other Hunters.</td></tr>
 <tr><td>Arcane Brilliance</td><td>Mage</td><td></td><td></td><td>+0.3%</td><td><span class="tag c">calculated</span> +31 Intellect = about 0.55% spell crit (about 57 Intellect per 1% in Forever). Its mana isn't counted. A Scroll of Intellect gives a similar buff and doesn't stack with it.</td></tr>
+<tr><td>Mark of the Wild</td><td>Druid (a healer or tank Druid first)</td><td>+2.1%</td><td>+1.7%</td><td>+0.1%</td><td><span class="tag c">calculated</span> +12 to every stat (rank 7, no Improved Mark of the Wild talent). Melee: 12 Strength and 12 Agility = 24 attack power plus 0.6% crit. Hunters: 12 Agility = 24 ranged attack power plus 0.6% crit. Casters: 12 Intellect = about 0.2% spell crit. Armor and health aren't counted.</td></tr>
 <tr><td>Blessing of Kings</td><td>Paladin</td><td>+4%</td><td>+4%</td><td>+1%</td><td><span class="tag c">calculated</span> +10% to all stats</td></tr>
 </tbody></table></div>
 <p><b>How the calculated ones are worked out.</b> Each spell's numbers are applied to a typical well-geared melee player in WoW Forever (765 attack power, 22% crit), assuming about half of a hit's damage comes from attack power and half from the weapon. 20 Agility = 1% crit. 1% more crit chance means about 0.8% more damage for melee (a crit does double damage) and 0.4% for casters (a spell crit does 1.5×). Hunters are counted with 1,000 ranged attack power and 25% crit. Armor uses the standard formula for a level 63 boss with 3,677 armor.</p>
@@ -292,7 +293,7 @@ a{color:var(--acc)}
 
 <h3>5. What's not counted</h3>
 <ul>
-<li>Healing, mana and survival effects: Mana Spring, Blessing of Wisdom, the mana from Arcane Brilliance, Fortitude, Mark of the Wild.</li>
+<li>Healing, mana and survival effects: Mana Spring, Blessing of Wisdom, the mana from Arcane Brilliance, Fortitude, the armor and health from Mark of the Wild.</li>
 <li>Utility: battle resurrection, crowd control, interrupts, dispels.</li>
 <li>Buffs that only help the player who casts them.</li>
 <li>Player skill and gear: every player is counted as the median, 75th or 95th percentile player of their spec, whichever you pick. All players in the raid get the same percentile.</li>
@@ -373,7 +374,7 @@ let size=10,seats=P.mel.slice(0,7);
 setPct(75);
 function renderRaids(){const Q={50:'Average <small>50th</small>',75:'Good <small>75th</small>',95:'Top <small>95th</small>'};$('raids').innerHTML=[10,20,40].map(z=>`<div class="rc${z===size?' on':''}" data-s="${z}"><button type="button" class="rcm" data-s="${z}" aria-pressed="${z===size}"><b>${RAID[z].n}</b><small>${z}-man · ${z===size?nD():DPS[z]} DPS seats</small></button>${z===size?`<div class="pq" role="group" aria-label="Damage percentile"><span>Percentile</span>${[50,75,95].map(q=>`<button type="button" data-q="${q}" aria-pressed="${q===pct}" title="${q===50?'Median':q+'th'} percentile on Warcraft Logs">${Q[q]}</button>`).join('')}</div><div class="pq" role="group" aria-label="Damage counted"><span>Count damage on</span>${[['all','Everything'],['boss','Bosses only']].map(([v,t])=>`<button type="button" data-src="${v}" aria-pressed="${v===src}">${t}</button>`).join('')}</div>`:''}</div>`).join('')}
 // tanks and healers: not in the DPS seats, but their buffs count. They fill the rest of the raid.
-const SUPS=[['wT','war','Warrior','tank','Battle Shout, Sunder Armor','Demoralizing Shout, Thunder Clap'],['dT','fer','Druid','tank','Leader of the Pack, Faerie Fire','Mark of the Wild, Innervate, Rebirth'],['pT','pal','Paladin','tank','Blessings','Blessing of Wisdom, Blessing of Salvation, Blessing of Light, Devotion Aura'],['pH','pal','Paladin','healer','Blessings','Blessing of Wisdom, Blessing of Salvation, Blessing of Light, Concentration Aura'],['sH','sha','Shaman','healer','Strength of Earth, an Air totem','Mana Spring Totem, Healing Stream Totem, Tremor Totem, Mana Tide Totem'],['dH','bal','Druid','healer','Faerie Fire','Mark of the Wild, Innervate, Rebirth'],['prH','pri','Priest','healer','No damage buffs','Power Word: Fortitude, Divine Spirit, Shadow Protection, Power Infusion']];
+const SUPS=[['wT','war','Warrior','tank','Battle Shout, Sunder Armor','Demoralizing Shout, Thunder Clap'],['dT','fer','Druid','tank','Leader of the Pack, Faerie Fire, Mark of the Wild','Innervate, Rebirth'],['pT','pal','Paladin','tank','Blessings','Blessing of Wisdom, Blessing of Salvation, Blessing of Light, Devotion Aura'],['pH','pal','Paladin','healer','Blessings','Blessing of Wisdom, Blessing of Salvation, Blessing of Light, Concentration Aura'],['sH','sha','Shaman','healer','Strength of Earth, an Air totem','Mana Spring Totem, Healing Stream Totem, Tremor Totem, Mana Tide Totem'],['dH','bal','Druid','healer','Faerie Fire, Mark of the Wild','Innervate, Rebirth'],['prH','pri','Priest','healer','No damage buffs','Power Word: Fortitude, Divine Spirit, Shadow Protection, Power Infusion']];
 // most common tank/healer setup per raid, from boss kills in reports on the Warcraft Logs rankings (18 Dec 2026)
 const SUPD={10:{pT:1,prH:1,sH:1},20:{wT:1,pT:1,prH:2,dH:1,sH:1},40:{wT:2,pT:1,pH:2,sH:2,dH:2,prH:3}};
 let sup={...SUPD[10]};
@@ -394,13 +395,13 @@ const opts=Object.entries(K).map(([k,v])=>`<option value="${k}" style="color:${O
 // so a player's unbuffed DPS = own ÷ all buffs, and in this raid = unbuffed × buffs present.
 // BUFFS: gain per role (M melee, H hunter, C caster, T tank) of the buffs that logs don't record.
 // The same table is in analysis.js; scripts/check-buffs.js checks that the two match.
-const BUFFS={'Grace of Air':{M:.097,H:.128,T:.097},'Strength of Earth':{M:.035,T:.035},'Leader of the Pack':{M:.025,H:.025,C:.012,T:.025},'Moonkin Aura':{M:.025,H:.025,C:.012,T:.025},'Battle Shout':{M:.09,T:.09},'Blessing of Might':{M:.087,T:.087},'Blessing of Kings':{M:.04,H:.04,C:.01,T:.04},'Trueshot Aura':{H:.05},'Arcane Brilliance':{C:.003}};
+const BUFFS={'Grace of Air':{M:.097,H:.128,T:.097},'Strength of Earth':{M:.035,T:.035},'Leader of the Pack':{M:.025,H:.025,C:.012,T:.025},'Moonkin Aura':{M:.025,H:.025,C:.012,T:.025},'Battle Shout':{M:.09,T:.09},'Blessing of Might':{M:.087,T:.087},'Blessing of Kings':{M:.04,H:.04,C:.01,T:.04},'Trueshot Aura':{H:.05},'Arcane Brilliance':{C:.003},'Mark of the Wild':{M:.021,H:.017,C:.001,T:.021}};
 // Paladins use Greater Blessings per class, one blessing per player from each Paladin: the 1st gives Might to melee and tanks
 // and Kings to Hunters and casters, the 2nd adds Kings to melee and tanks. A 3rd adds no damage. Also in analysis.js.
 const PALADINS=[{M:'Blessing of Might',T:'Blessing of Might',H:'Blessing of Kings',C:'Blessing of Kings'},{M:'Blessing of Kings',T:'Blessing of Kings'}];
 const palCO=i=>Object.fromEntries(Object.entries(PALADINS[i]).map(([r,b])=>[r,BUFFS[b][r]]));
 // CO: what the calculator multiplies. Here "Blessing of Might" stands for the whole 1st Paladin and "Blessing of Kings" for the 2nd.
-const CO={'Windfury Totem':{M:.079,H:.021},'Grace of Air':BUFFS['Grace of Air'],'Strength of Earth':BUFFS['Strength of Earth'],'Leader of the Pack':BUFFS['Leader of the Pack'],'Moonkin aura':BUFFS['Moonkin Aura'],'Faerie Fire':{M:.07,H:.07},'Curse of the Elements':{C:.10},'Curse of Recklessness':{M:.095,H:.095},'Battle Shout':BUFFS['Battle Shout'],'Sunder Armor':{M:.30,H:.30},'Blessing of Might':palCO(0),'Blessing of Kings':palCO(1),'Trueshot Aura':BUFFS['Trueshot Aura'],'Arcane Brilliance':BUFFS['Arcane Brilliance']};
+const CO={'Windfury Totem':{M:.079,H:.021},'Grace of Air':BUFFS['Grace of Air'],'Strength of Earth':BUFFS['Strength of Earth'],'Leader of the Pack':BUFFS['Leader of the Pack'],'Moonkin aura':BUFFS['Moonkin Aura'],'Faerie Fire':{M:.07,H:.07},'Curse of the Elements':{C:.10},'Curse of Recklessness':{M:.095,H:.095},'Battle Shout':BUFFS['Battle Shout'],'Sunder Armor':{M:.30,H:.30},'Blessing of Might':palCO(0),'Blessing of Kings':palCO(1),'Trueshot Aura':BUFFS['Trueshot Aura'],'Arcane Brilliance':BUFFS['Arcane Brilliance'],'Mark of the Wild':BUFFS['Mark of the Wild']};
 const ARM=['Sunder Armor','Curse of Recklessness','Faerie Fire'];
 const cf=(b,r)=>CO[b][r]||0;
 // a fully buffed player: every buff once. Moonkin aura and Faerie Fire are left out because they don't stack with Leader of the Pack and Curse of Recklessness
@@ -421,6 +422,7 @@ function assign(list){
  const F=idx('fer'),B=idx('bal'),D=list.findIndex(id=>id==='fer'||id==='bal');
  if(tD){pv['Leader of the Pack']=-2;pv['Faerie Fire']=-2}else{if(F.length)pv['Leader of the Pack']=F[0];else if(B.length)pv['Moonkin aura']=B[0];if(D>=0)pv['Faerie Fire']=D;else if(dH)pv['Faerie Fire']=-2}if(pv['Curse of Recklessness']!=null){if(pv['Faerie Fire']!=null)Object.defineProperty(pv,'ffBy',{value:pv['Faerie Fire']});delete pv['Faerie Fire']}
  const Mg=idc('mag');if(Mg.length)pv['Arcane Brilliance']=Mg[0];
+ if(tD||dH)pv['Mark of the Wild']=-2;else if(D>=0)pv['Mark of the Wild']=D;
  const Hn=idx('hun');if(Hn.length)pv['Trueshot Aura']=Hn[0];
  const W=idc('war');if(tW){pv['Battle Shout']=-2;pv['Sunder Armor']=-2}else if(W.length){pv['Battle Shout']=W[0];pv['Sunder Armor']=W[0]}
  const Pl=[...Array(Math.min(tP,2)).fill(-2),...idc('pal')];if(Pl.length>0)pv['Blessing of Might']=Pl[0];if(Pl.length>1)pv['Blessing of Kings']=Pl[1];

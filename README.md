@@ -19,7 +19,7 @@ Everything is either **measured** from public Warcraft Logs data or **calculated
 | Windfury | Measured: its extra attacks are a separate damage line |
 | Armor debuffs (Sunder, Faerie Fire, Recklessness) | Measured: Warcraft Logs records each hit before armor, which gives the boss's armor at every hit. Fits Sunder 450 per stack, Faerie Fire 505, Recklessness 640; Faerie Fire doesn't stack with Recklessness |
 | Leader of the Pack / Moonkin aura | Measured per hit in the log checker (the buff list on each hit) |
-| Curses, blessings, shouts, totems, Trueshot, Arcane Brilliance | Calculated from spell values (logs don't record most of these on hits) |
+| Curses, blessings, shouts, totems, Trueshot, Arcane Brilliance, Mark of the Wild | Calculated from spell values (logs don't record most of these on hits) |
 | Default tanks/healers per raid | Most common setup in boss kills from reports on the Warcraft Logs rankings |
 
 The full list, with every value, is on the page under "How it's calculated". The reasoning behind every number is in [`docs/model.md`](docs/model.md).

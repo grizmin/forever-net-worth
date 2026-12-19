@@ -136,7 +136,7 @@ $('ex').onclick=async()=>{$('url').value='https://forever.warcraftlogs.com/repor
 if(new URLSearchParams(location.search).has('example'))$('ex').click();
 const SUP=/^(Restoration|Holy|Discipline|Protection|Guardian)$/;
 const isSup=x=>SUP.test(x.spec||'')||x.role==='T'||x.role==='X';
-const ASSUMED=new Set(['Battle Shout','Blessing of Might','Blessing of Kings','Trueshot Aura','Arcane Brilliance','Strength of Earth','Grace of Air']);
+const ASSUMED=new Set(['Battle Shout','Blessing of Might','Blessing of Kings','Trueshot Aura','Arcane Brilliance','Mark of the Wild','Strength of Earth','Grace of Air']);
 const lbl=(k,who)=>`${esc(k)}${who&&who.length?` <span class="note">(${who.map(esc).join(', ')}${ASSUMED.has(k)?', assumed':''})</span>`:ASSUMED.has(k)?' <span class="note">(assumed)</span>':''}`;
 let last=null,sortK='net',sortDir=-1;
 $('dpsOnly').onchange=()=>{if(last)rows(last)};

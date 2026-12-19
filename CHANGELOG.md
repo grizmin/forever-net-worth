@@ -19,6 +19,7 @@ The current version is in the `VERSION` file.
 - Server: the file check no longer accepts folders next to `public/` whose names start with `public`.
 
 ### Added
+- Mark of the Wild counts as a damage buff: melee +2.1%, Hunters +1.7%, casters +0.1% (calculated from +12 stats), credited to a healer or tank Druid first. Totals of raids with a Druid don't change; damage moves to the Druid. Raids without a Druid are a little lower.
 - Calculator: copy or share a link to the current raid (raid, players, damage, seats, tanks and healers are kept in the link).
 - GitHub link with the GitHub icon in the top right of both pages (icon only on phones).
 - Privacy page (`/privacy.html`), linked from both pages' footers.
@@ -33,7 +34,7 @@ The current version is in the `VERSION` file.
 
 ### Changed
 - Calculator: Best raid in 20- and 40-man takes at most half the DPS seats from one class.
-- Calculator: "Most common setup" looks like the DPS presets; tanks and healers always list their non-damage buffs (Mark of the Wild, Innervate, Demoralizing Shout, Devotion Aura, …).
+- Calculator: "Most common setup" looks like the DPS presets; tanks and healers always list their non-damage buffs (Innervate, Demoralizing Shout, Devotion Aura, …).
 - Calculator: numbered steps (pick a raid, see each spec, set tanks and healers, pick the DPS seats); tanks and healers come before the DPS seats, with a "Most common setup" button; plain labels on the switches (Percentile: Average 50th / Good 75th / Top 95th, Count damage on: Everything / Bosses only); the Real DPS / Score switch is a small toggle next to the spec list; tanks and healers have their own box, split into Tanks and Healers.
 - Calculator: shorter intro under the title, with the date range of the DPS data; the Score note sits next to the Score switch.
 - Search: page titles and descriptions say what the site is for (WoW Forever class DPS and buff value), structured data (WebSite, WebApplication, FAQ), a Common questions section, current sitemap dates, and gzip compression and image caching in the server.
