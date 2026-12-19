@@ -8,6 +8,7 @@ The current version is in the `VERSION` file.
 
 
 ### Fixed
+- Spec list, "In your raid": each spec shows what its players actually give (same as their seat cards), so buffs a 2nd player of the class would also give (e.g. Arcane Brilliance with two Mages) are no longer hidden; small buff parts get a visible bar.
 - Class buff cards: Mage (Arcane Brilliance), Hunter (Trueshot Aura) and Mark of the Wild on the Druid card.
 - GitHub button lines up with the page content on wide screens.
 - Tests: `npm run test:update` no longer empties the totals snapshot.
