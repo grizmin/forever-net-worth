@@ -206,6 +206,13 @@ a{color:var(--acc)}
 @media(max-width:640px){.tops li{grid-template-columns:22px 56px minmax(0,1fr) auto}.tops .d{display:none}}
 .tot{display:flex;gap:6px 22px;flex-wrap:wrap;align-items:baseline;margin:10px 0 0;font-size:16px;color:var(--mute)}
 .tot b{font-size:24px;color:var(--ink)}
+.divd{margin-top:8px}
+.divd summary{cursor:pointer;display:flex;align-items:center;gap:8px;min-height:40px;padding:4px 14px;border-radius:10px;border:2px solid transparent;background:linear-gradient(var(--card),var(--card)) padding-box,linear-gradient(90deg,#ff5f6d,#ffb347,#f9f871,#6fe0c8,#4da6ff,#a78bfa,#ff6ec7) border-box;font-size:14px;font-weight:600;color:var(--ink);list-style:none}
+.divd summary::-webkit-details-marker{display:none}
+.divd summary::after{content:'▾';color:var(--mute)}.divd[open] summary::after{content:'▴'}.divd[open] summary{margin-bottom:8px}
+.divd summary small{margin-left:auto;color:var(--mute);font-weight:500;font-size:12px}
+.divd summary:hover{filter:brightness(1.2)}
+.divd .rb{background:linear-gradient(90deg,#ff5f6d,#ffb347,#f9f871,#6fe0c8,#4da6ff,#a78bfa,#ff6ec7);-webkit-background-clip:text;background-clip:text;color:transparent;font-weight:800}
 #bSupD.sm{min-height:30px;padding:0 12px;font-size:13px}
 </style>
 <section class="seats">
@@ -218,6 +225,7 @@ a{color:var(--acc)}
 
 <p class="note" style="margin:0 0 10px">Start from one of the top 10 compositions, or click any seat to swap its spec. Each seat's list shows the raid total with that spec, best first.</p>
 <div id="topRaids" hidden></div>
+<div id="divRaids"></div>
 <p class="note" id="bestMsg" style="margin:8px 0 10px" aria-live="polite"></p>
 <div class="sg" id="seats"></div>
 <div class="tot"><span hidden><b id="tAll"></b></span><span>Without any buffs <b id="tOwn"></b></span><span>Melee <b id="nM"></b> · Casters <b id="nC"></b> · Hunters <b id="nH"></b></span></div>
@@ -492,7 +500,7 @@ function state(list,skip=-1){
 }
 const tot=b=>b.reduce((a,x)=>a+x[1],0);
 function calc(){
- renderRaids();saveHash();document.querySelectorAll('[data-c]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.c===comp));if(comp&&setupKey()!==lastSetup){lastSetup=setupKey();compose()}if(!comp&&topRaids.length&&topKey&&topKey!==setupKey()){topRaids=[];$('bestMsg').textContent=''}if($('topRaids'))renderTop();
+ renderRaids();saveHash();document.querySelectorAll('[data-c]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.c===comp));if(comp&&setupKey()!==lastSetup){lastSetup=setupKey();compose()}if(!comp&&topRaids.length&&topKey&&topKey!==setupKey()){topRaids=[];$('bestMsg').textContent=''}if($('topRaids'))renderTop();if(typeof renderDiv==='function')renderDiv();
  document.querySelectorAll('[data-s]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.s===size));document.querySelectorAll('[data-u]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.u===unit));document.querySelectorAll('[data-q]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.q===pct));
  const st=state(seats),b=st.out;
  let all=0,unb=0,dps=0;const cnt={M:0,C:0,H:0};
@@ -582,6 +590,30 @@ document.addEventListener('click',e=>{const b=e.target.closest('li[data-top]');i
 document.addEventListener('keydown',e=>{const b=e.target.closest?.('li[data-top]');if(b&&(e.key==='Enter'||e.key===' ')){e.preventDefault();useTop(b)}});
 // raid composition: Balanced (default), Best, Melee-heavy, Caster-heavy, all from one search for the current setup.
 // While one is chosen, changing the raid, percentile, damage or tanks and healers picks it again; editing a seat by hand drops it.
+// Diverse ("rainbow"): the 10 best raids with one of each DPS class (every seat a different class when there are
+// no more seats than classes; else every class at least once, the rest best picks under the class cap). For comparison.
+function diverseRaids(n){const ids=Object.keys(K),cl=id=>K[id].n,CL=[...new Set(ids.map(cl))],cap=classCap(n),pool=new Map();
+ const ok=l=>{const c={};for(const id of l)c[cl(id)]=(c[cl(id)]||0)+1;const v=Object.values(c);return n<=CL.length?v.every(x=>x===1):Object.keys(c).length===CL.length&&v.every(x=>x<=cap)};
+ const keep=(l,t)=>{const k=l.slice().sort().join(',');if(!pool.has(k))pool.set(k,{t,l:l.slice()})};
+ const byCl=CL.map(c=>ids.filter(id=>cl(id)===c));
+ for(let st=0;st<8;st++){let l=[];for(let i=0;i<n;i++){const g=byCl[(i+st)%CL.length];l.push(g[(st+Math.floor(i/CL.length))%g.length])}
+  if(!ok(l))continue;let t=raidTotal(l),imp=true;keep(l,t);
+  while(imp){imp=false;for(let i=0;i<n;i++)for(const id of ids){if(id===l[i])continue;const c=l.slice();c[i]=id;if(!ok(c))continue;const ct=raidTotal(c);keep(c,ct);if(ct>t+1e-9){l=c;t=ct;imp=true}}}}
+ const all=[...pool.values()].sort((a,b)=>b.t-a.t),minD=n>=14?3:1,out=[];
+ const dist=(a,b)=>{const c={};a.forEach(x=>c[x]=(c[x]||0)+1);let same=0;b.forEach(x=>{if(c[x]>0){c[x]--;same++}});return n-same};
+ for(const r of all){if(out.length>=10)break;if(out.every(o=>dist(o.l,r.l)>=minD))out.push({t:r.t,l:r.l.slice().sort((a,b)=>ids.indexOf(a)-ids.indexOf(b))})}return out}
+let divRaids=[],divKey='',divOpen=false;const divCache=new Map();
+function renderDiv(){const el=$('divRaids');if(!el)return;if(divKey!==setupKey()){divRaids=[];divKey=''}
+ const sum=`<summary><span class="rb">Rainbow</span> top 10 with one of each DPS class<small>compare</small></summary>`;
+ if(!divRaids.length){el.innerHTML=`<details class="divd">${sum}</details>`;el.querySelector('details').ontoggle=e=>{if(!e.target.open)return;divOpen=true;e.target.querySelector('small').textContent='finding…';
+  setTimeout(()=>{const k=setupKey();if(!divCache.has(k)){search();divCache.set(k,diverseRaids(nD()));if(divCache.size>30)divCache.delete(divCache.keys().next().value)}divRaids=divCache.get(k);divKey=k;renderDiv()},20)};return}
+ const cur=seats.slice().sort().join(','),b=(topRaids[0]||divRaids[0]).t;
+ el.innerHTML=`<details class="divd"${divOpen?' open':''}>${sum}<ol class="tops">${divRaids.map((r,i)=>{const on=r.l.slice().sort().join(',')===cur;return `<li class="${on?'on':''}" data-div="${i}" tabindex="0" role="button" aria-pressed="${on}" aria-label="Use rainbow raid ${i+1}: ${fv(r.t)}"><b>${fv(r.t)}</b><span class="d">${b>r.t?'−'+(100*(b-r.t)/b).toFixed(1)+'%':''}</span><span class="m">${mix(r.l)}</span><span class="u">${on?'in use':''}</span></li>`}).join('')}</ol><p class="note" style="margin:4px 0 0">${nD()<=9?'Every seat a different class.':'Every class at least once, the other seats the best picks.'} The % is how far each is below the best raid for these tanks and healers (${fv(b)}). For comparison: what a mixed pick-up raid loses.</p></details>`;
+ el.querySelector('details').ontoggle=e=>divOpen=e.target.open}
+const useDiv=b=>{const i=+b.dataset.div,r=divRaids[i];if(!r)return;T('rainbow_raid_use',{rank:i+1,size});divOpen=false;comp=null;seats=r.l.slice();lastSetup=setupKey();build();
+ const bt=(topRaids[0]||r).t;$('bestMsg').innerHTML=`Rainbow raid ${i+1}: one of each DPS class, ${(100*(bt-r.t)/bt).toFixed(1)}% below the best (${fv(bt)}): ${mix(r.l)}.`};
+document.addEventListener('click',e=>{const b=e.target.closest('li[data-div]');if(b)useDiv(b)});
+document.addEventListener('keydown',e=>{const b=e.target.closest?.('li[data-div]');if(b&&(e.key==='Enter'||e.key===' ')){e.preventDefault();useDiv(b)}});
 let comp='balanced',compT=0,lastSetup='';const compCache=new Map(),setupKey=()=>JSON.stringify([size,pct,src,sup]);
 const COMP={'balanced':'Balanced: the most classes within 5% of the best raid found','highest':'Best: the highest raid total found','melee-heavy':'Melee-heavy: the most melee within 5% of the best raid found','caster-heavy':'Caster-heavy: the most casters within 5% of the best raid found'};
 function search(){const k=setupKey();if(!compCache.has(k)){bestRaid(nD());compCache.set(k,{topRaids,topTags});if(compCache.size>30)compCache.delete(compCache.keys().next().value)}({topRaids,topTags}=compCache.get(k));topKey=k}
