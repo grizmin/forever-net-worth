@@ -193,7 +193,7 @@ a{color:var(--acc)}
 
 <p class="note" id="bestMsg" style="margin:0 0 6px" aria-live="polite"></p>
 <div id="topRaids" hidden></div>
-<p class="note" style="margin:0 0 8px">Start from a preset, then click any seat to swap its spec. Each seat's list shows the raid total with that spec, best first.</p>
+<p class="note" style="margin:0 0 8px">Start from one of the top 10 compositions below, or click any seat to swap its spec. Each seat's list shows the raid total with that spec, best first.</p>
 <div class="sg" id="seats"></div>
 <div class="tot"><span hidden><b id="tAll"></b></span><span>Without any buffs <b id="tOwn"></b></span><span>Melee <b id="nM"></b> · Casters <b id="nC"></b> · Hunters <b id="nH"></b></span></div>
 
@@ -549,7 +549,7 @@ $('bSupD').onclick=()=>{sup={...SUPD[size]};T('support_preset',{size});fit();bui
 // top 10 raids from the last Best raid search; "Use" puts one in the seats
 const mix=l=>{const c={};l.forEach(id=>c[id]=(c[id]||0)+1);return Object.entries(c).map(([id,n])=>`${n}× <span class="cn" style="color:${OC(id)}">${K[id].n}</span> (${K[id].sp})`).join(', ')};
 let topOpen=false;
-function renderTop(){const el=$('topRaids');if(!topRaids.length){el.hidden=true;return}const cur=seats.slice().sort().join(','),b=topRaids[0].t;
+function renderTop(){const el=$('topRaids');if(!topRaids.length){el.hidden=false;el.innerHTML=`<details class="topd"><summary>Top 10 DPS compositions for your tanks &amp; healers</summary></details>`;el.querySelector('details').ontoggle=e=>{if(!e.target.open)return;topOpen=true;e.target.querySelector('summary').textContent='Finding the raids…';setTimeout(()=>{search();renderTop()},20)};return}const cur=seats.slice().sort().join(','),b=topRaids[0].t;
  el.hidden=false;el.innerHTML=`<details class="topd"${topOpen?' open':''}><summary>Top ${topRaids.length} DPS compositions for your tanks &amp; healers</summary><ol class="tops">${topRaids.map((r,i)=>{const on=r.l.slice().sort().join(',')===cur;const tg=topTags[r.l.slice().sort().join(',')];return `<li class="${tg?'pick':''}${on?' on':''}" data-top="${i}" tabindex="0" role="button" aria-pressed="${on}" aria-label="Use raid ${i+1}: ${fv(r.t)}"><b>${fv(r.t)}</b><span class="d">${i?'−'+(100*(b-r.t)/b).toFixed(1)+'%':''}</span><span class="m">${(topTags[r.l.slice().sort().join(',')]||[]).map(g=>`<em class="pk${g===comp?' b':''}">${g==='highest'?'best':g}</em>`).join('')}${mix(r.l)}</span><span class="u">${on?'in use':''}</span></li>`}).join('')}</ol><p class="note" style="margin:4px 0 0"><em class="pk b">balanced</em> most classes, <em class="pk">best</em> highest total, <em class="pk">melee-heavy</em> / <em class="pk">caster-heavy</em> most melee / casters, all within 5% of the best. Found for the tanks and healers above; change them and the list is found again. The page starts with the balanced one. Best ones found by the search, not every possible raid; raids within 1–2% of each other are practically equal.</p></details>`;el.querySelector('details').ontoggle=e=>topOpen=e.target.open}
 const useTop=b=>{const i=+b.dataset.top,r=topRaids[i];if(!r)return;T('top_raid_use',{rank:i+1,size});topOpen=false;const tg=topTags[r.l.slice().sort().join(',')];comp=tg?tg[0]:null;if(comp){applyComp(comp);return}seats=r.l.slice();lastSetup=setupKey();build();
  {const g=(100*(topRaids[0].t-r.t)/topRaids[0].t).toFixed(1);$('bestMsg').innerHTML=`Raid ${i+1} of the top ${topRaids.length} for your tanks and healers (${g}% below the best): ${mix(r.l)}.`}};
