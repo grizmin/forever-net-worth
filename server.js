@@ -144,14 +144,24 @@ const JOKE_SYSTEM = 'You write one short, good-natured joke about a World of War
   'Hunters and pets, Warriors and rage, Paladins and blessings, Rogues and stealth, Mages and conjured water, Shamans and totems, ' +
   'Druids and shapeshifting, Priests and healing. Keep it friendly and safe for a public site: no slurs, no real people, no adult content. ' +
   'At most two sentences. Reply with the joke only: no preamble, quotes, hashtags or emoji.';
-const jokes = new Map(); // "Class|Spec" -> recent jokes
+// The owner's jokes live in public/index.html (const JOKES={...}; as JSON); the AI sees some as examples of the humor wanted.
+const OWN_JOKES = (() => { try { return JSON.parse(fs.readFileSync(path.join(PUBLIC, 'index.html'), 'utf8').match(/const JOKES=(\{[\s\S]*?\});/)[1]); } catch (e) { console.error('JOKES not read: ' + e.message); return {}; } })();
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const examples = cls => {
+  const own = shuffle(OWN_JOKES[cls] || []).slice(0, 6);
+  const other = shuffle(Object.entries(OWN_JOKES).filter(([c]) => c !== cls).flatMap(([c, l]) => l.map(t => c + ': ' + t))).slice(0, 6);
+  return [...own.map(t => cls + ': ' + t), ...other];
+};
+const jokes = new Map(); // "Class|Spec" -> recent AI jokes
 let jokeDay = '', jokeCount = 0;
 async function newJoke(cls, spec) {
   const res = await fetch(AI_URL, {
     method: 'POST', signal: AbortSignal.timeout(API_TIMEOUT),
     headers: { 'content-type': 'application/json', 'x-api-key': AI_KEY, 'anthropic-version': '2026-10-21' },
     body: JSON.stringify({ model: AI_MODEL, max_tokens: 300, thinking: { type: 'disabled' }, output_config: { effort: 'low' },
-      system: JOKE_SYSTEM, messages: [{ role: 'user', content: `Class: ${cls}. Spec or role: ${spec}.` }] }),
+      system: JOKE_SYSTEM, messages: [{ role: 'user', content: (() => { const ex = examples(cls);
+        return (ex.length ? 'Jokes the site owner likes; match their style and humor, but write a new one (do not repeat or rephrase these):\n' +
+          ex.map(t => '- ' + t).join('\n') + '\n\n' : '') + `Class: ${cls}. Spec or role: ${spec}.`; })() }] }),
   });
   const j = await res.json().catch(() => ({}));
   if (!res.ok) throw new Error('joke API ' + res.status + ': ' + (j.error?.message || ''));
@@ -173,6 +183,11 @@ async function joke(cls, spec, ip) {
   const text = await newJoke(cls, spec);
   list.push(text); if (list.length > 12) list.shift(); jokes.set(k, list);
   return { joke: text, fresh: true };
+}
+// Thumbs down drops an AI joke from reuse; both votes go to the server log, so good ones can be added to JOKES by hand.
+function vote(cls, spec, text, up) {
+  console.log('JOKE ' + (up ? 'UP' : 'DOWN') + ' [' + cls + ' ' + spec + '] ' + JSON.stringify(text));
+  if (!up) { const k = cls + '|' + spec, list = jokes.get(k); if (list) jokes.set(k, list.filter(t => t !== text)); }
 }
 const jokeHits = new Map();
 const jokeLimited = ip => { // at most 6 new jokes per visitor per minute
@@ -218,9 +233,14 @@ http.createServer(async (req, res) => {
   try {
     if (u.pathname.startsWith('/api/')) {
       if (limited(req.socket.remoteAddress)) return send(429, JSON.stringify({ error: 'Too many requests, wait a minute.' }));
-      if (u.pathname === '/api/joke') {
+      if (u.pathname === '/api/joke' || u.pathname === '/api/joke-vote') {
         const cls = u.searchParams.get('class') || '', spec = u.searchParams.get('spec') || '';
         if (!Object.hasOwn(SPECS, cls) || !SPECS[cls].includes(spec)) return send(400, JSON.stringify({ error: 'Unknown class or spec.' }));
+        if (u.pathname === '/api/joke-vote') {
+          const text = (u.searchParams.get('joke') || '').slice(0, 400), up = u.searchParams.get('v') === 'up';
+          if (!text || jokeLimited(req.socket.remoteAddress)) return send(204, '');
+          vote(cls, spec, text, up); return send(204, '');
+        }
         try {
           const j = await joke(cls, spec, req.socket.remoteAddress);
           return j ? send(200, JSON.stringify(j)) : send(503, JSON.stringify({ error: 'No jokes from the AI right now.' }));

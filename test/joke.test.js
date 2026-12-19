@@ -55,3 +55,21 @@ test('joke: no key or a refusal gives 503, so the page uses its own list', async
   assert.equal((await get(withKey, 'class=Hunter&spec=Survival')).status, 503);
   reply = () => ({ stop_reason: 'end_turn', content: [{ type: 'text', text: 'Test joke about a class.' }] });
 });
+
+test('joke: the owner\'s jokes from index.html go to Claude as style examples', async () => {
+  const page = require('fs').readFileSync(path.join(__dirname, '..', 'public', 'index.html'), 'utf8');
+  const own = JSON.parse(page.match(/const JOKES=(\{[\s\S]*?\});/)[1]);
+  await get(withKey, 'class=Rogue&spec=Combat');
+  const c = seen.at(-1).body.messages[0].content;
+  assert.match(c, /match their style/);
+  assert.ok(own.Rogue.some(j => c.includes(j)), 'a Rogue joke from the list is shown');
+});
+
+test('joke: thumbs down drops an AI joke from reuse', async () => {
+  const vote = (q) => fetch(withKey + '/api/joke-vote?' + q, { method: 'POST' }).then(r => r.status);
+  assert.equal(await vote('class=Gnome&spec=x&v=up&joke=a'), 400);
+  assert.equal(await vote('class=Rogue&spec=Combat&v=down&joke=' + encodeURIComponent('Test joke about a class.')), 204);
+  reply = () => ({ stop_reason: 'end_turn', content: [{ type: 'text', text: 'Another test joke.' }] });
+  for (let i = 0; i < 5; i++) assert.notEqual((await get(withKey, 'class=Rogue&spec=Combat')).body.joke, 'Test joke about a class.');
+  reply = () => ({ stop_reason: 'end_turn', content: [{ type: 'text', text: 'Test joke about a class.' }] });
+});

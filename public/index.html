@@ -228,6 +228,7 @@ a{color:var(--acc)}
 .jk p{margin:4px 0 8px;font-size:15px;line-height:1.45;color:var(--ink)}
 .jka{display:flex;align-items:center;gap:8px}.jka small{color:var(--mute);font-size:11px;margin-left:auto}
 .jka button{min-height:30px;padding:0 12px;font-size:13px}
+.jka .jkv{padding:0 7px;background:none;border-color:transparent;opacity:.75}.jka .jkv:hover{opacity:1;border-color:var(--line)}.jka .jkv[aria-pressed="true"]{opacity:1;border-color:var(--acc)}
 #jkX{min-width:30px;padding:0;font-size:18px;line-height:1}
 .rk .jke{all:unset;cursor:pointer;border-radius:50%;display:inline-flex}
 .rk .jke:hover .em,.rk .jke:focus-visible .em{transform:scale(1.12) rotate(-8deg);box-shadow:0 0 14px var(--c)}
@@ -392,7 +393,7 @@ a{color:var(--acc)}
 </main>
 
 <button type="button" id="jkBtn" class="jkb" title="A joke about a class in your raid"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16v11H9l-5 4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="9" cy="9.5" r="1.2" fill="currentColor"/><circle cx="15" cy="9.5" r="1.2" fill="currentColor"/></svg><span>Class joke</span></button>
-<div id="jk" class="jk" hidden><div id="jkEm"></div><div class="jkm"><b id="jkWho"></b><p id="jkTxt" aria-live="polite"></p><div class="jka"><button type="button" id="jkMore">Another one</button><small id="jkSrc"></small><button type="button" id="jkX" aria-label="Close">×</button></div></div></div>
+<div id="jk" class="jk" hidden><div id="jkEm"></div><div class="jkm"><b id="jkWho"></b><p id="jkTxt" aria-live="polite"></p><div class="jka"><button type="button" id="jkMore">Another one</button><span id="jkVote" hidden><button type="button" class="jkv" data-v="up" aria-label="Funny">👍</button><button type="button" class="jkv" data-v="down" aria-label="Not funny">👎</button></span><small id="jkSrc"></small><button type="button" id="jkX" aria-label="Close">×</button></div></div></div>
 <script>
 {
 const $=i=>document.getElementById(i);
@@ -591,22 +592,60 @@ function pinRank(){const r=document.querySelector('.rank');if(r)r.style.top=Math
 addEventListener('resize',pinRank);
 const T=(n,p)=>{try{window.gtag&&gtag('event',n,p||{})}catch(e){}};
 // ---- class jokes: from the server (Claude Haiku) when it has a key, else from this list ----
-const JOKES={Warrior:["A Warrior's rage bar is the only thing in the raid that fills up faster when the healers go AFK.","Warriors don't read tooltips. They hit the boss until the tooltip gives up."],
- Rogue:["Our Rogue says he was in the raid the whole time. Nobody can prove otherwise.","Rogues vanish so often the guild bank thinks they're a rumor."],
- Hunter:["The Hunter pulled the boss again. To be fair, the pet asked first.","Hunters bring great DPS and better excuses: 'Growl was off, but emotionally it was on.'"],
- Mage:["Mages conjure water for the whole raid, then sigh about it for the whole raid.","Every Mage has two settings: Arcane Explosion and 'why is everything chasing me?'"],
- Warlock:["The Warlock asked for help with the summon. Twelve people clicked. Eleven regret it.","Warlocks keep a soul shard in every bag slot, just in case a feeling needs storing."],
- Priest:["A Priest walks into Onyxia's Lair. Thirty-nine people immediately stand behind them.","Fortitude is the only reason the Rogues survive the stairs."],
- Druid:["Druids can be a bear, a cat, a tree or a moonkin, and still get asked 'can you just heal?'","Druids pack four sets of gear and still forget the seed for Rebirth."],
- Shaman:["Shamans drop so many totems the boss needs a map to find the tank.","Windfury crits, the Shaman takes credit. The Warrior crits, the Shaman still takes credit."],
- Paladin:["Paladins have a blessing for everything except remembering who gets which blessing.","Divine Shield, then Hearthstone: the Paladin's favorite raid strategy."]};
+// Your jokes, per class (JSON: the server reads this block too and shows the AI a few as examples of the humor wanted).
+const JOKES={
+ "Warrior": [
+  "A Warrior's rage bar is the only thing in the raid that fills up faster when the healers go AFK.",
+  "Warriors don't read tooltips. They hit the boss until the tooltip gives up."
+ ],
+ "Rogue": [
+  "Our Rogue says he was in the raid the whole time. Nobody can prove otherwise.",
+  "Rogues vanish so often the guild bank thinks they're a rumor."
+ ],
+ "Hunter": [
+  "The Hunter pulled the boss again. To be fair, the pet asked first.",
+  "Hunters bring great DPS and better excuses: 'Growl was off, but emotionally it was on.'"
+ ],
+ "Mage": [
+  "Mages conjure water for the whole raid, then sigh about it for the whole raid.",
+  "Every Mage has two settings: Arcane Explosion and 'why is everything chasing me?'"
+ ],
+ "Warlock": [
+  "The Warlock asked for help with the summon. Twelve people clicked. Eleven regret it.",
+  "Warlocks keep a soul shard in every bag slot, just in case a feeling needs storing."
+ ],
+ "Priest": [
+  "A Priest walks into Onyxia's Lair. Thirty-nine people immediately stand behind them.",
+  "Fortitude is the only reason the Rogues survive the stairs."
+ ],
+ "Druid": [
+  "Druids can be a bear, a cat, a tree or a moonkin, and still get asked 'can you just heal?'",
+  "Druids pack four sets of gear and still forget the seed for Rebirth."
+ ],
+ "Shaman": [
+  "Shamans drop so many totems the boss needs a map to find the tank.",
+  "Windfury crits, the Shaman takes credit. The Warrior crits, the Shaman still takes credit."
+ ],
+ "Paladin": [
+  "Paladins have a blessing for everything except remembering who gets which blessing.",
+  "Divine Shield, then Hearthstone: the Paladin's favorite raid strategy."
+ ]
+};
 const jkPick=()=>{const l=seats.map(id=>[K[id].n,K[id].sp,id]);for(const [k,id,n,role] of SUPS)if(sup[k]>0)l.push([n,role,id]);return l[Math.floor(Math.random()*l.length)]};
 let jkLast=null,jkBusy=false;
 async function tellJoke(who){if(jkBusy)return;jkBusy=true;const [n,sp,id]=who||jkPick();jkLast=who||null;
- const box=$('jk');box.hidden=false;box.style.setProperty('--c',OC(id));$('jkEm').innerHTML=em(id,44);$('jkWho').textContent=`${n} · ${sp}`;$('jkTxt').textContent='…';$('jkSrc').textContent='';
- let text='',src='';try{const r=await fetch(`/api/joke?class=${encodeURIComponent(n)}&spec=${encodeURIComponent(sp)}`,{signal:AbortSignal.timeout(12000)});if(r.ok){text=(await r.json()).joke||'';src='written by Claude Haiku'}}catch(e){}
- if(!text){const l=JOKES[n]||JOKES.Warrior;text=l[Math.floor(Math.random()*l.length)]}
- $('jkTxt').textContent=text;$('jkSrc').textContent=src;T('class_joke',{class:n,spec:sp,ai:!!src});jkBusy=false}
+ const box=$('jk');box.hidden=false;box.style.setProperty('--c',OC(id));$('jkEm').innerHTML=em(id,44);$('jkWho').textContent=`${n} · ${sp}`;$('jkTxt').textContent='…';$('jkSrc').textContent='';$('jkVote').hidden=true;
+ const own=JOKES[n]||JOKES.Warrior;let text='',src='';
+ // Half the time one of the owner's jokes; otherwise the AI writes a new one in their style.
+ if(Math.random()<.5)text=own[Math.floor(Math.random()*own.length)];
+ else try{const r=await fetch(`/api/joke?class=${encodeURIComponent(n)}&spec=${encodeURIComponent(sp)}`,{signal:AbortSignal.timeout(12000)});if(r.ok){text=(await r.json()).joke||'';src='written by Claude Haiku'}}catch(e){}
+ if(!text)text=own[Math.floor(Math.random()*own.length)];
+ $('jkTxt').textContent=text;$('jkSrc').textContent=src;jkCur=src?{n,sp,id,text}:null;$('jkVote').hidden=!src;$('jkVote').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed','false'));T('class_joke',{class:n,spec:sp,ai:!!src});jkBusy=false}
+let jkCur=null;
+$('jkVote').onclick=e=>{const b=e.target.closest('[data-v]');if(!b||!jkCur||b.getAttribute('aria-pressed')==='true')return;const v=b.dataset.v;
+ $('jkVote').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));T('class_joke_vote',{class:jkCur.n,vote:v});
+ fetch(`/api/joke-vote?class=${encodeURIComponent(jkCur.n)}&spec=${encodeURIComponent(jkCur.sp)}&v=${v}&joke=${encodeURIComponent(jkCur.text)}`,{method:'POST'}).catch(()=>{});
+ if(v==='down')tellJoke([jkCur.n,jkCur.sp,jkCur.id])};
 $('jkBtn').onclick=()=>tellJoke();$('jkMore').onclick=()=>tellJoke(jkLast);$('jkX').onclick=()=>{$('jk').hidden=true;jkLast=null};
 document.addEventListener('click',e=>{const b=e.target.closest('[data-jk]');if(!b)return;const id=b.dataset.jk;tellJoke([K[id].n,K[id].sp,id])});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('jk').hidden){$('jk').hidden=true;jkLast=null}});

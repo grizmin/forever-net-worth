@@ -20,6 +20,7 @@ The current version is in the `VERSION` file.
 
 ### Added
 - Class jokes: a "Class joke" button (bottom right) tells a joke about a class in your raid; click any spec emblem in step 2 for a joke about that spec. Written by Claude Haiku 5.5 when the server has `ANTHROPIC_API_KEY` (`/api/joke`, class names only, jokes reused, per-visitor and daily limits), otherwise from a built-in list. Privacy page updated.
+- Class jokes: half come from the owner's list in `index.html`, half are written by Claude in that style (the list is sent as examples); 👍/👎 on AI jokes, 👎 drops one from reuse, votes go to the server log.
 - Link preview image (og.png) shows the current page with the Top 10 and Rainbow lists, the spec list, tanks & healers and DPS seats (20-man).
 - Calculator: the spec list (step 2) is split into "In your raid" (with a 2× style count) and "Not in your raid" (dimmed: what one would be worth if you swapped it in).
 - Calculator: "Rainbow" list under the Top 10 button: the 10 best raids with one of each DPS class (every seat a different class when there are no more seats than classes, as in 10-man; else every class at least once), each with how far it is below the best raid for the same tanks and healers. Click a row to use it. For comparison only.
