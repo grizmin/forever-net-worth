@@ -52,6 +52,7 @@ The current version is in the `VERSION` file.
 - `docs/model.md`: the reasoning behind every number.
 
 ### Changed
+- Log checker: boss kills are a table (pulled at, length, players, raid DPS once read) instead of a dropdown; clicking a kill loads it right away, and kills already read open instantly.
 - Log checker: the percentile columns are always shown (no button).
 - Calculator heading is now "DPS class net worth" (browser tab title and search text unchanged).
 - Calculator: Best raid in 20- and 40-man takes at most half the DPS seats from one class.
