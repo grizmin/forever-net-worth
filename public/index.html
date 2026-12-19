@@ -164,7 +164,6 @@ a{color:var(--acc)}
 .sp .nm{font-weight:600;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.sp .ds{grid-column:1/-1;font-size:12px;color:var(--mute);line-height:1.3;margin-top:2px}.sp.z{opacity:.7}.sp .xb{grid-column:1/-1;font-size:12px;color:var(--ink);opacity:.8;line-height:1.35;margin-top:3px;padding-top:3px;border-top:1px solid var(--line)}.sp .xb i{color:var(--mute);font-style:normal}
 .stp{display:flex;align-items:center;gap:6px}.stp button{min-width:36px;min-height:36px;padding:0;font-size:18px;line-height:1}.stp button:disabled{opacity:.35;cursor:default}.stp b{min-width:16px;text-align:center;font-size:16px}
 .best{border-color:var(--acc)!important;color:var(--acc)!important;font-weight:700}
-.comp .cl{font-size:14px;font-weight:600;color:#e8efea;margin-right:4px;flex-basis:100%}
 .topd summary{cursor:pointer;display:inline-flex;align-items:center;min-height:32px;padding:0 12px;border:1px solid var(--line);border-radius:8px;font-size:13px;color:#cfdcd5;list-style:none}
 .topd summary::-webkit-details-marker{display:none}
 .topd summary::after{content:'▾';margin-left:8px;color:var(--mute)}
@@ -172,13 +171,13 @@ a{color:var(--acc)}
 .topd[open] summary{margin-bottom:8px}
 .topd summary:hover{border-color:var(--acc)}
 .tops{list-style:none;margin:0;padding:0;display:grid;gap:4px;counter-reset:t}
-.tops li{counter-increment:t;display:grid;grid-template-columns:28px 64px 56px minmax(0,1fr) auto;gap:8px;align-items:center;padding:5px 8px;border:1px solid var(--line);border-radius:8px;background:rgba(255,255,255,.02);font-size:13px}
+.tops li{counter-increment:t;cursor:pointer;transition:border-color .15s,background-color .15s,transform .15s;display:grid;grid-template-columns:28px 64px 56px minmax(0,1fr) auto;gap:8px;align-items:center;padding:5px 8px;border:1px solid var(--line);border-radius:8px;background:rgba(255,255,255,.02);font-size:13px}
 .tops li::before{content:counter(t);color:var(--mute);text-align:right}
-.tops li.on{border-color:var(--acc)}.tops b{font-size:15px;color:var(--ink)}.tops .d{color:var(--mute)}.tops .m{color:#cfdcd5;line-height:1.35}.tops .pk{font-style:normal;font-size:11px;font-weight:700;color:var(--gold);border:1px solid var(--gold);border-radius:6px;padding:0 6px;margin-right:4px;white-space:nowrap}.tops .pk.b{background:var(--gold);color:#06201a}
-.tops button{min-height:30px;padding:0 14px;font-size:13px;font-weight:700;color:#06201a;background:var(--acc);border:1px solid var(--acc)}
-.tops button:not(:disabled):hover{filter:brightness(1.15)}
-.tops button:disabled{background:transparent;color:var(--mute);border-color:var(--line)}
-.cn{font-weight:600}.tops button:disabled{opacity:.6;cursor:default}
+.tops li.pick{border-color:color-mix(in srgb,var(--gold) 45%,var(--line));background:color-mix(in srgb,var(--gold) 6%,transparent)}
+.tops li:hover,.tops li:focus-visible{border-color:color-mix(in srgb,var(--acc) 55%,var(--line));background:color-mix(in srgb,var(--acc) 7%,transparent);outline:none;transform:translateX(2px)}
+.tops li.on{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 10%,transparent);cursor:default;transform:none}
+.tops .u{font-size:12px;color:var(--acc);min-width:44px;text-align:right}.tops b{font-size:15px;color:var(--ink)}.tops .d{color:var(--mute)}.tops .m{color:#cfdcd5;line-height:1.35}.topd .pk{font-style:normal;font-size:11px;font-weight:700;color:var(--gold);border:1px solid var(--gold);border-radius:6px;padding:0 6px;margin-right:4px;white-space:nowrap}.topd .pk.b{background:var(--gold);color:#06201a}
+.cn{font-weight:600}
 @media(max-width:640px){.tops li{grid-template-columns:22px 56px minmax(0,1fr) auto}.tops .d{display:none}}
 .tot{display:flex;gap:6px 22px;flex-wrap:wrap;align-items:baseline;margin:10px 0 0;font-size:16px;color:var(--mute)}
 .tot b{font-size:24px;color:var(--ink)}
@@ -191,7 +190,7 @@ a{color:var(--acc)}
 <div id="sup"></div>
 </div>
 <h2><span class="num">4</span>Pick the DPS seats</h2>
-<div class="bar comp" role="group" aria-label="Raid composition" style="margin:0 0 8px"><span class="cl">Pick your raid composition</span><button type="button" data-c="balanced" aria-pressed="true" title="The most classes within 5% of the best raid found">Balanced</button><button type="button" data-c="highest" aria-pressed="false" title="The highest raid total found">Best</button><button type="button" data-c="melee-heavy" aria-pressed="false" title="The most melee within 5% of the best raid found">Melee-heavy</button><button type="button" data-c="caster-heavy" aria-pressed="false" title="The most casters within 5% of the best raid found">Caster-heavy</button></div>
+
 <p class="note" id="bestMsg" style="margin:0 0 6px" aria-live="polite"></p>
 <div id="topRaids" hidden></div>
 <p class="note" style="margin:0 0 8px">Start from a preset, then click any seat to swap its spec. Each seat's list shows the raid total with that spec, best first.</p>
@@ -529,7 +528,7 @@ function bestRaid(n){const ids=Object.keys(K),cap=classCap(n),cls=id=>K[id].n;le
  const picks=[['balanced',by(div)],['highest',all[0]],['melee-heavy',by(l=>nr(l,'M'))],['caster-heavy',by(l=>nr(l,'C'))]];
  const key=l=>l.slice().sort().join(',');topTags={};
  for(const [tag,[t,l]] of picks){const k=key(l);(topTags[k]??=[]).push(tag);if(!topRaids.some(r=>key(r.l)===k))topRaids.push({t,l:ord(l)})}
- topRaids.sort((a,b)=>b.t-a.t);topPick=topRaids.find(r=>key(r.l)===key(picks[0][1][1]));
+ topRaids.sort((a,b)=>b.t-a.t);for(let i=topRaids.length-1;topRaids.length>10&&i>=0;i--)if(!topTags[key(topRaids[i].l)])topRaids.splice(i,1);topPick=topRaids.find(r=>key(r.l)===key(picks[0][1][1]));
  return topPick.l.slice()}
 // the spec list follows the scroll with no scrollbar of its own: when it's taller than the window it sticks by its bottom edge, and its header (with the raid total) stays at the top
 function pinRank(){const r=document.querySelector('.rank');if(r)r.style.top=Math.min(12,innerHeight-r.offsetHeight-12)+'px'}
@@ -551,8 +550,11 @@ $('bSupD').onclick=()=>{sup={...SUPD[size]};T('support_preset',{size});fit();bui
 const mix=l=>{const c={};l.forEach(id=>c[id]=(c[id]||0)+1);return Object.entries(c).map(([id,n])=>`${n}× <span class="cn" style="color:${OC(id)}">${K[id].n}</span> (${K[id].sp})`).join(', ')};
 let topOpen=false;
 function renderTop(){const el=$('topRaids');if(!topRaids.length){el.hidden=true;return}const cur=seats.slice().sort().join(','),b=topRaids[0].t;
- el.hidden=false;el.innerHTML=`<details class="topd"${topOpen?' open':''}><summary>Other raids found (${topRaids.length})</summary><ol class="tops">${topRaids.map((r,i)=>{const on=r.l.slice().sort().join(',')===cur;return `<li${on?' class="on"':''}><b>${fv(r.t)}</b><span class="d">${i?'−'+(100*(b-r.t)/b).toFixed(1)+'%':''}</span><span class="m">${(topTags[r.l.slice().sort().join(',')]||[]).map(g=>`<em class="pk${g===comp?' b':''}">${g==='highest'?'best':g}</em>`).join('')}${mix(r.l)}</span><button type="button" data-top="${i}"${on?' disabled':''}>${on?'In use':'Use'}</button></li>`}).join('')}</ol><p class="note" style="margin:4px 0 0">The four compositions above are marked. Best ones found by the search, not every possible raid; raids within 1–2% of each other are practically equal.</p></details>`;el.querySelector('details').ontoggle=e=>topOpen=e.target.open}
-document.addEventListener('click',e=>{const b=e.target.closest('[data-top]');if(!b)return;const r=topRaids[+b.dataset.top];if(!r)return;T('top_raid_use',{rank:+b.dataset.top+1,size});topOpen=false;comp=(topTags[r.l.slice().sort().join(',')]||[])[0]||null;seats=r.l.slice();lastSetup=setupKey();build()});
+ el.hidden=false;el.innerHTML=`<details class="topd"${topOpen?' open':''}><summary>Top ${topRaids.length} DPS compositions for your tanks &amp; healers</summary><ol class="tops">${topRaids.map((r,i)=>{const on=r.l.slice().sort().join(',')===cur;const tg=topTags[r.l.slice().sort().join(',')];return `<li class="${tg?'pick':''}${on?' on':''}" data-top="${i}" tabindex="0" role="button" aria-pressed="${on}" aria-label="Use raid ${i+1}: ${fv(r.t)}"><b>${fv(r.t)}</b><span class="d">${i?'−'+(100*(b-r.t)/b).toFixed(1)+'%':''}</span><span class="m">${(topTags[r.l.slice().sort().join(',')]||[]).map(g=>`<em class="pk${g===comp?' b':''}">${g==='highest'?'best':g}</em>`).join('')}${mix(r.l)}</span><span class="u">${on?'in use':''}</span></li>`}).join('')}</ol><p class="note" style="margin:4px 0 0"><em class="pk b">balanced</em> most classes, <em class="pk">best</em> highest total, <em class="pk">melee-heavy</em> / <em class="pk">caster-heavy</em> most melee / casters, all within 5% of the best. Found for the tanks and healers above; change them and the list is found again. The page starts with the balanced one. Best ones found by the search, not every possible raid; raids within 1–2% of each other are practically equal.</p></details>`;el.querySelector('details').ontoggle=e=>topOpen=e.target.open}
+const useTop=b=>{const i=+b.dataset.top,r=topRaids[i];if(!r)return;T('top_raid_use',{rank:i+1,size});topOpen=false;const tg=topTags[r.l.slice().sort().join(',')];comp=tg?tg[0]:null;if(comp){applyComp(comp);return}seats=r.l.slice();lastSetup=setupKey();build();
+ {const g=(100*(topRaids[0].t-r.t)/topRaids[0].t).toFixed(1);$('bestMsg').innerHTML=`Raid ${i+1} of the top ${topRaids.length} for your tanks and healers (${g}% below the best): ${mix(r.l)}.`}};
+document.addEventListener('click',e=>{const b=e.target.closest('li[data-top]');if(b)useTop(b)});
+document.addEventListener('keydown',e=>{const b=e.target.closest?.('li[data-top]');if(b&&(e.key==='Enter'||e.key===' ')){e.preventDefault();useTop(b)}});
 // raid composition: Balanced (default), Best, Melee-heavy, Caster-heavy, all from one search for the current setup.
 // While one is chosen, changing the raid, percentile, damage or tanks and healers picks it again; editing a seat by hand drops it.
 let comp='balanced',compT=0,lastSetup='';const compCache=new Map(),setupKey=()=>JSON.stringify([size,pct,src,sup]);
@@ -563,20 +565,21 @@ function applyComp(kind){comp=kind;search();const kk=Object.keys(topTags).find(x
  $('bestMsg').innerHTML=`${COMP[kind]}${`, at most ${classCap(nD())} of one class`}${g}: ${mix(r.l)}.`}
 function compose(){if(!comp)return;if(window.NW_SYNC){applyComp(comp);return}$('bestMsg').textContent='Finding the raid…';clearTimeout(compT);compT=setTimeout(()=>applyComp(comp),20)}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(!b)return;comp=b.dataset.c;lastSetup='';compose();calc()});
-window.claude?.hot?.snapshot?.(()=>({size,seats,unit,sup,pct,src}));
-// shareable link: the raid lives in the address (#r=size&q=pct&d=src&u=unit&s=seats&t=support)
-function enc(){return `r=${size}&q=${pct}&d=${src}&u=${unit}&s=${seats.join(',')}&t=${Object.entries(sup).filter(([,v])=>v>0).map(([k,v])=>k+v).join('.')}`}
+window.claude?.hot?.snapshot?.(()=>({size,seats,unit,sup,pct,src,comp}));
+const COMPS=['balanced','highest','melee-heavy','caster-heavy'];
+// shareable link: the raid lives in the address (#r=size&q=pct&d=src&u=unit&s=seats&t=support&c=composition; with c the seats are found again)
+function enc(){return `r=${size}&q=${pct}&d=${src}&u=${unit}&s=${seats.join(',')}&t=${Object.entries(sup).filter(([,v])=>v>0).map(([k,v])=>k+v).join('.')}${comp?'&c='+comp:''}`}
 function dec(h){try{const m=new URLSearchParams(h.replace(/^#/,''));const r=+m.get('r'),q=+m.get('q');
  if(![10,20,40].includes(r))return null;const d={size:r,pct:[50,75,95].includes(q)?q:75,src:m.get('d')==='all'?'all':'boss',unit:m.get('u')==='score'?'score':'dps'};
  const sp={},keys=SUPS.map(x=>x[0]);for(const t of (m.get('t')||'').split('.')){const x=t.match(/^([a-zA-Z]+)(\d)$/);if(x&&keys.includes(x[1]))sp[x[1]]=+x[2]}
  const g=l=>l.reduce((a,k)=>a+(sp[k]||0),0);d.sup=g(TANKS)>=1&&g(HEALS)>=2&&g(TANKS)+g(HEALS)<r?sp:{...SUPD[r]};
- d.seats=(m.get('s')||'').split(',').filter(id=>K[id]);if(!d.seats.length)d.seats=P.bal.slice();return d}catch(e){return null}}
+ d.seats=(m.get('s')||'').split(',').filter(id=>K[id]);const c=m.get('c');d.comp=COMPS.includes(c)?c:d.seats.length?null:'balanced';if(!d.seats.length)d.seats=P.bal.slice();return d}catch(e){return null}}
 const shareUrl=()=>location.href.split('#')[0]+'#'+enc();
 const saveHash=()=>{try{if(!location.hash||/^#r=/.test(location.hash))history.replaceState(null,'','#'+enc())}catch(e){}};
 $('bCopy').onclick=async()=>{const b=$('bCopy').querySelector('span'),u=shareUrl();T('share',{method:'copy',size});
  try{await navigator.clipboard.writeText(u);b.textContent='Link copied'}catch(e){window.prompt('Copy this link:',u)}setTimeout(()=>b.textContent='Copy link to this raid',2000)};
 if(navigator.share){$('bShare').hidden=false;$('bShare').onclick=()=>{T('share',{method:'native',size});navigator.share({title:document.title,text:`My ${RAID[size].n} raid: ${$('hTot').textContent} ${unit==='score'?'Score':'DPS'} on Class net worth`,url:shareUrl()}).catch(()=>{})}}
-const start=d=>{d=dec(location.hash)||d;if(d&&d.seats){comp=null;size=d.size;seats=d.seats;if(d.unit)unit=d.unit;if(d.pct)pct=d.pct;if(d.src)src=d.src;setPct(pct);sup=d.sup&&typeof d.sup==='object'?d.sup:{...SUPD[size]};fit()}build()};
+const start=d=>{d=dec(location.hash)||d;if(d&&d.seats){comp=d.comp===undefined?null:d.comp;size=d.size;seats=d.seats;if(d.unit)unit=d.unit;if(d.pct)pct=d.pct;if(d.src)src=d.src;setPct(pct);sup=d.sup&&typeof d.sup==='object'?d.sup:{...SUPD[size]};fit()}build()};
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data);
 // read-only handle for the automated tests (test/); the page itself doesn't use it
 window.NetWorthCalc={K,CO,BUFFS,PALADINS,SUPD,assign,state,raidTotal,full,bestRaid,classCap,get:()=>({size,seats:seats.slice(),sup:{...sup}}),set:(z,list,sp)=>{size=z;seats=list.slice();sup={...sp}}};
