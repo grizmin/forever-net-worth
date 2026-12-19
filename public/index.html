@@ -164,12 +164,17 @@ a{color:var(--acc)}
 .sp .nm{font-weight:600;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.sp .ds{grid-column:1/-1;font-size:12px;color:var(--mute);line-height:1.3;margin-top:2px}.sp.z{opacity:.7}.sp .xb{grid-column:1/-1;font-size:12px;color:var(--ink);opacity:.8;line-height:1.35;margin-top:3px;padding-top:3px;border-top:1px solid var(--line)}.sp .xb i{color:var(--mute);font-style:normal}
 .stp{display:flex;align-items:center;gap:6px}.stp button{min-width:36px;min-height:36px;padding:0;font-size:18px;line-height:1}.stp button:disabled{opacity:.35;cursor:default}.stp b{min-width:16px;text-align:center;font-size:16px}
 .best{border-color:var(--acc)!important;color:var(--acc)!important;font-weight:700}
-.topd summary{cursor:pointer;display:inline-flex;align-items:center;min-height:32px;padding:0 12px;border:1px solid var(--line);border-radius:8px;font-size:13px;color:#cfdcd5;list-style:none}
+.topd summary{cursor:pointer;display:flex;align-items:center;gap:12px;min-height:56px;padding:10px 18px;border:1px solid var(--acc);border-radius:12px;font-size:17px;font-weight:700;color:#06201a;background:linear-gradient(135deg,var(--acc),color-mix(in srgb,var(--acc) 70%,var(--gold)));box-shadow:0 4px 18px color-mix(in srgb,var(--acc) 30%,transparent);list-style:none;transition:filter .15s,box-shadow .15s}
+.topd summary::before{content:'★';font-size:20px}
+.topd summary small{font-size:13px;font-weight:600;opacity:.75;margin-left:auto;white-space:nowrap}
+@media (max-width:520px){.topd summary small{display:none}.topd summary{font-size:15px}.topd summary::after{margin-left:auto}}
 .topd summary::-webkit-details-marker{display:none}
-.topd summary::after{content:'▾';margin-left:8px;color:var(--mute)}
+.topd summary::after{content:'▾';font-size:18px}
 .topd[open] summary::after{content:'▴'}
+.topd[open] summary small{visibility:hidden}
 .topd[open] summary{margin-bottom:8px}
-.topd summary:hover{border-color:var(--acc)}
+.topd summary:hover{filter:brightness(1.08);box-shadow:0 6px 24px color-mix(in srgb,var(--acc) 45%,transparent)}
+.topd summary:focus-visible{outline:2px solid #fff;outline-offset:2px}
 .tops{list-style:none;margin:0;padding:0;display:grid;gap:4px;counter-reset:t}
 .tops li{counter-increment:t;cursor:pointer;transition:border-color .15s,background-color .15s,transform .15s;display:grid;grid-template-columns:28px 64px 56px minmax(0,1fr) auto;gap:8px;align-items:center;padding:5px 8px;border:1px solid var(--line);border-radius:8px;background:rgba(255,255,255,.02);font-size:13px}
 .tops li::before{content:counter(t);color:var(--mute);text-align:right}
@@ -191,9 +196,9 @@ a{color:var(--acc)}
 </div>
 <h2><span class="num">4</span>Pick the DPS seats</h2>
 
-<p class="note" id="bestMsg" style="margin:0 0 6px" aria-live="polite"></p>
+<p class="note" style="margin:0 0 10px">Start from one of the top 10 compositions, or click any seat to swap its spec. Each seat's list shows the raid total with that spec, best first.</p>
 <div id="topRaids" hidden></div>
-<p class="note" style="margin:0 0 8px">Start from one of the top 10 compositions below, or click any seat to swap its spec. Each seat's list shows the raid total with that spec, best first.</p>
+<p class="note" id="bestMsg" style="margin:8px 0 10px" aria-live="polite"></p>
 <div class="sg" id="seats"></div>
 <div class="tot"><span hidden><b id="tAll"></b></span><span>Without any buffs <b id="tOwn"></b></span><span>Melee <b id="nM"></b> · Casters <b id="nC"></b> · Hunters <b id="nH"></b></span></div>
 
@@ -549,8 +554,8 @@ $('bSupD').onclick=()=>{sup={...SUPD[size]};T('support_preset',{size});fit();bui
 // top 10 raids from the last Best raid search; "Use" puts one in the seats
 const mix=l=>{const c={};l.forEach(id=>c[id]=(c[id]||0)+1);return Object.entries(c).map(([id,n])=>`${n}× <span class="cn" style="color:${OC(id)}">${K[id].n}</span> (${K[id].sp})`).join(', ')};
 let topOpen=false;
-function renderTop(){const el=$('topRaids');if(!topRaids.length){el.hidden=false;el.innerHTML=`<details class="topd"><summary>Top 10 DPS compositions for your tanks &amp; healers</summary></details>`;el.querySelector('details').ontoggle=e=>{if(!e.target.open)return;topOpen=true;e.target.querySelector('summary').textContent='Finding the raids…';setTimeout(()=>{search();renderTop()},20)};return}const cur=seats.slice().sort().join(','),b=topRaids[0].t;
- el.hidden=false;el.innerHTML=`<details class="topd"${topOpen?' open':''}><summary>Top ${topRaids.length} DPS compositions for your tanks &amp; healers</summary><ol class="tops">${topRaids.map((r,i)=>{const on=r.l.slice().sort().join(',')===cur;const tg=topTags[r.l.slice().sort().join(',')];return `<li class="${tg?'pick':''}${on?' on':''}" data-top="${i}" tabindex="0" role="button" aria-pressed="${on}" aria-label="Use raid ${i+1}: ${fv(r.t)}"><b>${fv(r.t)}</b><span class="d">${i?'−'+(100*(b-r.t)/b).toFixed(1)+'%':''}</span><span class="m">${(topTags[r.l.slice().sort().join(',')]||[]).map(g=>`<em class="pk${g===comp?' b':''}">${g==='highest'?'best':g}</em>`).join('')}${mix(r.l)}</span><span class="u">${on?'in use':''}</span></li>`}).join('')}</ol><p class="note" style="margin:4px 0 0"><em class="pk b">balanced</em> most classes, <em class="pk">best</em> highest total, <em class="pk">melee-heavy</em> / <em class="pk">caster-heavy</em> most melee / casters, all within 5% of the best. Found for the tanks and healers above; change them and the list is found again. The page starts with the balanced one. Best ones found by the search, not every possible raid; raids within 1–2% of each other are practically equal.</p></details>`;el.querySelector('details').ontoggle=e=>topOpen=e.target.open}
+function renderTop(){const el=$('topRaids');if(!topRaids.length){el.hidden=false;el.innerHTML=`<details class="topd"><summary>Top 10 DPS compositions for your tanks &amp; healers<small>pick one</small></summary></details>`;el.querySelector('details').ontoggle=e=>{if(!e.target.open)return;topOpen=true;e.target.querySelector('summary').textContent='Finding the raids…';setTimeout(()=>{search();renderTop()},20)};return}const cur=seats.slice().sort().join(','),b=topRaids[0].t;
+ el.hidden=false;el.innerHTML=`<details class="topd"${topOpen?' open':''}><summary>Top ${topRaids.length} DPS compositions for your tanks &amp; healers<small>pick one</small></summary><ol class="tops">${topRaids.map((r,i)=>{const on=r.l.slice().sort().join(',')===cur;const tg=topTags[r.l.slice().sort().join(',')];return `<li class="${tg?'pick':''}${on?' on':''}" data-top="${i}" tabindex="0" role="button" aria-pressed="${on}" aria-label="Use raid ${i+1}: ${fv(r.t)}"><b>${fv(r.t)}</b><span class="d">${i?'−'+(100*(b-r.t)/b).toFixed(1)+'%':''}</span><span class="m">${(topTags[r.l.slice().sort().join(',')]||[]).map(g=>`<em class="pk${g===comp?' b':''}">${g==='highest'?'best':g}</em>`).join('')}${mix(r.l)}</span><span class="u">${on?'in use':''}</span></li>`}).join('')}</ol><p class="note" style="margin:4px 0 0"><em class="pk b">balanced</em> most classes, <em class="pk">best</em> highest total, <em class="pk">melee-heavy</em> / <em class="pk">caster-heavy</em> most melee / casters, all within 5% of the best. Found for the tanks and healers above; change them and the list is found again. The page starts with the balanced one. Best ones found by the search, not every possible raid; raids within 1–2% of each other are practically equal.</p></details>`;el.querySelector('details').ontoggle=e=>topOpen=e.target.open}
 const useTop=b=>{const i=+b.dataset.top,r=topRaids[i];if(!r)return;T('top_raid_use',{rank:i+1,size});topOpen=false;const tg=topTags[r.l.slice().sort().join(',')];comp=tg?tg[0]:null;if(comp){applyComp(comp);return}seats=r.l.slice();lastSetup=setupKey();build();
  {const g=(100*(topRaids[0].t-r.t)/topRaids[0].t).toFixed(1);$('bestMsg').innerHTML=`Raid ${i+1} of the top ${topRaids.length} for your tanks and healers (${g}% below the best): ${mix(r.l)}.`}};
 document.addEventListener('click',e=>{const b=e.target.closest('li[data-top]');if(b)useTop(b)});
