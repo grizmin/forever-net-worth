@@ -52,6 +52,7 @@ The current version is in the `VERSION` file.
 - `docs/model.md`: the reasoning behind every number.
 
 ### Changed
+- Log checker: the percentile columns are always shown (no button).
 - Calculator heading is now "DPS class net worth" (browser tab title and search text unchanged).
 - Calculator: Best raid in 20- and 40-man takes at most half the DPS seats from one class.
 - Calculator: "Most common setup" looks like the DPS presets; tanks and healers always list their non-damage buffs (Innervate, Demoralizing Shout, Devotion Aura, …).
