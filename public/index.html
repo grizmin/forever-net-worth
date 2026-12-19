@@ -218,6 +218,21 @@ a{color:var(--acc)}
 .divd summary small{margin-left:auto;color:var(--mute);font-weight:500;font-size:12px}
 .divd summary:hover{filter:brightness(1.2)}
 .divd .rb{background:linear-gradient(90deg,#ff5f6d,#ffb347,#f9f871,#6fe0c8,#4da6ff,#a78bfa,#ff6ec7);-webkit-background-clip:text;background-clip:text;color:transparent;font-weight:800}
+.jkb{position:fixed;right:18px;bottom:18px;z-index:50;display:flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;border-radius:22px;border:1px solid color-mix(in srgb,#ff6ec7 60%,var(--line));background:var(--card);color:var(--ink);font-weight:700;font-size:14px;box-shadow:0 6px 24px rgba(0,0,0,.45),0 0 16px rgba(255,110,199,.25)}
+.jkb svg{width:20px;height:20px;color:#ff6ec7}
+.jkb:hover{border-color:#ff6ec7;box-shadow:0 6px 24px rgba(0,0,0,.45),0 0 22px rgba(255,110,199,.45)}
+.jk{position:fixed;right:18px;bottom:72px;z-index:50;width:min(380px,calc(100vw - 36px));display:grid;grid-template-columns:44px minmax(0,1fr);gap:12px;padding:14px;border-radius:14px;border:1px solid color-mix(in srgb,var(--c,#ff6ec7) 55%,var(--line));background:#121c19;box-shadow:0 10px 32px rgba(0,0,0,.6),0 0 0 1px rgba(0,0,0,.4);animation:jkIn .2s ease-out}
+.jk[hidden]{display:none}
+@keyframes jkIn{from{opacity:0;transform:translateY(8px)}}
+.jk b{font-size:14px;color:var(--c,#ff6ec7)}
+.jk p{margin:4px 0 8px;font-size:15px;line-height:1.45;color:var(--ink)}
+.jka{display:flex;align-items:center;gap:8px}.jka small{color:var(--mute);font-size:11px;margin-left:auto}
+.jka button{min-height:30px;padding:0 12px;font-size:13px}
+#jkX{min-width:30px;padding:0;font-size:18px;line-height:1}
+.rk .jke{all:unset;cursor:pointer;border-radius:50%;display:inline-flex}
+.rk .jke:hover .em,.rk .jke:focus-visible .em{transform:scale(1.12) rotate(-8deg);box-shadow:0 0 14px var(--c)}
+.rk .jke .em{transition:transform .15s,box-shadow .15s}
+@media (prefers-reduced-motion:reduce){.jk{animation:none}}
 #bSupD.sm{min-height:30px;padding:0 12px;font-size:13px}
 </style>
 <section class="seats">
@@ -376,6 +391,8 @@ a{color:var(--acc)}
 </section>
 </main>
 
+<button type="button" id="jkBtn" class="jkb" title="A joke about a class in your raid"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16v11H9l-5 4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="9" cy="9.5" r="1.2" fill="currentColor"/><circle cx="15" cy="9.5" r="1.2" fill="currentColor"/></svg><span>Class joke</span></button>
+<div id="jk" class="jk" hidden><div id="jkEm"></div><div class="jkm"><b id="jkWho"></b><p id="jkTxt" aria-live="polite"></p><div class="jka"><button type="button" id="jkMore">Another one</button><small id="jkSrc"></small><button type="button" id="jkX" aria-label="Close">×</button></div></div></div>
 <script>
 {
 const $=i=>document.getElementById(i);
@@ -523,7 +540,7 @@ function calc(){
  const ev=(bs,id)=>{const l=[...bs,id],before=cls(bs,id,-1),after=cls(l,id,bs.length),nb=new Set(before.filter(z=>z[1]>0).map(z=>z[0]));return {own:state(l).act[bs.length],b:tot(after)-tot(before),why:after.filter(z=>z[1]>0&&!nb.has(z[0])).map(z=>z[0]).join(', ')}};
  const nx=Object.entries(K).map(([id,x])=>{const f=ev(seats.filter(s=>s!==id),id),n=ev(seats,id);return {id,x,f,n,cnt:seats.filter(s=>s===id).length}}).sort((a,c)=>c.f.b+c.f.own-a.f.b-a.f.own);
  const mx=Math.max(...nx.map(z=>z.f.own+z.f.b));
- const row=z=>`<div class="rk${z.cnt?' in':' out'}" style="--c:${z.x.c}">${em(z.id,34)}<span class="nm">${z.cnt?`<em class="cnt">${z.cnt}×</em>`:''}${z.x.n} · ${z.x.sp}<small>${z.f.why||'own DPS only'}${z.cnt?` · next ${fs(z.n.own+z.n.b)}`:''}</small></span><div class="t"><i class="o" style="width:${z.f.own/mx*100}%"></i><i class="b" style="width:${z.f.b/mx*100}%"></i></div><b>${fs(z.f.own+z.f.b)}</b></div>`,inR=nx.filter(z=>z.cnt),outR=nx.filter(z=>!z.cnt);
+ const row=z=>`<div class="rk${z.cnt?' in':' out'}" style="--c:${z.x.c}"><button type="button" class="jke" data-jk="${z.id}" title="Tell a joke about ${z.x.n} · ${z.x.sp}">${em(z.id,34)}</button><span class="nm">${z.cnt?`<em class="cnt">${z.cnt}×</em>`:''}${z.x.n} · ${z.x.sp}<small>${z.f.why||'own DPS only'}${z.cnt?` · next ${fs(z.n.own+z.n.b)}`:''}</small></span><div class="t"><i class="o" style="width:${z.f.own/mx*100}%"></i><i class="b" style="width:${z.f.b/mx*100}%"></i></div><b>${fs(z.f.own+z.f.b)}</b></div>`,inR=nx.filter(z=>z.cnt),outR=nx.filter(z=>!z.cnt);
  $('rank').innerHTML=`<h3 class="rkh">In your raid <span>worth of each, per player</span></h3>${inR.map(row).join('')}${outR.length?`<h3 class="rkh">Not in your raid <span>worth if you swap one in</span></h3>${outR.map(row).join('')}`:''}`;
  // cards
  const has=id=>seats.filter(s=>(K[s].cl||s)===id).length;
@@ -573,6 +590,26 @@ function bestRaid(n){const ids=Object.keys(K),cap=classCap(n),cls=id=>K[id].n;le
 function pinRank(){const r=document.querySelector('.rank');if(r)r.style.top=Math.min(12,innerHeight-r.offsetHeight-12)+'px'}
 addEventListener('resize',pinRank);
 const T=(n,p)=>{try{window.gtag&&gtag('event',n,p||{})}catch(e){}};
+// ---- class jokes: from the server (Claude Haiku) when it has a key, else from this list ----
+const JOKES={Warrior:["A Warrior's rage bar is the only thing in the raid that fills up faster when the healers go AFK.","Warriors don't read tooltips. They hit the boss until the tooltip gives up."],
+ Rogue:["Our Rogue says he was in the raid the whole time. Nobody can prove otherwise.","Rogues vanish so often the guild bank thinks they're a rumor."],
+ Hunter:["The Hunter pulled the boss again. To be fair, the pet asked first.","Hunters bring great DPS and better excuses: 'Growl was off, but emotionally it was on.'"],
+ Mage:["Mages conjure water for the whole raid, then sigh about it for the whole raid.","Every Mage has two settings: Arcane Explosion and 'why is everything chasing me?'"],
+ Warlock:["The Warlock asked for help with the summon. Twelve people clicked. Eleven regret it.","Warlocks keep a soul shard in every bag slot, just in case a feeling needs storing."],
+ Priest:["A Priest walks into Onyxia's Lair. Thirty-nine people immediately stand behind them.","Fortitude is the only reason the Rogues survive the stairs."],
+ Druid:["Druids can be a bear, a cat, a tree or a moonkin, and still get asked 'can you just heal?'","Druids pack four sets of gear and still forget the seed for Rebirth."],
+ Shaman:["Shamans drop so many totems the boss needs a map to find the tank.","Windfury crits, the Shaman takes credit. The Warrior crits, the Shaman still takes credit."],
+ Paladin:["Paladins have a blessing for everything except remembering who gets which blessing.","Divine Shield, then Hearthstone: the Paladin's favorite raid strategy."]};
+const jkPick=()=>{const l=seats.map(id=>[K[id].n,K[id].sp,id]);for(const [k,id,n,role] of SUPS)if(sup[k]>0)l.push([n,role,id]);return l[Math.floor(Math.random()*l.length)]};
+let jkLast=null,jkBusy=false;
+async function tellJoke(who){if(jkBusy)return;jkBusy=true;const [n,sp,id]=who||jkPick();jkLast=who||null;
+ const box=$('jk');box.hidden=false;box.style.setProperty('--c',OC(id));$('jkEm').innerHTML=em(id,44);$('jkWho').textContent=`${n} · ${sp}`;$('jkTxt').textContent='…';$('jkSrc').textContent='';
+ let text='',src='';try{const r=await fetch(`/api/joke?class=${encodeURIComponent(n)}&spec=${encodeURIComponent(sp)}`,{signal:AbortSignal.timeout(12000)});if(r.ok){text=(await r.json()).joke||'';src='written by Claude Haiku'}}catch(e){}
+ if(!text){const l=JOKES[n]||JOKES.Warrior;text=l[Math.floor(Math.random()*l.length)]}
+ $('jkTxt').textContent=text;$('jkSrc').textContent=src;T('class_joke',{class:n,spec:sp,ai:!!src});jkBusy=false}
+$('jkBtn').onclick=()=>tellJoke();$('jkMore').onclick=()=>tellJoke(jkLast);$('jkX').onclick=()=>{$('jk').hidden=true;jkLast=null};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-jk]');if(!b)return;const id=b.dataset.jk;tellJoke([K[id].n,K[id].sp,id])});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('jk').hidden){$('jk').hidden=true;jkLast=null}});
 document.querySelector('.qlog')?.addEventListener('submit',()=>T('log_from_home'));
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
  if(b.dataset.s)T('raid_size',{size:b.dataset.s});else if(b.dataset.u)T('unit',{unit:b.dataset.u});else if(b.dataset.c)T('composition',{kind:b.dataset.c,size});});

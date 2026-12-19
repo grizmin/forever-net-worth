@@ -14,6 +14,12 @@ const PUBLIC = path.join(__dirname, 'public');
 const CACHE_MAX = (+process.env.CACHE_MB || 100) * 1048576; // bytes of API results kept in memory
 const API_TIMEOUT = 20e3; // ms for one Warcraft Logs request
 const VERSION = (() => { try { return fs.readFileSync(path.join(__dirname, 'VERSION'), 'utf8').trim(); } catch { return 'dev'; } })();
+// Class jokes (optional): Claude Haiku writes a short joke about a class; without a key the page uses its own list.
+// Raw HTTPS on purpose: the server has no npm packages.
+const AI_KEY = clean(process.env.ANTHROPIC_API_KEY);
+const AI_URL = process.env.ANTHROPIC_API_URL || 'https://api.anthropic.com/v1/messages';
+const AI_MODEL = clean(process.env.JOKE_MODEL) || 'claude-haiku-5-5';
+const JOKE_DAILY_MAX = +process.env.JOKE_DAILY_MAX || 1000; // new jokes per day, all visitors together
 console.log('WCL key: id ' + (ID ? ID.length + ' chars' : 'MISSING') + ', secret ' + (SECRET ? SECRET.length + ' chars' : 'MISSING'));
 
 // ---- Warcraft Logs API ----
@@ -128,6 +134,53 @@ async function fight(code, fid) {
   };
 }
 
+// ---- class jokes ----
+const ROLES = ['tank', 'healer'];
+const SPECS = { Warrior: ['Arms', 'Fury', ...ROLES], Rogue: ['Assassination', 'Combat', 'Subtlety'], Hunter: ['Beast Mastery', 'Marksmanship', 'Survival'],
+  Mage: ['Arcane', 'Fire', 'Frost'], Warlock: ['Affliction', 'Demonology', 'Destruction'], Priest: ['Shadow', ...ROLES], Druid: ['Balance', 'Feral', ...ROLES],
+  Shaman: ['Elemental', 'Enhancement', ...ROLES], Paladin: ['Retribution', ...ROLES] };
+const JOKE_SYSTEM = 'You write one short, good-natured joke about a World of Warcraft class and spec, for players of WoW Forever, ' +
+  'a classic-era WoW (level 60, raids like Onyxia and Hyjal). Play on well-known class habits and mechanics: Warlocks and soul shards, ' +
+  'Hunters and pets, Warriors and rage, Paladins and blessings, Rogues and stealth, Mages and conjured water, Shamans and totems, ' +
+  'Druids and shapeshifting, Priests and healing. Keep it friendly and safe for a public site: no slurs, no real people, no adult content. ' +
+  'At most two sentences. Reply with the joke only: no preamble, quotes, hashtags or emoji.';
+const jokes = new Map(); // "Class|Spec" -> recent jokes
+let jokeDay = '', jokeCount = 0;
+async function newJoke(cls, spec) {
+  const res = await fetch(AI_URL, {
+    method: 'POST', signal: AbortSignal.timeout(API_TIMEOUT),
+    headers: { 'content-type': 'application/json', 'x-api-key': AI_KEY, 'anthropic-version': '2026-10-21' },
+    body: JSON.stringify({ model: AI_MODEL, max_tokens: 300, thinking: { type: 'disabled' }, output_config: { effort: 'low' },
+      system: JOKE_SYSTEM, messages: [{ role: 'user', content: `Class: ${cls}. Spec or role: ${spec}.` }] }),
+  });
+  const j = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error('joke API ' + res.status + ': ' + (j.error?.message || ''));
+  if (j.stop_reason !== 'end_turn') throw new Error('joke API stopped: ' + j.stop_reason);
+  const text = (j.content || []).filter(b => b.type === 'text').map(b => b.text).join(' ').replace(/\s+/g, ' ').trim();
+  if (!text || text.length > 400) throw new Error('joke API: no usable text');
+  return text;
+}
+// Recent jokes are reused: a fresh one only when the list is short or by chance, so popular classes cost little.
+async function joke(cls, spec, ip) {
+  const k = cls + '|' + spec, list = jokes.get(k) || [];
+  const day = new Date().toISOString().slice(0, 10);
+  if (day !== jokeDay) { jokeDay = day; jokeCount = 0; }
+  const reuse = list.length && (list.length >= 8 && Math.random() < 0.6 || jokeCount >= JOKE_DAILY_MAX || jokeLimited(ip));
+  if (reuse) return { joke: list[Math.floor(Math.random() * list.length)], fresh: false };
+  if (!AI_KEY || jokeCount >= JOKE_DAILY_MAX) return null;
+  if (!list.length && jokeLimited(ip)) return null;
+  jokeCount++;
+  const text = await newJoke(cls, spec);
+  list.push(text); if (list.length > 12) list.shift(); jokes.set(k, list);
+  return { joke: text, fresh: true };
+}
+const jokeHits = new Map();
+const jokeLimited = ip => { // at most 6 new jokes per visitor per minute
+  const now = Date.now(), h = (jokeHits.get(ip) || []).filter(t => now - t < 60e3);
+  if (h.length >= 6) return true;
+  h.push(now); jokeHits.set(ip, h); return false;
+};
+
 // small per-visitor limit, so one person can't use up the API quota
 const hits = new Map();
 const limited = ip => {
@@ -137,7 +190,7 @@ const limited = ip => {
 };
 setInterval(() => { // forget visitors with no request in the last minute
   const now = Date.now();
-  for (const [ip, h] of hits) if (!h.some(t => now - t < 60e3)) hits.delete(ip);
+  for (const m of [hits, jokeHits]) for (const [ip, h] of m) if (!h.some(t => now - t < 60e3)) m.delete(ip);
 }, 60e3).unref();
 
 const SECURITY_HEADERS = {
@@ -165,6 +218,14 @@ http.createServer(async (req, res) => {
   try {
     if (u.pathname.startsWith('/api/')) {
       if (limited(req.socket.remoteAddress)) return send(429, JSON.stringify({ error: 'Too many requests, wait a minute.' }));
+      if (u.pathname === '/api/joke') {
+        const cls = u.searchParams.get('class') || '', spec = u.searchParams.get('spec') || '';
+        if (!Object.hasOwn(SPECS, cls) || !SPECS[cls].includes(spec)) return send(400, JSON.stringify({ error: 'Unknown class or spec.' }));
+        try {
+          const j = await joke(cls, spec, req.socket.remoteAddress);
+          return j ? send(200, JSON.stringify(j)) : send(503, JSON.stringify({ error: 'No jokes from the AI right now.' }));
+        } catch (e) { console.error(e.message); return send(503, JSON.stringify({ error: 'No jokes from the AI right now.' })); }
+      }
       const code = u.searchParams.get('report') || '';
       if (!CODE.test(code)) return send(400, JSON.stringify({ error: 'That is not a Warcraft Logs report code.' }));
       if (u.pathname === '/api/fights') return send(200, await cached('f:' + code, () => fights(code)));
@@ -183,4 +244,4 @@ http.createServer(async (req, res) => {
     const timeout = e.name === 'TimeoutError' || e.name === 'AbortError';
     send(timeout ? 504 : 502, JSON.stringify({ error: timeout ? 'Warcraft Logs did not answer in time. Try again in a minute.' : e.message }));
   }
-}).listen(PORT, () => console.log('Class net worth on :' + PORT + (ID ? '' : ' (no Warcraft Logs API key set: log checks are off)')));
+}).listen(PORT, () => console.log('Class net worth on :' + PORT + (ID ? '' : ' (no Warcraft Logs API key set: log checks are off)') + (AI_KEY ? '' : ' (no ANTHROPIC_API_KEY: the page uses its own jokes)')));

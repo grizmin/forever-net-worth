@@ -42,7 +42,7 @@ Code:
 Requires Docker (or Node 22).
 
 1. Create a Warcraft Logs API client at https://forever.warcraftlogs.com/api/clients/ (any name; redirect URL can stay blank).
-2. `cp .env.example .env` and fill in `WCL_CLIENT_ID` and `WCL_CLIENT_SECRET`. **Never commit `.env`.**
+2. `cp .env.example .env` and fill in `WCL_CLIENT_ID` and `WCL_CLIENT_SECRET`. Optional: `ANTHROPIC_API_KEY` for AI-written class jokes (without it the page uses its own jokes). **Never commit `.env`.**
 3. `docker compose up -d --build`, then open http://localhost:8085
 
 Without `.env` the calculator still works; only the log checker is off.
