@@ -19,6 +19,7 @@ The current version is in the `VERSION` file.
 - Server: the file check no longer accepts folders next to `public/` whose names start with `public`.
 
 ### Added
+- Calculator: Best raid also lists the top 10 raids it found for the current tanks and healers, with how far each is from the best and a Use button. In 20- and 40-man the list skips raids that differ from a better one in only 1–2 seats. It clears when the raid, percentile, damage option or tanks and healers change.
 - Calculator: on wide screens the spec list (step 2) follows you while you scroll through tanks, healers and DPS seats (no scrollbar of its own), and its header with the raid total stays at the top.
 - Calculator: paste a Warcraft Logs link right at the top ("Check your own log"); it opens the log checker with the report loaded, or the example log when left empty. The log checker accepts `?report=<link>`.
 - Mark of the Wild counts as a damage buff: melee +2.1%, Hunters +1.7%, casters +0.1% (calculated from +12 stats), credited to a healer or tank Druid first. Totals of raids with a Druid don't change; damage moves to the Druid. Raids without a Druid are a little lower.
