@@ -6,9 +6,6 @@ The current version is in the `VERSION` file.
 
 ## [Unreleased]
 
-### Added
-- Spec bars show each buff as its own segment (lighter/darker shade of the class color); hover a segment for its value, click a row for the full breakdown with DPS and share.
-
 
 ### Fixed
 - Spec rows: every player of a spec who gives buffs gets a row (e.g. 2nd Enhancement Shaman with Grace of Air, 2nd Warlock with Curse of Recklessness), so no buff is missing from the chart.
@@ -26,6 +23,7 @@ The current version is in the `VERSION` file.
 - Server: the file check no longer accepts folders next to `public/` whose names start with `public`.
 
 ### Added
+- Spec bars show each buff as its own segment (lighter/darker shade of the class color); hover a segment for its value, click a row for the full breakdown with DPS and share.
 - Link preview image (og.png) shows the current page with the Top 10 and Rainbow lists, the spec list, tanks & healers and DPS seats (20-man).
 - Calculator: the spec list (step 2) is split into "In your raid" (with a 2× style count) and "Not in your raid" (dimmed: what one would be worth if you swapped it in).
 - Calculator: "Rainbow" list under the Top 10 button: the 10 best raids with one of each DPS class (every seat a different class when there are no more seats than classes, as in 10-man; else every class at least once), each with how far it is below the best raid for the same tanks and healers. Click a row to use it. For comparison only.
