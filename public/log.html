@@ -81,6 +81,11 @@ tbody tr.p{cursor:pointer}tbody tr.p:hover{background:var(--card2)}
 .scroll{overflow-x:auto}
 .tg{display:inline-flex;align-items:center;gap:8px;min-height:44px;margin-bottom:6px;cursor:pointer;font-size:15px}
 .tg input{width:20px;height:20px;min-height:0;accent-color:var(--acc)}
+.tgs{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px}
+.pb{min-height:32px;padding:0 12px;font-size:13px;border-radius:8px;background:transparent;border:1px solid var(--line);color:var(--mute);cursor:pointer}
+.pb:hover,.pb[aria-pressed="true"]{color:var(--ink);border-color:var(--acc)}
+td.pcv{color:var(--mute);white-space:nowrap;font-size:13px}td.pcp{font-weight:700;white-space:nowrap}
+td.pcp.top{color:#e268a8}td.pcp.good{color:#a335ee}td.pcp.low{color:var(--mute)}
 tr.d b{color:var(--ink);font-weight:600}
 th .sb{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:4px;min-height:32px}
 th .sb:hover{color:var(--ink)}th .sb:focus-visible{outline:2px solid var(--acc);outline-offset:2px;border-radius:3px}
@@ -94,8 +99,8 @@ th[aria-sort=ascending] .ar::after{content:"▲"}th[aria-sort=descending] .ar::a
 <section class="res" id="res" hidden>
 <h2 id="rTitle" style="font-size:22px;margin-bottom:10px"></h2>
 <div class="sum" id="sum"></div>
-<label class="tg"><input type="checkbox" id="dpsOnly"> DPS only <span class="note" id="hidN"></span></label>
-<div class="scroll"><table><thead><tr><th aria-sort="none"><button type="button" class="sb" data-k="name">Player<span class="ar" aria-hidden="true"></span></button></th><th aria-sort="none"><button type="button" class="sb" data-k="spec">Spec<span class="ar" aria-hidden="true"></span></button></th><th aria-sort="none"><button type="button" class="sb" data-k="meter">Meter DPS<span class="ar" aria-hidden="true"></span></button></th><th aria-sort="none"><button type="button" class="sb" data-k="recv">From others' buffs<span class="ar" aria-hidden="true"></span></button></th><th aria-sort="none"><button type="button" class="sb" data-k="give">Given to others<span class="ar" aria-hidden="true"></span></button></th><th aria-sort="none"><button type="button" class="sb" data-k="net">Net worth<span class="ar" aria-hidden="true"></span></button></th></tr></thead><tbody id="rows"></tbody></table></div>
+<div class="tgs"><label class="tg"><input type="checkbox" id="dpsOnly"> DPS only <span class="note" id="hidN"></span></label><button type="button" id="pctBtn" class="pb" aria-pressed="false">Compare with 50th / 75th / 95th percentile</button></div><p class="note" id="pctNote" hidden></p>
+<div class="scroll"><table><thead><tr><th aria-sort="none"><button type="button" class="sb" data-k="name">Player<span class="ar" aria-hidden="true"></span></button></th><th aria-sort="none"><button type="button" class="sb" data-k="spec">Spec<span class="ar" aria-hidden="true"></span></button></th><th aria-sort="none"><button type="button" class="sb" data-k="meter">Meter DPS<span class="ar" aria-hidden="true"></span></button></th><th class="pc" hidden>Spec 50th · 75th · 95th</th><th class="pc" hidden aria-sort="none"><button type="button" class="sb" data-k="pct">Percentile<span class="ar" aria-hidden="true"></span></button></th><th aria-sort="none"><button type="button" class="sb" data-k="recv">From others' buffs<span class="ar" aria-hidden="true"></span></button></th><th aria-sort="none"><button type="button" class="sb" data-k="give">Given to others<span class="ar" aria-hidden="true"></span></button></th><th aria-sort="none"><button type="button" class="sb" data-k="net">Net worth<span class="ar" aria-hidden="true"></span></button></th></tr></thead><tbody id="rows"></tbody></table></div>
 <p class="sup" id="sup" hidden></p>
 <p class="note">Net worth = meter − from others' buffs + given to others. The raid total stays the same; damage just moves to the player who caused it. Click a row for the breakdown.</p>
 </section>
@@ -122,6 +127,7 @@ async function loadKills(c,want){code=c;$('msg').textContent='Loading kills…';
  try{const j=await api('/api/fights?report='+code);if(!j.fights.length){$('msg').textContent='No boss kills in this report.';return false}
   $('fightSel').innerHTML=j.fights.map(f=>`<option value="${f.id}">${esc(f.name)} (${Math.round((f.endTime-f.startTime)/1000)} s)</option>`).join('');
   if(want&&j.fights.some(f=>String(f.id)===String(want)))$('fightSel').value=want;
+  zoneSize=/barrow/i.test(j.zone||'')?10:/hyjal/i.test(j.zone||'')?20:/onyxia/i.test(j.zone||'')?40:null;
   $('f2').hidden=false;$('msg').textContent=`${j.title||'Report'}${j.zone?' · '+j.zone:''}: ${j.fights.length} boss kills.`;return true}
  catch(err){$('msg').textContent='Could not load the report: '+err.message;return false}}
 async function showFight(){$('msg').textContent='Reading the fight… (a few seconds)';
@@ -139,11 +145,25 @@ const SUP=/^(Restoration|Holy|Discipline|Protection|Guardian)$/;
 const isSup=x=>SUP.test(x.spec||'')||x.role==='T'||x.role==='X';
 const ASSUMED=new Set(['Battle Shout','Blessing of Might','Blessing of Kings','Trueshot Aura','Arcane Brilliance','Mark of the Wild','Strength of Earth','Grace of Air']);
 const lbl=(k,who)=>`${esc(k)}${who&&who.length?` <span class="note">(${who.map(esc).join(', ')}${ASSUMED.has(k)?', assumed':''})</span>`:ASSUMED.has(k)?' <span class="note">(assumed)</span>':''}`;
-let last=null,sortK='net',sortDir=-1;
+let last=null,sortK='net',sortDir=-1,zoneSize=null,showPct=false,PCT=null;
+// Spec DPS at the 50th/75th/95th percentile: the same Warcraft Logs statistics the calculator uses (all damage, read from its page, so there's one copy)
+async function loadPct(){if(PCT)return PCT;const t=await (await fetch('/')).text();
+ const lit=name=>JSON.parse(t.match(new RegExp('const '+name+'=(\\{.*?\\});'))[1].replace(/([{,])(\w+):/g,'$1"$2":'));
+ const ids={};for(const m of t.matchAll(/^(\w+):\{n:'([^']+)',sp:'([^']+)'/gm))ids[(m[2]+'|'+m[3]).replace(/\s/g,'').toLowerCase()]=m[1];
+ const dm=t.match(/DPS data:[\s\S]*?<time[^>]*>([^<]+)</);return PCT={d:lit('PDZ'),ids,when:dm?dm[1].trim():''}}
+const specOf=x=>PCT&&PCT.ids[(x.cls+'|'+(x.spec||'')).replace(/\s/g,'').toLowerCase()];
+const pctOf=x=>{const id=specOf(x),z=PCT&&zoneSize&&PCT.d[zoneSize];if(!id||!z||isSup(x))return null;const a=z[50][id],b=z[75][id],c=z[95][id],v=x.meter;
+ const p=v<a?49+v/a:v<=b?50+25*(v-a)/(b-a):v<=c?75+20*(v-b)/(c-b):96+v/c;return {a,b,c,p}}; // outside 50th–95th there's no data: shown as below/above, sorted by DPS ratio
+const ord=p=>{const r=Math.round(p);return r+(r%100>=11&&r%100<=13?'th':['th','st','nd','rd'][r%10]||'th')};
+$('pctBtn').onclick=async()=>{showPct=!showPct;$('pctBtn').setAttribute('aria-pressed',showPct);
+ if(showPct)try{await loadPct()}catch(e){showPct=false;$('pctBtn').setAttribute('aria-pressed',false);$('pctNote').hidden=false;$('pctNote').textContent='Could not load the percentile data.';return}
+ document.querySelectorAll('th.pc').forEach(th=>th.hidden=!showPct);
+ $('pctNote').hidden=!showPct;$('pctNote').textContent=zoneSize?`Each player's meter DPS against Warcraft Logs' numbers for the same spec in ${({10:'Barrow Deeps',20:'Hyjal Summit',40:"Onyxia's Lair"})[zoneSize]} (all damage${PCT.when?', '+PCT.when:''}), the same data as the calculator. "Percentile" is an estimate between those three points. Healers and tanks have none.`:'This report\'s raid isn\'t Barrow Deeps, Hyjal Summit or Onyxia\'s Lair, so there are no percentiles to compare with.';
+ if(last)rows(last)};
 $('dpsOnly').onchange=()=>{if(last)rows(last)};
 document.querySelectorAll('th .sb').forEach(b=>b.onclick=()=>{const k=b.dataset.k;
  if(sortK===k)sortDir=-sortDir;else{sortK=k;sortDir=(k==='name'||k==='spec')?1:-1}if(last)rows(last)});
-function rows(r){const key=x=>sortK==='spec'?(x.cls+' '+(x.spec||'')):x[sortK];
+function rows(r){const key=x=>sortK==='spec'?(x.cls+' '+(x.spec||'')):sortK==='pct'?(pctOf(x)?.p??-1):x[sortK];
  const sorted=[...r.rows].sort((a,b)=>{const A=key(a),B=key(b);return (typeof A==='string'?A.localeCompare(B):A-B)*sortDir});
  document.querySelectorAll('th .sb').forEach(b=>b.parentElement.setAttribute('aria-sort',b.dataset.k===sortK?(sortDir>0?'ascending':'descending'):'none'));
  const vis=$('dpsOnly').checked?sorted.filter(x=>!isSup(x)):sorted, hid=sorted.length-vis.length;
@@ -151,7 +171,7 @@ function rows(r){const key=x=>sortK==='spec'?(x.cls+' '+(x.spec||'')):x[sortK];
  $('rows').innerHTML=vis.map((x,i)=>{const part=(o,sign,by)=>Object.entries(o).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`${sign}${n(v)} ${lbl(k,by&&by[k])}`).join(' · ');
   const got=part(x.recvFrom,'−',x.recvBy),gave=part(x.givenBy,'+',null);
   const br=[got&&`<b>Got from others:</b> ${got}`,gave&&`<b>Gave to others:</b> ${gave}`].filter(Boolean).join('<br>')||'No buff damage moved to or from this player.';
-  return `<tr class="p" data-i="${i}"><td style="color:${CC[x.cls]||'inherit'};font-weight:600">${esc(x.name)}</td><td>${esc(x.cls)}${x.spec?' · '+esc(x.spec):''}</td><td>${n(x.meter)}</td><td class="neg">${x.recv?'−'+n(x.recv):'0'}</td><td class="pos">${x.give?'+'+n(x.give):'0'}</td><td class="net">${n(x.net)}</td></tr><tr class="d" id="d${i}" hidden><td colspan="6">${br}</td></tr>`}).join('');
+  return `<tr class="p" data-i="${i}"><td style="color:${CC[x.cls]||'inherit'};font-weight:600">${esc(x.name)}</td><td>${esc(x.cls)}${x.spec?' · '+esc(x.spec):''}</td><td>${n(x.meter)}</td>${showPct?(q=>q?`<td class="pcv">${n(q.a)} · ${n(q.b)} · ${n(q.c)}</td><td class="pcp ${q.p>=95?'top':q.p>=75?'good':q.p<50?'low':''}">${q.p>96?'above 95th':q.p<50?'below 50th':'≈ '+ord(q.p)}</td>`:'<td class="pcv">—</td><td class="pcp">—</td>')(pctOf(x)):''}<td class="neg">${x.recv?'−'+n(x.recv):'0'}</td><td class="pos">${x.give?'+'+n(x.give):'0'}</td><td class="net">${n(x.net)}</td></tr><tr class="d" id="d${i}" hidden><td colspan="${showPct?8:6}">${br}</td></tr>`}).join('');
  const sp=$('dpsOnly').checked?[]:r.rows.filter(x=>isSup(x)&&x.give>x.meter);
  $('sup').hidden=!sp.length;
  if(sp.length)$('sup').innerHTML=`<b>Why ${sp.length>1?'are':'is'} ${sp.map(x=>esc(x.name)).join(', ')} up there?</b> Healers and tanks get credit for their raid buffs, not for healing or tanking. Most of it comes from Grace of Air, Strength of Earth, Battle Shout, Might and Kings. Logs don't record those on hits, so they're assumed up all fight, as on the calculator page. Their healing and tanking aren't counted at all, so their real value is higher still.`;
