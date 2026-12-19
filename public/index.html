@@ -175,7 +175,10 @@ a{color:var(--acc)}
 .tops li{counter-increment:t;display:grid;grid-template-columns:28px 64px 56px minmax(0,1fr) auto;gap:8px;align-items:center;padding:5px 8px;border:1px solid var(--line);border-radius:8px;background:rgba(255,255,255,.02);font-size:13px}
 .tops li::before{content:counter(t);color:var(--mute);text-align:right}
 .tops li.on{border-color:var(--acc)}.tops b{font-size:15px;color:var(--ink)}.tops .d{color:var(--mute)}.tops .m{color:#cfdcd5;line-height:1.35}.tops .pk{font-style:normal;font-size:11px;font-weight:700;color:var(--gold);border:1px solid var(--gold);border-radius:6px;padding:0 6px;margin-right:4px;white-space:nowrap}.tops .pk.b{background:var(--gold);color:#06201a}
-.tops button{min-height:30px;padding:0 10px;font-size:13px}.tops button:disabled{opacity:.6;cursor:default}
+.tops button{min-height:30px;padding:0 14px;font-size:13px;font-weight:700;color:#06201a;background:var(--acc);border:1px solid var(--acc)}
+.tops button:not(:disabled):hover{filter:brightness(1.15)}
+.tops button:disabled{background:transparent;color:var(--mute);border-color:var(--line)}
+.cn{font-weight:600}.tops button:disabled{opacity:.6;cursor:default}
 @media(max-width:640px){.tops li{grid-template-columns:22px 56px minmax(0,1fr) auto}.tops .d{display:none}}
 .tot{display:flex;gap:6px 22px;flex-wrap:wrap;align-items:baseline;margin:10px 0 0;font-size:16px;color:var(--mute)}
 .tot b{font-size:24px;color:var(--ink)}
@@ -501,7 +504,7 @@ function calc(){
 // best raid: hill-climb on single-seat swaps from several starting raids, keep the highest total
 const raidTotal=l=>state(l).act.reduce((a,x)=>a+x,0);
 // 20- and 40-man: at most half the DPS seats from one class (else it fills up with one class)
-const classCap=n=>size>=20?Math.floor(n/2):n;
+const classCap=n=>Math.max(1,Math.floor(n*(size>=20?.5:.6)));
 // every raid the search looks at goes into a pool; the 10 best different ones are shown as alternatives
 let topRaids=[],topKey='',topPick=null,topTags={};
 function bestRaid(n){const ids=Object.keys(K),cap=classCap(n),cls=id=>K[id].n;let bestL=null,bestT=-1;const pool=new Map(),keep=(l,t)=>{const k=l.slice().sort().join(',');if(!pool.has(k))pool.set(k,[t,l.slice()])};
@@ -545,10 +548,10 @@ document.addEventListener('click',e=>{const q=e.target.closest('[data-q]');if(q)
 document.querySelectorAll('[data-u]').forEach(b=>b.onclick=()=>{unit=b.dataset.u;calc()});
 $('bSupD').onclick=()=>{sup={...SUPD[size]};T('support_preset',{size});fit();build()};
 // top 10 raids from the last Best raid search; "Use" puts one in the seats
-const mix=l=>{const c={};l.forEach(id=>c[id]=(c[id]||0)+1);return Object.entries(c).map(([id,n])=>`${n}× ${K[id].n} (${K[id].sp})`).join(', ')};
+const mix=l=>{const c={};l.forEach(id=>c[id]=(c[id]||0)+1);return Object.entries(c).map(([id,n])=>`${n}× <span class="cn" style="color:${OC(id)}">${K[id].n}</span> (${K[id].sp})`).join(', ')};
 let topOpen=false;
 function renderTop(){const el=$('topRaids');if(!topRaids.length){el.hidden=true;return}const cur=seats.slice().sort().join(','),b=topRaids[0].t;
- el.hidden=false;el.innerHTML=`<details class="topd"${topOpen?' open':''}><summary>Other raids: top ${topRaids.length} found</summary><ol class="tops">${topRaids.map((r,i)=>{const on=r.l.slice().sort().join(',')===cur;return `<li${on?' class="on"':''}><b>${fv(r.t)}</b><span class="d">${i?'−'+(100*(b-r.t)/b).toFixed(1)+'%':''}</span><span class="m">${(topTags[r.l.slice().sort().join(',')]||[]).map(g=>`<em class="pk${g===comp?' b':''}">${g==='highest'?'best':g}</em>`).join('')}${mix(r.l)}</span><button type="button" data-top="${i}"${on?' disabled':''}>${on?'In use':'Use'}</button></li>`}).join('')}</ol><p class="note" style="margin:4px 0 0">The four compositions above are marked. Best ones found by the search, not every possible raid; raids within 1–2% of each other are practically equal.</p></details>`;el.querySelector('details').ontoggle=e=>topOpen=e.target.open}
+ el.hidden=false;el.innerHTML=`<details class="topd"${topOpen?' open':''}><summary>Other raids found (${topRaids.length})</summary><ol class="tops">${topRaids.map((r,i)=>{const on=r.l.slice().sort().join(',')===cur;return `<li${on?' class="on"':''}><b>${fv(r.t)}</b><span class="d">${i?'−'+(100*(b-r.t)/b).toFixed(1)+'%':''}</span><span class="m">${(topTags[r.l.slice().sort().join(',')]||[]).map(g=>`<em class="pk${g===comp?' b':''}">${g==='highest'?'best':g}</em>`).join('')}${mix(r.l)}</span><button type="button" data-top="${i}"${on?' disabled':''}>${on?'In use':'Use'}</button></li>`}).join('')}</ol><p class="note" style="margin:4px 0 0">The four compositions above are marked. Best ones found by the search, not every possible raid; raids within 1–2% of each other are practically equal.</p></details>`;el.querySelector('details').ontoggle=e=>topOpen=e.target.open}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-top]');if(!b)return;const r=topRaids[+b.dataset.top];if(!r)return;T('top_raid_use',{rank:+b.dataset.top+1,size});topOpen=false;comp=(topTags[r.l.slice().sort().join(',')]||[])[0]||null;seats=r.l.slice();lastSetup=setupKey();build()});
 // raid composition: Balanced (default), Best, Melee-heavy, Caster-heavy, all from one search for the current setup.
 // While one is chosen, changing the raid, percentile, damage or tanks and healers picks it again; editing a seat by hand drops it.
@@ -557,7 +560,7 @@ const COMP={'balanced':'Balanced: the most classes within 5% of the best raid fo
 function search(){const k=setupKey();if(!compCache.has(k)){bestRaid(nD());compCache.set(k,{topRaids,topTags});if(compCache.size>30)compCache.delete(compCache.keys().next().value)}({topRaids,topTags}=compCache.get(k));topKey=k}
 function applyComp(kind){comp=kind;search();const kk=Object.keys(topTags).find(x=>topTags[x].includes(kind)),r=topRaids.find(r=>r.l.slice().sort().join(',')===kk);topPick=r;
  seats=r.l.slice();lastSetup=setupKey();build();const b=topRaids[0].t,g=b>r.t?` (${(100*(b-r.t)/b).toFixed(1)}% below the best)`:'';
- $('bestMsg').textContent=`${COMP[kind]}${size>=20?`, at most ${classCap(nD())} of one class`:''}${g}: ${mix(r.l)}.`}
+ $('bestMsg').innerHTML=`${COMP[kind]}${`, at most ${classCap(nD())} of one class`}${g}: ${mix(r.l)}.`}
 function compose(){if(!comp)return;if(window.NW_SYNC){applyComp(comp);return}$('bestMsg').textContent='Finding the raid…';clearTimeout(compT);compT=setTimeout(()=>applyComp(comp),20)}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(!b)return;comp=b.dataset.c;lastSetup='';compose();calc()});
 window.claude?.hot?.snapshot?.(()=>({size,seats,unit,sup,pct,src}));
