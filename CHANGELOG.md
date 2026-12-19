@@ -7,6 +7,7 @@ The current version is in the `VERSION` file.
 ## [Unreleased]
 
 ### Fixed
+- GitHub button lines up with the page content on wide screens.
 - Tests: `npm run test:update` no longer empties the totals snapshot.
 - Log checker: when the log can't tell which Druid had Leader of the Pack, the tank Druid gets the credit before a Feral, as in the calculator.
 - Log checker: with one Paladin, Hunters and casters now get Blessing of Kings from that Paladin (Greater Blessings per class), as the calculator already assumed. With two Paladins, Kings on Hunters and casters is credited to the 1st Paladin, Kings on melee and tanks to the 2nd.
