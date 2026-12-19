@@ -35,6 +35,7 @@ The current version is in the `VERSION` file.
 - `docs/model.md`: the reasoning behind every number.
 
 ### Changed
+- Calculator heading is now "DPS class net worth" (browser tab title and search text unchanged).
 - Calculator: Best raid in 20- and 40-man takes at most half the DPS seats from one class.
 - Calculator: "Most common setup" looks like the DPS presets; tanks and healers always list their non-damage buffs (Innervate, Demoralizing Shout, Devotion Aura, …).
 - Calculator: numbered steps (pick a raid, see each spec, set tanks and healers, pick the DPS seats); tanks and healers come before the DPS seats, with a "Most common setup" button; plain labels on the switches (Percentile: Average 50th / Good 75th / Top 95th, Count damage on: Everything / Bosses only); the Real DPS / Score switch is a small toggle next to the spec list; tanks and healers have their own box, split into Tanks and Healers.
