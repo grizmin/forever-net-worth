@@ -130,6 +130,9 @@ a{color:var(--acc)}
 @media(max-width:1000px){.shr{justify-content:flex-start}}
 @media(max-width:1000px){.dash{grid-template-columns:minmax(0,1fr)}}
 .rank{padding:0}
+.rtot{font-size:13px;color:var(--mute);white-space:nowrap}.rtot b{font-family:Cinzel,Georgia,serif;font-size:22px;color:var(--acc);margin-left:4px;vertical-align:-2px}
+@media(min-width:1001px){.rank{position:sticky;top:12px;max-height:min(calc(100vh - 24px),600px);overflow-y:auto;padding:12px 8px 12px 0;scrollbar-width:thin;scrollbar-color:var(--line) transparent}
+.rank .shd{position:sticky;top:-12px;z-index:2;background:var(--bg);padding:10px 0;margin:-10px 0 6px}}
 .rk{display:grid;grid-template-columns:34px minmax(0,230px) minmax(0,1fr) auto;gap:10px;align-items:center;padding:4px 8px;margin-bottom:4px;border-radius:10px;background:linear-gradient(90deg,color-mix(in srgb,var(--c) 10%,transparent),transparent 40%);font-size:15px}
 .rk:first-child{background:linear-gradient(90deg,color-mix(in srgb,var(--c) 22%,transparent),transparent 55%)}
 .rk .nm{font-weight:600}
@@ -143,7 +146,7 @@ a{color:var(--acc)}
 <main class="wrap">
 <div class="dash">
 <section class="rank">
-<div class="shd"><h2><span class="num">2</span>What each DPS spec is worth here</h2><div class="ubar" role="group" aria-label="Show numbers as"><button type="button" data-u="dps" aria-pressed="true">Real DPS</button><button type="button" data-u="score" aria-pressed="false" title="Score 100 = an average DPS player">Score</button></div></div>
+<div class="shd"><h2><span class="num">2</span>What each DPS spec is worth here</h2><span class="rtot"><span id="rTotL">Raid DPS</span> <b id="rTot"></b></span><div class="ubar" role="group" aria-label="Show numbers as"><button type="button" data-u="dps" aria-pressed="true">Real DPS</button><button type="button" data-u="score" aria-pressed="false" title="Score 100 = an average DPS player">Score</button></div></div>
 <div id="rank"></div>
 <p class="note">Grey = own DPS, color = buffs only that spec brings. "Next" = adding one more of that spec. Score 100 = an average DPS player.</p>
 </section>
@@ -458,7 +461,7 @@ function calc(){
  // dropdowns: total raid damage if this seat were each class
  const RT=l=>state(l).act.reduce((a,x)=>a+x,0);
  seats.forEach((cur,i)=>{const sel=$('s'+i);const rows=[...sel.options].map(op=>{const l=seats.slice();l[i]=op.value;const t=RT(l),dd=t-all;op.textContent=`${K[op.value].n} · ${K[op.value].sp} — raid ${fv(t)}${op.value===cur?' (now)':` (${dd>=0?'+':''}${fv(dd)})`}`;return [t,op]});rows.sort((a,b)=>b[0]-a[0]).forEach(r=>sel.appendChild(r[1]));sel.value=cur});
- $('tOwn').textContent=fv(unb);$('tAll').textContent=fv(all);$('hTot').textContent=fv(all);$('hLbl').textContent=unit==='dps'?'Total raid DPS':'Total raid damage (score)';
+ $('tOwn').textContent=fv(unb);$('tAll').textContent=fv(all);$('hTot').textContent=fv(all);$('rTot').textContent=fv(all);$('rTotL').textContent=unit==='dps'?'Raid DPS':'Raid score';$('hLbl').textContent=unit==='dps'?'Total raid DPS':'Total raid damage (score)';
  $('hSub').textContent=`without any buffs ${fv(unb)} · buffs add ${fv(all-unb)} (+${Math.round((all-unb)/unb*100)}% in all) · ${fv(st.sup)} of it from tanks and healers`;
  $('nM').textContent=cnt.M;$('nC').textContent=cnt.C;$('nH').textContent=cnt.H;
  // each class: worth of its 1st player in this raid, and of the next one
