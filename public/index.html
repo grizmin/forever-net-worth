@@ -134,7 +134,12 @@ a{color:var(--acc)}
 @media(min-width:1001px){.rank{position:sticky;top:12px;padding-top:12px}
 .rank .shd{position:sticky;top:0;z-index:2;background:var(--bg);padding:10px 0;margin:-10px 0 6px}}
 .rk{display:grid;grid-template-columns:34px minmax(0,230px) minmax(0,1fr) auto;gap:10px;align-items:center;padding:4px 8px;margin-bottom:4px;border-radius:10px;background:linear-gradient(90deg,color-mix(in srgb,var(--c) 10%,transparent),transparent 40%);font-size:15px}
-.rk:first-child{background:linear-gradient(90deg,color-mix(in srgb,var(--c) 22%,transparent),transparent 55%)}
+.rkh{font:600 12px/1.2 Inter,system-ui,sans-serif;text-transform:uppercase;letter-spacing:.08em;color:var(--mute);margin:10px 0 6px 8px}
+.rkh:first-child{margin-top:0}
+.rkh span{text-transform:none;letter-spacing:0;font-weight:400;margin-left:6px}
+.rk.out{opacity:.62;transition:opacity .15s}.rk.out:hover{opacity:1}
+.rk .cnt{font-style:normal;font-size:12px;font-weight:700;color:#06201a;background:var(--c);border-radius:6px;padding:0 5px;margin-right:6px}
+.rkh+.rk{background:linear-gradient(90deg,color-mix(in srgb,var(--c) 22%,transparent),transparent 55%)}
 .rk .nm{font-weight:600}
 .rk .t{display:flex;height:14px;border-radius:7px;overflow:hidden;background:rgba(255,255,255,.05)}
 .rk .o{background:rgba(232,239,234,.28)}.rk .b{background:var(--c);box-shadow:0 0 14px color-mix(in srgb,var(--c) 60%,transparent)}
@@ -148,7 +153,7 @@ a{color:var(--acc)}
 <section class="rank">
 <div class="shd"><h2><span class="num">2</span>What each DPS spec is worth here</h2><span class="rtot"><span id="rTotL">Raid DPS</span> <b id="rTot"></b></span><div class="ubar" role="group" aria-label="Show numbers as"><button type="button" data-u="dps" aria-pressed="true">Real DPS</button><button type="button" data-u="score" aria-pressed="false" title="Score 100 = an average DPS player">Score</button></div></div>
 <div id="rank"></div>
-<p class="note">Grey = own DPS, color = buffs only that spec brings. "Next" = adding one more of that spec. Score 100 = an average DPS player.</p>
+<p class="note">Grey = own DPS, color = buffs only that spec brings. "In your raid" are the specs in your DPS seats (2× = two of them); "Not in your raid" shows what one would be worth if you swapped it in. "Next" = adding one more of that spec. Score 100 = an average DPS player.</p>
 </section>
 
 <style>
@@ -518,7 +523,8 @@ function calc(){
  const ev=(bs,id)=>{const l=[...bs,id],before=cls(bs,id,-1),after=cls(l,id,bs.length),nb=new Set(before.filter(z=>z[1]>0).map(z=>z[0]));return {own:state(l).act[bs.length],b:tot(after)-tot(before),why:after.filter(z=>z[1]>0&&!nb.has(z[0])).map(z=>z[0]).join(', ')}};
  const nx=Object.entries(K).map(([id,x])=>{const f=ev(seats.filter(s=>s!==id),id),n=ev(seats,id);return {id,x,f,n,cnt:seats.filter(s=>s===id).length}}).sort((a,c)=>c.f.b+c.f.own-a.f.b-a.f.own);
  const mx=Math.max(...nx.map(z=>z.f.own+z.f.b));
- $('rank').innerHTML=nx.map(z=>`<div class="rk" style="--c:${z.x.c}">${em(z.id,34)}<span class="nm">${z.x.n} · ${z.x.sp}<small>${z.f.why||'own DPS only'}${z.cnt?` · ${z.cnt} in raid, next ${fs(z.n.own+z.n.b)}`:''}</small></span><div class="t"><i class="o" style="width:${z.f.own/mx*100}%"></i><i class="b" style="width:${z.f.b/mx*100}%"></i></div><b>${fs(z.f.own+z.f.b)}</b></div>`).join('');
+ const row=z=>`<div class="rk${z.cnt?' in':' out'}" style="--c:${z.x.c}">${em(z.id,34)}<span class="nm">${z.cnt?`<em class="cnt">${z.cnt}×</em>`:''}${z.x.n} · ${z.x.sp}<small>${z.f.why||'own DPS only'}${z.cnt?` · next ${fs(z.n.own+z.n.b)}`:''}</small></span><div class="t"><i class="o" style="width:${z.f.own/mx*100}%"></i><i class="b" style="width:${z.f.b/mx*100}%"></i></div><b>${fs(z.f.own+z.f.b)}</b></div>`,inR=nx.filter(z=>z.cnt),outR=nx.filter(z=>!z.cnt);
+ $('rank').innerHTML=`<h3 class="rkh">In your raid <span>worth of each, per player</span></h3>${inR.map(row).join('')}${outR.length?`<h3 class="rkh">Not in your raid <span>worth if you swap one in</span></h3>${outR.map(row).join('')}`:''}`;
  // cards
  const has=id=>seats.filter(s=>(K[s].cl||s)===id).length;
  const line=(ok,t)=>`<li class="${ok?'':'off'}">${t}</li>`;
