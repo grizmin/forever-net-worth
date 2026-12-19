@@ -133,8 +133,8 @@ $('f1').onsubmit=e=>{e.preventDefault();const m=$('url').value.match(/reports\/(
 $('f2').onsubmit=e=>{e.preventDefault();showFight()};
 $('ex').onclick=async()=>{$('url').value='https://forever.warcraftlogs.com/reports/'+EX.code+'?fight='+EX.fight;
  if(typeof gtag==='function')gtag('event','log_example');if(await loadKills(EX.code,EX.fight))showFight()};
-if(new URLSearchParams(location.search).has('example'))$('ex').click();
-else{const rq=new URLSearchParams(location.search).get('report');if(rq){$('url').value=rq;$('f1').requestSubmit()}}
+{const q=new URLSearchParams(location.search),rq=(q.get('report')||'').trim();
+ if(q.has('example')||(q.has('report')&&!rq))$('ex').click();else if(rq){$('url').value=rq;$('f1').requestSubmit()}} // empty link from the calculator = the example
 const SUP=/^(Restoration|Holy|Discipline|Protection|Guardian)$/;
 const isSup=x=>SUP.test(x.spec||'')||x.role==='T'||x.role==='X';
 const ASSUMED=new Set(['Battle Shout','Blessing of Might','Blessing of Kings','Trueshot Aura','Arcane Brilliance','Mark of the Wild','Strength of Earth','Grace of Air']);
