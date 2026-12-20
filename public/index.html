@@ -151,6 +151,11 @@ a{color:var(--acc)}
 .rk{cursor:pointer}.rk:hover{background:linear-gradient(90deg,color-mix(in srgb,var(--c) 18%,transparent),transparent 60%)}
 .rk .bd{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:var(--mute);padding:2px 0 4px 46px}
 .rk .bd b{color:var(--ink);font-size:13px;min-width:0}.rk .bd em{font-style:normal;opacity:.7}
+.rv{flex-basis:100%;border-collapse:collapse;font-size:13px;max-width:560px;margin:2px 0}
+.rv td{padding:2px 10px 2px 0;border-bottom:1px solid rgba(255,255,255,.06)}
+.rv td:last-child{text-align:right;color:var(--ink);font-variant-numeric:tabular-nums;white-space:nowrap}
+.rv td:nth-child(2){opacity:.75}
+.rv .rvo td{border-bottom:0;color:var(--ink);font-weight:700}
 .rk .mth{margin-left:auto;min-height:24px;padding:0 10px;font-size:12px;border-radius:6px;background:transparent;border:1px solid var(--line);color:var(--mute);cursor:pointer}.rk .mth:hover{color:var(--ink);border-color:var(--c)}
 .rk .mt{grid-column:1/-1;margin:4px 0 2px 46px;padding:10px 14px 10px 30px;border-left:2px solid var(--c);background:rgba(255,255,255,.03);border-radius:0 8px 8px 0;font-size:13px;line-height:1.5;color:var(--mute);cursor:auto}
 .rk .mt li{margin-bottom:4px}.rk .mt b{color:var(--ink);font-size:13px;min-width:0}
@@ -488,6 +493,12 @@ const base=id=>K[id].own/full(K[id].r);
 const BCLS={'Battle Shout':'war','Sunder Armor':'war','Arcane Brilliance':'mag','Mark of the Wild':'fer','Faerie Fire':'fer','Leader of the Pack':'fer','Moonkin aura':'fer','Windfury Totem':'sha','Grace of Air':'sha','Strength of Earth':'sha','Curse of the Elements':'wl','Curse of Recklessness':'wl','Blessing of Might':'pal','Blessing of Kings':'pal','Trueshot Aura':'hun'};
 const BN=b=>b==='Blessing of Might'?'1st Paladin (Might on melee, Kings on others)':b==='Blessing of Kings'?'2nd Paladin (Kings on melee)':b;
 const pc=c=>(c*100).toFixed(c<.01?1:1).replace(/\.0$/,'')+'%';
+// meter DPS of seat j in list, what each buff from another player adds to it, and what's left as its own
+function recvHTML(list,j){const st=state(list),r=K[list[j]].r,got=Object.keys(st.pv).filter(b=>b in CO&&cf(b,r)>0),L=got.reduce((a,b)=>a+Math.log1p(cf(b,r)),0),bp=L>0?st.act[j]*(1-Math.exp(-L)):0;
+ const fr=Math.log1p(CO['Faerie Fire'].M)/Math.log1p(CO['Curse of Recklessness'].M);
+ const who=b=>{const p=st.pv[b];if(p>=0)return `${K[list[p]].n} · ${K[list[p]].sp}`;const cn=K[BCLS[b]]?.n,z=SUPS.find(z=>z[2]===cn&&sup[z[0]]>0);return z?`${z[3]} ${z[2]}`:'tank or healer'};
+ const rows=got.filter(b=>st.pv[b]!==j).map(b=>[b,bp*Math.log1p(cf(b,r))/L*(b==='Curse of Recklessness'&&st.pv.ffBy===j?1-fr:1)]).sort((x,y)=>y[1]-x[1]);
+ return `<table class="rv"><tr><td>Meter DPS</td><td></td><td>${fs(st.act[j])}</td></tr>${rows.filter(([,v])=>!/^0( |$)/.test(fs(v))).map(([b,v])=>`<tr><td>${b==='Blessing of Might'?'Paladin blessing':b==='Blessing of Kings'?'2nd Paladin: Kings':b} <em>+${pc(cf(b,r))}</em></td><td>${who(b)}</td><td>−${fs(v)}</td></tr>`).join('')}<tr class="rvo"><td>Own DPS</td><td></td><td>${fs(st.own[j])}</td></tr></table>`}
 function mathHTML(i){const st=state(seats),id=seats[i],x=K[id],r=x.r,RN={M:'melee',C:'caster',H:'Hunter'}[r];
  const who=b=>{const p=st.pv[b];if(p>=0)return `${K[seats[p]].n} · ${K[seats[p]].sp}`;const cn=K[BCLS[b]]?.n,z=SUPS.find(z=>z[2]===cn&&sup[z[0]]>0);return z?`${z[3]} ${z[2]}`:'a tank or healer'};
  const allB=Object.keys(CO).filter(b=>b!=='Moonkin aura'&&b!=='Faerie Fire'&&cf(b,r)>0);
@@ -573,7 +584,7 @@ function calc(){
   const ix=seats.map((s,i)=>s===id?i:-1).filter(i=>i>=0),giv=ix.filter((i,k)=>k===0||tot(b[i])>0);
   return giv.map((i,k)=>({id,x,f:real(id,i),n,cnt:k?0:cnt,nth:giv.length>1?ix.indexOf(i)+1:0,inr:1,i}))}).sort((a,c)=>c.f.b+c.f.own-a.f.b-a.f.own);
  const mx=Math.max(...nx.map(z=>z.f.own+z.f.b));
- const row=z=>`<div class="rk${z.inr?' in':' out'}${rkOpen.has(z.id+(z.nth||''))?' open':''}" data-rk="${z.id+(z.nth||'')}" title="Click for the breakdown" style="--c:${z.x.c}">${em(z.id,34)}<span class="nm">${z.cnt?`<em class="cnt">${z.cnt}×</em>`:''}${z.x.n} · ${z.x.sp}${z.nth?` <span class="nth">${z.nth}${['','st','nd','rd'][z.nth]||'th'}</span>`:''}<small>${z.f.why||'own DPS only'}${z.cnt?` · next ${fs(z.n.own+z.n.b)}`:''}</small></span><div class="t"><i class="o" style="width:${z.f.own/mx*100}%" title="Own DPS: ${fs(z.f.own)}"></i>${(z.f.parts||[]).map(([n,v],k)=>`<i class="b s${k%3}" style="width:max(3px,${v/mx*100}%)" title="${n}: +${fs(v)}"></i>`).join('')}</div><b>${fs(z.f.own+z.f.b)}</b>${rkOpen.has(z.id+(z.nth||''))?`<div class="bd"><span><i class="sw o"></i>Own DPS <b>${fs(z.f.own)}</b></span>${(z.f.parts||[]).map(([n,v],k)=>`<span><i class="sw b s${k%3}"></i>${n} <b>+${fs(v)}</b> <em>${Math.round(v/(z.f.own+z.f.b)*100)}%</em></span>`).join('')}${z.inr?`<button type="button" class="mth" data-m="${z.i}" aria-expanded="${rkMath.has(z.i)}">${rkMath.has(z.i)?'Hide the math':'Show the math'}</button>`:''}</div>${z.inr&&rkMath.has(z.i)?mathHTML(z.i):''}`:''}</div>`,inR=nx.filter(z=>z.inr),outR=nx.filter(z=>!z.inr);
+ const row=z=>`<div class="rk${z.inr?' in':' out'}${rkOpen.has(z.id+(z.nth||''))?' open':''}" data-rk="${z.id+(z.nth||'')}" title="Click for the breakdown" style="--c:${z.x.c}">${em(z.id,34)}<span class="nm">${z.cnt?`<em class="cnt">${z.cnt}×</em>`:''}${z.x.n} · ${z.x.sp}${z.nth?` <span class="nth">${z.nth}${['','st','nd','rd'][z.nth]||'th'}</span>`:''}<small>${z.f.why||'own DPS only'}${z.cnt?` · next ${fs(z.n.own+z.n.b)}`:''}</small></span><div class="t"><i class="o" style="width:${z.f.own/mx*100}%" title="Own DPS: ${fs(z.f.own)}"></i>${(z.f.parts||[]).map(([n,v],k)=>`<i class="b s${k%3}" style="width:max(3px,${v/mx*100}%)" title="${n}: +${fs(v)}"></i>`).join('')}</div><b>${fs(z.f.own+z.f.b)}</b>${rkOpen.has(z.id+(z.nth||''))?`<div class="bd"><span><i class="sw o"></i>Own DPS <b>${fs(z.f.own)}</b></span>${(z.f.parts||[]).map(([n,v],k)=>`<span><i class="sw b s${k%3}"></i>${n} <b>+${fs(v)}</b> <em>${Math.round(v/(z.f.own+z.f.b)*100)}%</em></span>`).join('')}${recvHTML(z.inr?seats:[...seats,z.id],z.inr?z.i:seats.length)}${z.inr?`<button type="button" class="mth" data-m="${z.i}" aria-expanded="${rkMath.has(z.i)}">${rkMath.has(z.i)?'Hide the math':'Show the math'}</button>`:''}</div>${z.inr&&rkMath.has(z.i)?mathHTML(z.i):''}`:''}</div>`,inR=nx.filter(z=>z.inr),outR=nx.filter(z=>!z.inr);
  $('rank').innerHTML=`<h3 class="rkh">In your raid <span>worth of the first of each, and of the next one</span></h3>${inR.map(row).join('')}${outR.length?`<h3 class="rkh">Not in your raid <span>worth if you swap one in</span></h3>${outR.map(row).join('')}`:''}`;
  // cards
  const has=id=>seats.filter(s=>(K[s].cl||s)===id).length;
