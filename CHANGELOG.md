@@ -8,6 +8,7 @@ The current version is in the `VERSION` file.
 
 
 ### Fixed
+- "Not in your raid" rows and "next": worth = own DPS + only buffs the raid doesn't have yet. Before, a buff a tank or healer already gave (e.g. Grace of Air from a healer Shaman) was counted again when its credit moved to the new player, so an Elemental Shaman showed 1,100 DPS while adding it raised the raid total by 489.
 - Log checker: "above 95th" cells no longer pick up the page header's style (taller rows with a dark box).
 - Calculator: a player's own DPS now leaves out what other players' buffs added (as `docs/model.md` and the log checker define it). Before, buffs were counted twice, on the player who got them and on the one who gave them, so the cards added up to more than the raid total (Hyjal default: 11,163 vs 9,699). Raid totals are unchanged; melee who receive many buffs show lower own DPS.
 - Spec rows: every player of a spec who gives buffs gets a row (e.g. 2nd Enhancement Shaman with Grace of Air, 2nd Warlock with Curse of Recklessness), so no buff is missing from the chart.
