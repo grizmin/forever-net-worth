@@ -7,7 +7,7 @@ The current version is in the `VERSION` file.
 ## [Unreleased]
 
 ### Added
-- Spec row details: a table from meter DPS, minus each buff other players give it (with % and who gives it), to own DPS.
+- Spec row details: a "How your damage is composed" table from meter DPS, minus each buff other players give it (with % and who gives it), to own DPS.
 
 ### Fixed
 - Healer Shamans get Strength of Earth and totem credit before DPS Shamans, and a tank or healer Druid gets Faerie Fire before DPS Druids, as the model says (tanks and healers first).
