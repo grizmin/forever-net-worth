@@ -35,7 +35,9 @@ test('raid total is preserved: buff damage moved away = buff damage credited', (
       const bs = Object.keys(st.pv), L = bs.reduce((a, b) => a + Math.log1p(gain(b, id)), 0);
       if (!(L > 0)) return;
       const buffPart = st.act[i] * (1 - Math.exp(-L));
-      for (const b of bs) if (st.pv[b] !== i) moved += buffPart * Math.log1p(gain(b, id)) / L;
+      // the Faerie Fire part of Recklessness on the Druid's own damage stays his own (he'd have it from his own Faerie Fire)
+      const r = Math.log1p(C.CO['Faerie Fire'].M) / Math.log1p(C.CO['Curse of Recklessness'].M);
+      for (const b of bs) if (st.pv[b] !== i) moved += buffPart * Math.log1p(gain(b, id)) / L * (b === 'Curse of Recklessness' && st.pv.ffBy === i ? 1 - r : 1);
     });
     const credited = st.out.flat().reduce((a, x) => a + x[1], 0) + st.sup;
     assert.ok(close(moved, credited, 1e-9), `raid ${k}: moved ${moved} vs credited ${credited}`);

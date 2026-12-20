@@ -510,7 +510,7 @@ function assign(list){
  const tW=sup.wT>0,tD=sup.dT>0,dH=sup.dH>0,tP=(sup.pT||0)+(sup.pH||0),rS=sup.sH||0,pv={};
  const g=(b,p)=>list.reduce((a,id,j)=>a+(j!==p?base(id)*cf(b,K[id].r):0),0);
  const idx=id=>list.map((x,j)=>x===id?j:-1).filter(j=>j>=0),idc=c=>list.map((x,j)=>(K[x].cl||x)===c?j:-1).filter(j=>j>=0); // idc: any spec of the class
- const S=[...idc('sha'),...Array(rS).fill(-2)];if(S.length){pv['Strength of Earth']=S[0];
+ const S=[...Array(rS).fill(-2),...idc('sha')];if(S.length){pv['Strength of Earth']=S[0];
   if(S.length===1)pv[g('Grace of Air',S[0])>g('Windfury Totem',S[0])?'Grace of Air':'Windfury Totem']=S[0];
   else{const[x,y]=S;if(g('Windfury Totem',x)+g('Grace of Air',y)>=g('Grace of Air',x)+g('Windfury Totem',y)){pv['Windfury Totem']=x;pv['Grace of Air']=y}else{pv['Grace of Air']=x;pv['Windfury Totem']=y}}}
  // Faerie Fire and Recklessness don't stack: Recklessness is only worth what it adds over Faerie Fire
@@ -518,7 +518,7 @@ function assign(list){
  const L=idc('wl');if(L.length===1)pv[gc('Curse of Recklessness',L[0])>gc('Curse of the Elements',L[0])?'Curse of Recklessness':'Curse of the Elements']=L[0];
  else if(L.length>1){const[x,y]=L;if(gc('Curse of the Elements',x)+gc('Curse of Recklessness',y)>=gc('Curse of Recklessness',x)+gc('Curse of the Elements',y)){pv['Curse of the Elements']=x;pv['Curse of Recklessness']=y}else{pv['Curse of Recklessness']=x;pv['Curse of the Elements']=y}}
  const F=idx('fer'),B=idx('bal'),D=list.findIndex(id=>id==='fer'||id==='bal');
- if(tD){pv['Leader of the Pack']=-2;pv['Faerie Fire']=-2}else{if(F.length)pv['Leader of the Pack']=F[0];else if(B.length)pv['Moonkin aura']=B[0];if(D>=0)pv['Faerie Fire']=D;else if(dH)pv['Faerie Fire']=-2}if(pv['Curse of Recklessness']!=null){if(pv['Faerie Fire']!=null)Object.defineProperty(pv,'ffBy',{value:pv['Faerie Fire']});delete pv['Faerie Fire']}
+ if(tD){pv['Leader of the Pack']=-2;pv['Faerie Fire']=-2}else{if(F.length)pv['Leader of the Pack']=F[0];else if(B.length)pv['Moonkin aura']=B[0];if(dH)pv['Faerie Fire']=-2;else if(D>=0)pv['Faerie Fire']=D}if(pv['Curse of Recklessness']!=null){if(pv['Faerie Fire']!=null)Object.defineProperty(pv,'ffBy',{value:pv['Faerie Fire']});delete pv['Faerie Fire']}
  const Mg=idc('mag');if(Mg.length)pv['Arcane Brilliance']=Mg[0];
  if(tD||dH)pv['Mark of the Wild']=-2;else if(D>=0)pv['Mark of the Wild']=D;
  const Hn=idx('hun');if(Hn.length)pv['Trueshot Aura']=Hn[0];
@@ -534,9 +534,10 @@ function state(list,skip=-1){
  // buffs multiply: the buff part of a seat is act*(1-1/prod(1+c)); split it between buffs by ln(1+c) so shares add up exactly
  const Ls=list.map(id=>Object.keys(pv).reduce((a,b)=>a+Math.log1p(cf(b,K[id].r)),0)),bp=act.map((a,i)=>Ls[i]>0?a*(1-Math.exp(-Ls[i])):0);
  const rec=list.map(()=>0);
- for(const [b,p] of Object.entries(pv)){let v=list.reduce((a,id,i)=>{if(i===p||i===skip||!(Ls[i]>0))return a;const x=bp[i]*Math.log1p(cf(b,K[id].r))/Ls[i];rec[i]+=x;return a+x},0);
+ for(const [b,p] of Object.entries(pv)){let xd=0,v=list.reduce((a,id,i)=>{if(i===p||i===skip||!(Ls[i]>0))return a;const x=bp[i]*Math.log1p(cf(b,K[id].r))/Ls[i];rec[i]+=x;if(i===pv.ffBy)xd=x;return a+x},0);
   // Recklessness replaces Faerie Fire (they don't stack): most of its armor would be there anyway, so that part stays with the Druid
-  if(b==='Curse of Recklessness'&&pv.ffBy!=null){const ff=v*Math.log1p(CO['Faerie Fire'].M)/Math.log1p(CO['Curse of Recklessness'].M);v-=ff;if(pv.ffBy>=0&&pv.ffBy!==skip)out[pv.ffBy].push(['Faerie Fire',ff]);else sup+=ff}
+  if(b==='Curse of Recklessness'&&pv.ffBy!=null){const r=Math.log1p(CO['Faerie Fire'].M)/Math.log1p(CO['Curse of Recklessness'].M),ff=(v-xd)*r;v-=ff+xd*r;if(xd)rec[pv.ffBy]-=xd*r; // the Druid's own part stays in his own DPS
+   if(pv.ffBy>=0)out[pv.ffBy].push(['Faerie Fire',ff]);else sup+=ff}
   if(p>=0)out[p].push([b,v]);else sup+=v}
  // own = meter DPS minus what other players' buffs added to it; own + buffs given, summed over the raid (plus tanks and healers), is the raid total
  return {pv,act,out,sup,rec,own:act.map((a,i)=>a-rec[i])};
@@ -557,7 +558,6 @@ function calc(){
  $('hSub').textContent=`without any buffs ${fv(unb)} · buffs add ${fv(all-unb)} (+${Math.round((all-unb)/unb*100)}% in all) · ${fv(st.sup)} of it from tanks and healers`;
  $('nM').textContent=cnt.M;$('nC').textContent=cnt.C;$('nH').textContent=cnt.H;
  // each class: worth of its 1st player in this raid, and of the next one
- const cls=(l,id,sk)=>{const s2=state(l,sk);return l.reduce((a,x,j)=>x===id?a.concat(s2.out[j]):a,[])};
  // worth of adding one player of a spec to bs: its own DPS + what the raid gains from buffs it didn't have before.
  // Buffs the raid already had (e.g. Grace of Air from a healer Shaman) add nothing, even if their credit would move to the new player.
  const ev=(bs,id)=>{const l=[...bs,id],j=bs.length,s0=state(bs),s1=state(l),T=s=>s.act.reduce((a,x)=>a+x,0);
