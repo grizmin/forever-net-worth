@@ -7,7 +7,7 @@ The current version is in the `VERSION` file.
 ## [Unreleased]
 
 ### Added
-- Spec rows show the damage meter DPS too: a white line on the bar and "meter N" under the worth, so a low worth (e.g. Retribution) is visibly the meter minus others' buffs.
+- Spec chart opens on the damage meter view: meter DPS, sorted like Warcraft Logs, with the part each other player's buff adds in the giver's class colour. "Net worth" button switches to own DPS + buffs given; each view shows the other number under the main one.
 
 ### Added
 - Spec row details: a "How your damage is composed" table from meter DPS, minus each buff other players give it (with % and who gives it), to own DPS.

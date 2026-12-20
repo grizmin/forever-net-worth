@@ -150,6 +150,7 @@ a{color:var(--acc)}
 .rk>b{text-align:right;line-height:1.1}
 .rk .mtr{display:block;font-size:11px;font-weight:400;color:var(--mute)}.rk .b{background:var(--c);box-shadow:0 0 14px color-mix(in srgb,var(--c) 60%,transparent)}
 .rk .t .b+.b{border-left:2px solid #0b1412}
+.rk .t .b.g{background:var(--c);box-shadow:none}
 .rk .b.s1,.sw.b.s1{background:color-mix(in srgb,var(--c) 62%,#fff)}
 .rk .b.s2,.sw.b.s2{background:color-mix(in srgb,var(--c) 70%,#000)}
 .rk .t i{transition:filter .15s}.rk .t i:hover{filter:brightness(1.35)}
@@ -175,9 +176,9 @@ a{color:var(--acc)}
 <main class="wrap">
 <div class="dash">
 <section class="rank">
-<div class="shd"><h2><span class="num">2</span>What each DPS spec is worth here</h2><span class="rtot"><span id="rTotL">Raid DPS</span> <b id="rTot"></b></span><div class="ubar" role="group" aria-label="Show numbers as"><button type="button" data-u="dps" aria-pressed="true">Real DPS</button><button type="button" data-u="score" aria-pressed="false" title="Score 100 = an average DPS player">Score</button></div></div>
+<div class="shd"><h2><span class="num">2</span>What each DPS spec is worth here</h2><span class="rtot"><span id="rTotL">Raid DPS</span> <b id="rTot"></b></span><div class="ubar" role="group" aria-label="Show numbers as"><button type="button" data-u="dps" aria-pressed="true">Real DPS</button><button type="button" data-u="score" aria-pressed="false" title="Score 100 = an average DPS player">Score</button></div><div class="ubar" role="group" aria-label="Show"><button type="button" data-v="meter" aria-pressed="true" title="What the damage meter shows, with the part other players' buffs add">Damage meter</button><button type="button" data-v="net" aria-pressed="false" title="Own DPS plus what its buffs add to everyone else">Net worth</button></div></div>
 <div id="rank"></div>
-<p class="note">Grey = own DPS, color = buffs only that spec brings. "In your raid" are the specs in your DPS seats (2× = two of them); "Not in your raid" shows what one would be worth if you swapped it in. "Next" = adding one more of that spec. Score 100 = an average DPS player.</p>
+<p class="note">Damage meter: grey = own DPS, colours = what other players' buffs add, in the giver's class colour. Net worth: grey = own DPS, colour = what that spec's buffs add to everyone else. "In your raid" are the specs in your DPS seats (2× = two of them); "Not in your raid" shows what one would be worth if you swapped it in. "Next" = adding one more of that spec. Score 100 = an average DPS player.</p>
 </section>
 
 <style>
@@ -404,7 +405,7 @@ a{color:var(--acc)}
 {
 const $=i=>document.getElementById(i);
 const f1=x=>(Math.round(x*10)/10).toLocaleString('en-US');
-let REF=616.8;let unit='dps';
+let REF=616.8;let unit='dps',view='meter';
 const fv=x=>unit==='dps'?Math.round(x*REF/100).toLocaleString('en-US'):f1(x);
 const fs=x=>unit==='dps'?Math.round(x*REF/100).toLocaleString('en-US')+' DPS':f1(x);
 // spec rows opened for their buff breakdown (click a row)
@@ -500,6 +501,10 @@ const BCLS={'Battle Shout':'war','Sunder Armor':'war','Arcane Brilliance':'mag',
 const BN=b=>b==='Blessing of Might'?'1st Paladin (Might on melee, Kings on others)':b==='Blessing of Kings'?'2nd Paladin (Kings on melee)':b;
 const pc=c=>(c*100).toFixed(c<.01?1:1).replace(/\.0$/,'')+'%';
 // meter DPS of seat j in list, what each buff from another player adds to it, and what's left as its own
+// buffs from other players on seat j's meter DPS: [buff, DPS, giver's class colour], largest first
+function recvParts(list,j){const st=state(list),r=K[list[j]].r,got=Object.keys(st.pv).filter(b=>b in CO&&cf(b,r)>0),L=got.reduce((a,b)=>a+Math.log1p(cf(b,r)),0),bp=L>0?st.act[j]*(1-Math.exp(-L)):0;
+ const fr=Math.log1p(CO['Faerie Fire'].M)/Math.log1p(CO['Curse of Recklessness'].M),col=b=>{const p=st.pv[b];return (p>=0?K[list[p]]:K[BCLS[b]]).c};
+ return {m:st.act[j],own:st.own[j],parts:got.filter(b=>st.pv[b]!==j).map(b=>[b,bp*Math.log1p(cf(b,r))/L*(b==='Curse of Recklessness'&&st.pv.ffBy===j?1-fr:1),col(b)]).sort((x,y)=>y[1]-x[1])}}
 function recvHTML(list,j){const st=state(list),r=K[list[j]].r,got=Object.keys(st.pv).filter(b=>b in CO&&cf(b,r)>0),L=got.reduce((a,b)=>a+Math.log1p(cf(b,r)),0),bp=L>0?st.act[j]*(1-Math.exp(-L)):0;
  const fr=Math.log1p(CO['Faerie Fire'].M)/Math.log1p(CO['Curse of Recklessness'].M);
  const who=b=>{const p=st.pv[b];if(p>=0)return `${K[list[p]].n} · ${K[list[p]].sp}`;const cn=K[BCLS[b]]?.n,z=SUPS.find(z=>z[2]===cn&&sup[z[0]]>0);return z?`${z[3]} ${z[2]}`:'tank or healer'};
@@ -562,7 +567,7 @@ function state(list,skip=-1){
 const tot=b=>b.reduce((a,x)=>a+x[1],0);
 function calc(){
  renderRaids();saveHash();document.querySelectorAll('[data-c]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.c===comp));if(comp&&setupKey()!==lastSetup){lastSetup=setupKey();compose()}if(!comp&&topRaids.length&&topKey&&topKey!==setupKey()){topRaids=[];$('bestMsg').textContent=''}if($('topRaids'))renderTop();if(typeof renderDiv==='function')renderDiv();
- document.querySelectorAll('[data-s]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.s===size));document.querySelectorAll('[data-u]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.u===unit));document.querySelectorAll('[data-q]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.q===pct));
+ document.querySelectorAll('[data-s]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.s===size));document.querySelectorAll('[data-u]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.u===unit));document.querySelectorAll('[data-v]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===view));document.querySelectorAll('[data-q]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.q===pct));
  const st=state(seats),b=st.out;
  let all=0,unb=0,dps=0;const cnt={M:0,C:0,H:0};
  seats.forEach((id,i)=>{const x=K[id],bv=tot(b[i]),a=st.own[i];all+=st.act[i];unb+=base(id);dps+=bv;cnt[x.r]++;
@@ -589,10 +594,11 @@ function calc(){
  const nx=Object.entries(K).flatMap(([id,x])=>{const cnt=seats.filter(s=>s===id).length,n=ev(seats,id);if(!cnt)return [{id,x,f:ev(seats,id),n,cnt}];
   const ix=seats.map((s,i)=>s===id?i:-1).filter(i=>i>=0),giv=ix.filter((i,k)=>k===0||tot(b[i])>0);
   return giv.map((i,k)=>({id,x,f:real(id,i),n,cnt:k?0:cnt,nth:giv.length>1?ix.indexOf(i)+1:0,inr:1,i}))}).sort((a,c)=>c.f.b+c.f.own-a.f.b-a.f.own);
- nx.forEach(z=>z.m=z.inr?st.act[z.i]:z.f.m);
- const mx=1.02*Math.max(...nx.map(z=>Math.max(z.f.own+z.f.b,z.m)));
- const row=z=>`<div class="rk${z.inr?' in':' out'}${rkOpen.has(z.id+(z.nth||''))?' open':''}" data-rk="${z.id+(z.nth||'')}" title="Click for the breakdown" style="--c:${z.x.c}">${em(z.id,34)}<span class="nm">${z.cnt?`<em class="cnt">${z.cnt}×</em>`:''}${z.x.n} · ${z.x.sp}${z.nth?` <span class="nth">${z.nth}${['','st','nd','rd'][z.nth]||'th'}</span>`:''}<small>${z.f.why||'own DPS only'}${z.cnt?` · next ${fs(z.n.own+z.n.b)}`:''}</small></span><div class="t"><i class="o" style="width:${z.f.own/mx*100}%" title="Own DPS: ${fs(z.f.own)}"></i>${(z.f.parts||[]).map(([n,v],k)=>`<i class="b s${k%3}" style="width:max(3px,${v/mx*100}%)" title="${n}: +${fs(v)}"></i>`).join('')}<i class="mk" style="left:calc(${z.m/mx*100}% - 1px)" title="Damage meter: ${fs(z.m)}"></i></div><b>${fs(z.f.own+z.f.b)}<small class="mtr">meter ${fs(z.m).replace(' DPS','')}</small></b>${rkOpen.has(z.id+(z.nth||''))?`<div class="bd"><span><i class="sw o"></i>Own DPS <b>${fs(z.f.own)}</b></span>${(z.f.parts||[]).map(([n,v],k)=>`<span><i class="sw b s${k%3}"></i>${n} <b>+${fs(v)}</b> <em>${Math.round(v/(z.f.own+z.f.b)*100)}%</em></span>`).join('')}${recvHTML(z.inr?seats:[...seats,z.id],z.inr?z.i:seats.length)}${z.inr?`<button type="button" class="mth" data-m="${z.i}" aria-expanded="${rkMath.has(z.i)}">${rkMath.has(z.i)?'Hide the math':'Show the math'}</button>`:''}</div>${z.inr&&rkMath.has(z.i)?mathHTML(z.i):''}`:''}</div>`,inR=nx.filter(z=>z.inr),outR=nx.filter(z=>!z.inr);
- $('rank').innerHTML=`<h3 class="rkh">In your raid <span>worth of the first of each, and of the next one · <i class="mk"></i> white line = what the damage meter shows</span></h3>${inR.map(row).join('')}${outR.length?`<h3 class="rkh">Not in your raid <span>worth if you swap one in</span></h3>${outR.map(row).join('')}`:''}`;
+ nx.forEach(z=>{z.m=z.inr?st.act[z.i]:z.f.m;if(view==='meter')z.r=z.inr?recvParts(seats,z.i):recvParts([...seats,z.id],seats.length)});
+ if(view==='meter')nx.sort((a,c)=>c.m-a.m);
+ const mx=1.02*Math.max(...nx.map(z=>view==='meter'?z.m:Math.max(z.f.own+z.f.b,z.m)));
+ const row=z=>`<div class="rk${z.inr?' in':' out'}${rkOpen.has(z.id+(z.nth||''))?' open':''}" data-rk="${z.id+(z.nth||'')}" title="Click for the breakdown" style="--c:${z.x.c}">${em(z.id,34)}<span class="nm">${z.cnt?`<em class="cnt">${z.cnt}×</em>`:''}${z.x.n} · ${z.x.sp}${z.nth?` <span class="nth">${z.nth}${['','st','nd','rd'][z.nth]||'th'}</span>`:''}${view==='meter'?`<small>${z.r.parts.length?`${fs(z.m-z.r.own)} of it from others' buffs`:'no buffs from others'}</small></span><div class="t"><i class="o" style="width:${z.r.own/mx*100}%" title="Own DPS: ${fs(z.r.own)}"></i>${z.r.parts.map(([n,v,c])=>`<i class="b g" style="--c:${c};width:${v/mx*100}%" title="${n}: +${fs(v)}"></i>`).join('')}</div><b>${fs(z.m)}<small class="mtr">net ${fs(z.f.own+z.f.b).replace(' DPS','')}</small></b>`:`<small>${z.f.why||'own DPS only'}${z.cnt?` · next ${fs(z.n.own+z.n.b)}`:''}</small></span><div class="t"><i class="o" style="width:${z.f.own/mx*100}%" title="Own DPS: ${fs(z.f.own)}"></i>${(z.f.parts||[]).map(([n,v],k)=>`<i class="b s${k%3}" style="width:max(3px,${v/mx*100}%)" title="${n}: +${fs(v)}"></i>`).join('')}<i class="mk" style="left:calc(${z.m/mx*100}% - 1px)" title="Damage meter: ${fs(z.m)}"></i></div><b>${fs(z.f.own+z.f.b)}<small class="mtr">meter ${fs(z.m).replace(' DPS','')}</small></b>`}${rkOpen.has(z.id+(z.nth||''))?`<div class="bd"><span><i class="sw o"></i>Own DPS <b>${fs(z.f.own)}</b></span>${(z.f.parts||[]).map(([n,v],k)=>`<span><i class="sw b s${k%3}"></i>${n} <b>+${fs(v)}</b> <em>${Math.round(v/(z.f.own+z.f.b)*100)}%</em></span>`).join('')}${recvHTML(z.inr?seats:[...seats,z.id],z.inr?z.i:seats.length)}${z.inr?`<button type="button" class="mth" data-m="${z.i}" aria-expanded="${rkMath.has(z.i)}">${rkMath.has(z.i)?'Hide the math':'Show the math'}</button>`:''}</div>${z.inr&&rkMath.has(z.i)?mathHTML(z.i):''}`:''}</div>`,inR=nx.filter(z=>z.inr),outR=nx.filter(z=>!z.inr);
+ $('rank').innerHTML=`<h3 class="rkh">In your raid <span>${view==='meter'?'damage meter DPS · grey = own, colours = other players\' buffs in the giver\'s class colour':'worth of the first of each, and of the next one · <i class="mk"></i> white line = what the damage meter shows'}</span></h3>${inR.map(row).join('')}${outR.length?`<h3 class="rkh">Not in your raid <span>${view==='meter'?'meter':'worth'} if you swap one in</span></h3>${outR.map(row).join('')}`:''}`;
  // cards
  const has=id=>seats.filter(s=>(K[s].cl||s)===id).length;
  const line=(ok,t)=>`<li class="${ok?'':'off'}">${t}</li>`;
@@ -655,6 +661,7 @@ function build(){$('seats').innerHTML=seats.map((id,i)=>`<div class="st" id="st$
 document.addEventListener('change',e=>{const m=e.target.id.match(/^s(\d+)$/);if(m){seats[+m[1]]=e.target.value;comp=null;$('bestMsg').textContent='';calc()}else if(e.target.type==='checkbox'||e.target.id==='tPal')calc()});
 document.addEventListener('click',e=>{const q=e.target.closest('[data-q]');if(q){setPct(+q.dataset.q);calc();return}const sr=e.target.closest('[data-src]');if(sr){src=sr.dataset.src;setPct(pct);calc();return}const b=e.target.closest('[data-s]');if(!b||+b.dataset.s===size)return;size=+b.dataset.s;setPct(pct);sup={...SUPD[size]};fit();build()});
 document.querySelectorAll('[data-u]').forEach(b=>b.onclick=()=>{unit=b.dataset.u;calc()});
+document.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{view=b.dataset.v;calc();if(typeof T==='function')T('view',{view})});
 $('bSupD').onclick=()=>{sup={...SUPD[size]};T('support_preset',{size});fit();build()};
 // top 10 raids from the last Best raid search; "Use" puts one in the seats
 const mix=l=>{const c={};l.forEach(id=>c[id]=(c[id]||0)+1);return Object.entries(c).map(([id,n])=>`${n}× <span class="cn" style="color:${OC(id)}">${K[id].n}</span> (${K[id].sp})`).join(', ')};
