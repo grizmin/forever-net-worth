@@ -137,13 +137,18 @@ a{color:var(--acc)}
 .rkh{font:600 12px/1.2 Inter,system-ui,sans-serif;text-transform:uppercase;letter-spacing:.08em;color:var(--mute);margin:10px 0 6px 8px}
 .rkh:first-child{margin-top:0}
 .rkh span{text-transform:none;letter-spacing:0;font-weight:400;margin-left:6px}
+.rkh .mk{display:inline-block;width:2px;height:11px;background:#fff;vertical-align:-1px;margin:0 2px}
 .rk.out{opacity:.62;transition:opacity .15s}.rk.out:hover{opacity:1}
 .rk .nth{font-size:11px;font-weight:600;color:var(--mute);margin-left:2px}
 .rk .cnt{font-style:normal;font-size:12px;font-weight:700;color:#06201a;background:var(--c);border-radius:6px;padding:0 5px;margin-right:6px}
 .rkh+.rk{background:linear-gradient(90deg,color-mix(in srgb,var(--c) 22%,transparent),transparent 55%)}
 .rk .nm{font-weight:600}
 .rk .t{display:flex;height:14px;border-radius:7px;overflow:hidden;background:rgba(255,255,255,.05)}
-.rk .o{background:rgba(232,239,234,.28)}.rk .b{background:var(--c);box-shadow:0 0 14px color-mix(in srgb,var(--c) 60%,transparent)}
+.rk .o{background:rgba(232,239,234,.28)}
+.rk .t{position:relative}
+.rk .t .mk{position:absolute;top:0;bottom:0;width:2px;background:#fff;opacity:.85;border-radius:1px;box-shadow:0 0 4px rgba(0,0,0,.8)}
+.rk>b{text-align:right;line-height:1.1}
+.rk .mtr{display:block;font-size:11px;font-weight:400;color:var(--mute)}.rk .b{background:var(--c);box-shadow:0 0 14px color-mix(in srgb,var(--c) 60%,transparent)}
 .rk .t .b+.b{border-left:2px solid #0b1412}
 .rk .b.s1,.sw.b.s1{background:color-mix(in srgb,var(--c) 62%,#fff)}
 .rk .b.s2,.sw.b.s2{background:color-mix(in srgb,var(--c) 70%,#000)}
@@ -576,7 +581,7 @@ function calc(){
   const gain=Math.max(0,T(s1)-T(s0)-s1.act[j]),nw=Object.keys(s1.pv).filter(b=>b in CO&&!(b in s0.pv));
   const mine=nw.map(b=>[b,(s1.out[j].find(z=>z[0]===b)||[b,0])[1]]),mt=mine.reduce((a,z)=>a+z[1],0);
   const parts=gain>.005?(mt>0?mine.filter(z=>z[1]>0).map(([b,v])=>[b,gain*v/mt]):nw.length?nw.map(b=>[b,gain/nw.length]):[]):[];
-  return {own:s1.own[j],b:parts.reduce((a,z)=>a+z[1],0),why:parts.map(z=>z[0]).join(', '),parts:parts.sort((x,y)=>y[1]-x[1])}};
+  return {m:s1.act[j],own:s1.own[j],b:parts.reduce((a,z)=>a+z[1],0),why:parts.map(z=>z[0]).join(', '),parts:parts.sort((x,y)=>y[1]-x[1])}};
  // in your raid: what its first player actually does here (own DPS + buffs credited to it, as on its seat card)
  const real=(id,i=seats.indexOf(id))=>{const ix=[i],own=st.own[i],bv=tot(b[i]),
   why=[...new Set(ix.flatMap(i=>b[i].filter(z=>z[1]>0).map(z=>z[0])))].join(', '),parts=b[i].filter(z=>z[1]>0).sort((x,y)=>y[1]-x[1]);return {own,b:bv,why,parts}};
@@ -584,9 +589,10 @@ function calc(){
  const nx=Object.entries(K).flatMap(([id,x])=>{const cnt=seats.filter(s=>s===id).length,n=ev(seats,id);if(!cnt)return [{id,x,f:ev(seats,id),n,cnt}];
   const ix=seats.map((s,i)=>s===id?i:-1).filter(i=>i>=0),giv=ix.filter((i,k)=>k===0||tot(b[i])>0);
   return giv.map((i,k)=>({id,x,f:real(id,i),n,cnt:k?0:cnt,nth:giv.length>1?ix.indexOf(i)+1:0,inr:1,i}))}).sort((a,c)=>c.f.b+c.f.own-a.f.b-a.f.own);
- const mx=Math.max(...nx.map(z=>z.f.own+z.f.b));
- const row=z=>`<div class="rk${z.inr?' in':' out'}${rkOpen.has(z.id+(z.nth||''))?' open':''}" data-rk="${z.id+(z.nth||'')}" title="Click for the breakdown" style="--c:${z.x.c}">${em(z.id,34)}<span class="nm">${z.cnt?`<em class="cnt">${z.cnt}×</em>`:''}${z.x.n} · ${z.x.sp}${z.nth?` <span class="nth">${z.nth}${['','st','nd','rd'][z.nth]||'th'}</span>`:''}<small>${z.f.why||'own DPS only'}${z.cnt?` · next ${fs(z.n.own+z.n.b)}`:''}</small></span><div class="t"><i class="o" style="width:${z.f.own/mx*100}%" title="Own DPS: ${fs(z.f.own)}"></i>${(z.f.parts||[]).map(([n,v],k)=>`<i class="b s${k%3}" style="width:max(3px,${v/mx*100}%)" title="${n}: +${fs(v)}"></i>`).join('')}</div><b>${fs(z.f.own+z.f.b)}</b>${rkOpen.has(z.id+(z.nth||''))?`<div class="bd"><span><i class="sw o"></i>Own DPS <b>${fs(z.f.own)}</b></span>${(z.f.parts||[]).map(([n,v],k)=>`<span><i class="sw b s${k%3}"></i>${n} <b>+${fs(v)}</b> <em>${Math.round(v/(z.f.own+z.f.b)*100)}%</em></span>`).join('')}${recvHTML(z.inr?seats:[...seats,z.id],z.inr?z.i:seats.length)}${z.inr?`<button type="button" class="mth" data-m="${z.i}" aria-expanded="${rkMath.has(z.i)}">${rkMath.has(z.i)?'Hide the math':'Show the math'}</button>`:''}</div>${z.inr&&rkMath.has(z.i)?mathHTML(z.i):''}`:''}</div>`,inR=nx.filter(z=>z.inr),outR=nx.filter(z=>!z.inr);
- $('rank').innerHTML=`<h3 class="rkh">In your raid <span>worth of the first of each, and of the next one</span></h3>${inR.map(row).join('')}${outR.length?`<h3 class="rkh">Not in your raid <span>worth if you swap one in</span></h3>${outR.map(row).join('')}`:''}`;
+ nx.forEach(z=>z.m=z.inr?st.act[z.i]:z.f.m);
+ const mx=1.02*Math.max(...nx.map(z=>Math.max(z.f.own+z.f.b,z.m)));
+ const row=z=>`<div class="rk${z.inr?' in':' out'}${rkOpen.has(z.id+(z.nth||''))?' open':''}" data-rk="${z.id+(z.nth||'')}" title="Click for the breakdown" style="--c:${z.x.c}">${em(z.id,34)}<span class="nm">${z.cnt?`<em class="cnt">${z.cnt}×</em>`:''}${z.x.n} · ${z.x.sp}${z.nth?` <span class="nth">${z.nth}${['','st','nd','rd'][z.nth]||'th'}</span>`:''}<small>${z.f.why||'own DPS only'}${z.cnt?` · next ${fs(z.n.own+z.n.b)}`:''}</small></span><div class="t"><i class="o" style="width:${z.f.own/mx*100}%" title="Own DPS: ${fs(z.f.own)}"></i>${(z.f.parts||[]).map(([n,v],k)=>`<i class="b s${k%3}" style="width:max(3px,${v/mx*100}%)" title="${n}: +${fs(v)}"></i>`).join('')}<i class="mk" style="left:calc(${z.m/mx*100}% - 1px)" title="Damage meter: ${fs(z.m)}"></i></div><b>${fs(z.f.own+z.f.b)}<small class="mtr">meter ${fs(z.m).replace(' DPS','')}</small></b>${rkOpen.has(z.id+(z.nth||''))?`<div class="bd"><span><i class="sw o"></i>Own DPS <b>${fs(z.f.own)}</b></span>${(z.f.parts||[]).map(([n,v],k)=>`<span><i class="sw b s${k%3}"></i>${n} <b>+${fs(v)}</b> <em>${Math.round(v/(z.f.own+z.f.b)*100)}%</em></span>`).join('')}${recvHTML(z.inr?seats:[...seats,z.id],z.inr?z.i:seats.length)}${z.inr?`<button type="button" class="mth" data-m="${z.i}" aria-expanded="${rkMath.has(z.i)}">${rkMath.has(z.i)?'Hide the math':'Show the math'}</button>`:''}</div>${z.inr&&rkMath.has(z.i)?mathHTML(z.i):''}`:''}</div>`,inR=nx.filter(z=>z.inr),outR=nx.filter(z=>!z.inr);
+ $('rank').innerHTML=`<h3 class="rkh">In your raid <span>worth of the first of each, and of the next one · <i class="mk"></i> white line = what the damage meter shows</span></h3>${inR.map(row).join('')}${outR.length?`<h3 class="rkh">Not in your raid <span>worth if you swap one in</span></h3>${outR.map(row).join('')}`:''}`;
  // cards
  const has=id=>seats.filter(s=>(K[s].cl||s)===id).length;
  const line=(ok,t)=>`<li class="${ok?'':'off'}">${t}</li>`;

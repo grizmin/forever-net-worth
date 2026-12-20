@@ -7,6 +7,9 @@ The current version is in the `VERSION` file.
 ## [Unreleased]
 
 ### Added
+- Spec rows show the damage meter DPS too: a white line on the bar and "meter N" under the worth, so a low worth (e.g. Retribution) is visibly the meter minus others' buffs.
+
+### Added
 - Spec row details: a "How your damage is composed" table from meter DPS, minus each buff other players give it (with % and who gives it), to own DPS.
 - On the Druid who gives Faerie Fire, Curse of Recklessness shows only what it adds over that Faerie Fire (+2.3%), matching its DPS.
 
