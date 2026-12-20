@@ -558,8 +558,13 @@ function calc(){
  $('nM').textContent=cnt.M;$('nC').textContent=cnt.C;$('nH').textContent=cnt.H;
  // each class: worth of its 1st player in this raid, and of the next one
  const cls=(l,id,sk)=>{const s2=state(l,sk);return l.reduce((a,x,j)=>x===id?a.concat(s2.out[j]):a,[])};
- const ev=(bs,id)=>{const l=[...bs,id],before=cls(bs,id,-1),after=cls(l,id,bs.length),nb=new Set(before.filter(z=>z[1]>0).map(z=>z[0]));const pm={};after.forEach(([n,v])=>pm[n]=(pm[n]||0)+v);before.forEach(([n,v])=>pm[n]=(pm[n]||0)-v);
-  return {own:state(l).own[bs.length],b:tot(after)-tot(before),why:after.filter(z=>z[1]>0&&!nb.has(z[0])).map(z=>z[0]).join(', '),parts:Object.entries(pm).filter(z=>z[1]>.005).sort((x,y)=>y[1]-x[1])}};
+ // worth of adding one player of a spec to bs: its own DPS + what the raid gains from buffs it didn't have before.
+ // Buffs the raid already had (e.g. Grace of Air from a healer Shaman) add nothing, even if their credit would move to the new player.
+ const ev=(bs,id)=>{const l=[...bs,id],j=bs.length,s0=state(bs),s1=state(l),T=s=>s.act.reduce((a,x)=>a+x,0);
+  const gain=Math.max(0,T(s1)-T(s0)-s1.act[j]),nw=Object.keys(s1.pv).filter(b=>b in CO&&!(b in s0.pv));
+  const mine=nw.map(b=>[b,(s1.out[j].find(z=>z[0]===b)||[b,0])[1]]),mt=mine.reduce((a,z)=>a+z[1],0);
+  const parts=gain>.005?(mt>0?mine.filter(z=>z[1]>0).map(([b,v])=>[b,gain*v/mt]):nw.length?nw.map(b=>[b,gain/nw.length]):[]):[];
+  return {own:s1.own[j],b:parts.reduce((a,z)=>a+z[1],0),why:parts.map(z=>z[0]).join(', '),parts:parts.sort((x,y)=>y[1]-x[1])}};
  // in your raid: what its first player actually does here (own DPS + buffs credited to it, as on its seat card)
  const real=(id,i=seats.indexOf(id))=>{const ix=[i],own=st.own[i],bv=tot(b[i]),
   why=[...new Set(ix.flatMap(i=>b[i].filter(z=>z[1]>0).map(z=>z[0])))].join(', '),parts=b[i].filter(z=>z[1]>0).sort((x,y)=>y[1]-x[1]);return {own,b:bv,why,parts}};
