@@ -6,6 +6,9 @@ The current version is in the `VERSION` file.
 
 ## [Unreleased]
 
+### Added
+- Spec row details: a table from meter DPS, minus each buff other players give it (with % and who gives it), to own DPS.
+
 ### Fixed
 - Healer Shamans get Strength of Earth and totem credit before DPS Shamans, and a tank or healer Druid gets Faerie Fire before DPS Druids, as the model says (tanks and healers first).
 - A Druid was credited for Faerie Fire on his own damage when a Warlock used Curse of Recklessness. That part now stays in his own DPS. Raid totals don't change.
