@@ -8,6 +8,7 @@ The current version is in the `VERSION` file.
 
 ### Added
 - Spec row details: a "How your damage is composed" table from meter DPS, minus each buff other players give it (with % and who gives it), to own DPS.
+- On the Druid who gives Faerie Fire, Curse of Recklessness shows only what it adds over that Faerie Fire (+2.3%), matching its DPS.
 
 ### Fixed
 - Healer Shamans get Strength of Earth and totem credit before DPS Shamans, and a tank or healer Druid gets Faerie Fire before DPS Druids, as the model says (tanks and healers first).
