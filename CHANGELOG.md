@@ -6,8 +6,9 @@ The current version is in the `VERSION` file.
 
 ## [Unreleased]
 
-
 ### Fixed
+- Healer Shamans get Strength of Earth and totem credit before DPS Shamans, and a tank or healer Druid gets Faerie Fire before DPS Druids, as the model says (tanks and healers first).
+- A Druid was credited for Faerie Fire on his own damage when a Warlock used Curse of Recklessness. That part now stays in his own DPS. Raid totals don't change.
 - "Not in your raid" rows and "next": worth = own DPS + only buffs the raid doesn't have yet. Before, a buff a tank or healer already gave (e.g. Grace of Air from a healer Shaman) was counted again when its credit moved to the new player, so an Elemental Shaman showed 1,100 DPS while adding it raised the raid total by 489.
 - Log checker: "above 95th" cells no longer pick up the page header's style (taller rows with a dark box).
 - Calculator: a player's own DPS now leaves out what other players' buffs added (as `docs/model.md` and the log checker define it). Before, buffs were counted twice, on the player who got them and on the one who gave them, so the cards added up to more than the raid total (Hyjal default: 11,163 vs 9,699). Raid totals are unchanged; melee who receive many buffs show lower own DPS.

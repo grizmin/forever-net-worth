@@ -130,10 +130,10 @@ These calculated values could be off by a few percent each. A log that shows a d
 
 - Same buff from two players doesn't stack. Only one counts.
 - Raid-wide in WoW Forever (patch notes and live tooltips): totems, Battle Shout, Trueshot Aura, Leader of the Pack, Moonkin aura. Not party-only like original classic.
-- **Shamans:** one Air totem each, any spec, healers included. With one Shaman the page picks Windfury or Grace of Air, whichever is worth more for the raid. With two, one each. Strength of Earth from the first Shaman.
+- **Shamans:** one Air totem each, any spec, healers included. With one Shaman the page picks Windfury or Grace of Air, whichever is worth more for the raid. With two, one each. Strength of Earth from the first Shaman. Healer Shamans come first, then DPS Shamans.
 - **Warlocks:** one curse each on the boss: Elements or Recklessness, whichever is worth more. With two, one each.
-- **Recklessness vs Faerie Fire:** they don't stack (Onyxia logs). In the calculator, Recklessness is valued only for what it adds over Faerie Fire when a Druid is present, and FF is removed. Its credit is split so the part Faerie Fire would have given stays with the Druid (`pv.ffBy`). Without this, Warlocks were over-ranked.
-- **Druids:** Leader of the Pack (Feral, or a tank Druid) and Moonkin aura both give 3% crit to all attacks and spells on live Forever. They are exclusive: two Druids don't give 6% crit. When both are possible, Leader of the Pack counts (tank Druid first, then Feral) and Moonkin only counts if there's no Feral or tank Druid. Faerie Fire from any Druid.
+- **Recklessness vs Faerie Fire:** they don't stack (Onyxia logs). In the calculator, Recklessness is valued only for what it adds over Faerie Fire when a Druid is present, and FF is removed. Its credit is split so the part Faerie Fire would have given stays with the Druid (`pv.ffBy`); the part on the Druid's own damage stays in his own DPS, not in his buff credit. Without this, Warlocks were over-ranked.
+- **Druids:** Leader of the Pack (Feral, or a tank Druid) and Moonkin aura both give 3% crit to all attacks and spells on live Forever. They are exclusive: two Druids don't give 6% crit. When both are possible, Leader of the Pack counts (tank Druid first, then Feral) and Moonkin only counts if there's no Feral or tank Druid. Faerie Fire from any Druid: a tank or healer Druid first, else the first DPS Druid.
 - **Warriors:** Battle Shout and Sunder from the tank Warrior first, else the first DPS Warrior.
 - **Paladins:** one Paladin covers a whole class at once with Greater Blessings, but each player gets only one blessing from him.
   - 1st Paladin: Might on melee and tanks, Kings on Hunters and casters.
